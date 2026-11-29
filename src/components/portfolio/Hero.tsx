@@ -2,17 +2,10 @@ import { motion, useReducedMotion, type Variants } from "framer-motion";
 import { EMAIL, GITHUB, LINKEDIN } from "@/lib/site";
 import {
   ArrowDown,
-  ArrowUpRight,
   Download,
   Github,
   Linkedin,
   Mail,
-  Server,
-  ShieldCheck,
-  Cpu,
-  Terminal,
-  Activity,
-  CheckCircle2,
 } from "lucide-react";
 
 export function Hero() {
@@ -176,99 +169,25 @@ export function Hero() {
             </motion.div>
           </div>
 
-          {/* Right Column: Technical Infrastructure Blueprint Card */}
-          <div className="lg:col-span-5 xl:col-span-5">
+          {/* Right Column: Portrait */}
+          <div className="lg:col-span-5 xl:col-span-5 flex justify-center items-center">
             <motion.div
               variants={fadeIn}
               initial="hidden"
               animate="show"
               transition={{ delay: 0.35 }}
-              className="border border-border bg-surface p-6 md:p-8 shadow-xs"
+              className="w-full flex justify-center"
             >
-              {/* Terminal / Monitor Header */}
-              <div className="flex items-center justify-between border-b border-border pb-4">
-                <div className="flex items-center gap-2">
-                  <span className="h-2.5 w-2.5 rounded-full bg-border" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-border" />
-                  <span className="h-2.5 w-2.5 rounded-full bg-border" />
-                  <span className="mono ml-2 text-[10px] font-semibold text-text-muted">
-                    INFRASTRUCTURE TOPOLOGY
-                  </span>
-                </div>
-                <span className="mono text-[10px] text-accent font-semibold">ap-south-1</span>
-              </div>
-
-              {/* Technical Spec List */}
-              <div className="mt-5 space-y-4">
-                <div className="flex items-start gap-3">
-                  <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center border border-border bg-surface-muted text-accent">
-                    <Server className="h-4 w-4" />
-                  </div>
-                  <div>
-                    <div className="mono text-[10px] text-muted-foreground uppercase">
-                      Compute &amp; OS
-                    </div>
-                    <div className="text-sm font-semibold text-text">
-                      AWS EC2 · Ubuntu Linux 24.04 LTS
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3">
-                  <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center border border-border bg-surface-muted text-accent">
-                    <Terminal className="h-4 w-4" />
-                  </div>
-                  <div>
-                    <div className="mono text-[10px] text-muted-foreground uppercase">
-                      Automation &amp; CI/CD
-                    </div>
-                    <div className="text-sm font-semibold text-text">
-                      GitHub Actions · Docker · PM2
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3">
-                  <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center border border-border bg-surface-muted text-accent">
-                    <ShieldCheck className="h-4 w-4" />
-                  </div>
-                  <div>
-                    <div className="mono text-[10px] text-muted-foreground uppercase">
-                      Security &amp; Hardening
-                    </div>
-                    <div className="text-sm font-semibold text-text">
-                      Trivy Scan · UFW Firewall · Certbot SSL
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3">
-                  <div className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center border border-border bg-surface-muted text-accent">
-                    <Activity className="h-4 w-4" />
-                  </div>
-                  <div>
-                    <div className="mono text-[10px] text-muted-foreground uppercase">
-                      Observability Stack
-                    </div>
-                    <div className="text-sm font-semibold text-text">
-                      Prometheus · Grafana · Node Exporter
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Bottom Operational Summary Box */}
-              <div className="mt-6 border border-dashed border-border bg-surface-muted p-4">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="mono text-[10px] text-muted-foreground">CORE SPECIALTY</span>
-                  <span className="mono text-[10px] font-semibold text-accent">
-                    PRODUCTION GRADE
-                  </span>
-                </div>
-                <p className="mt-2 text-xs leading-relaxed text-text/80">
-                  Bridging IT Service Management with DevSecOps — turning ticket queues into
-                  reliable, automated, observable pipelines.
-                </p>
+              <div className="overflow-hidden border border-border bg-surface shadow-xs max-w-[320px] sm:max-w-[360px] md:max-w-[380px] lg:max-w-[360px] xl:max-w-[400px] w-full">
+                <img
+                  src="/images/piyush-prasad-portrait.jpg"
+                  alt="Piyush Prasad"
+                  width={819}
+                  height={1024}
+                  className="block h-auto w-full"
+                  loading="eager"
+                  fetchPriority="high"
+                />
               </div>
             </motion.div>
           </div>
