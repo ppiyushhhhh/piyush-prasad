@@ -53,7 +53,7 @@ export function ProjectCard({ project, className = "" }: ProjectCardProps) {
               />
               <div className="relative flex items-center justify-end w-full z-10">
                 <span
-                  className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10px] font-bold tracking-wide border shadow-2xs backdrop-blur-md ${statusConfig.bg} ${statusConfig.text} ${statusConfig.border}`}
+                  className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-bold tracking-wide border shadow-2xs backdrop-blur-md ${statusConfig.bg} ${statusConfig.text} ${statusConfig.border}`}
                 >
                   <span className={`h-1.5 w-1.5 rounded-full ${statusConfig.dot}`} />
                   {statusConfig.label}
@@ -64,12 +64,12 @@ export function ProjectCard({ project, className = "" }: ProjectCardProps) {
             <>
               {/* Header Row: Category label on left, Status Pill on right (guaranteed zero overlap) */}
               <div className="flex items-center justify-between w-full z-10">
-                <span className="mono text-[10px] text-muted-foreground uppercase tracking-wider font-semibold">
+                <span className="mono text-xs text-muted-foreground uppercase tracking-wider font-semibold">
                   {project.category}
                 </span>
 
                 <span
-                  className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10px] font-bold tracking-wide border shadow-2xs backdrop-blur-md ${statusConfig.bg} ${statusConfig.text} ${statusConfig.border}`}
+                  className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-bold tracking-wide border shadow-2xs backdrop-blur-md ${statusConfig.bg} ${statusConfig.text} ${statusConfig.border}`}
                 >
                   <span className={`h-1.5 w-1.5 rounded-full ${statusConfig.dot}`} />
                   {statusConfig.label}
@@ -107,37 +107,37 @@ export function ProjectCard({ project, className = "" }: ProjectCardProps) {
         <div className="p-5 flex-1 flex flex-col justify-between">
           <div>
             {/* Category Subtitle */}
-            <span className="mono text-[10px] font-bold uppercase tracking-wider text-accent block mb-1">
+            <span className="mono text-xs font-bold uppercase tracking-wider text-accent block mb-1.5">
               {project.category}
             </span>
 
-            {/* Title (2 lines allowed, wrapped cleanly, line-clamp-2 prevents overflowing 3 lines) */}
-            <h3 className="text-base font-bold text-text line-clamp-2 leading-snug group-hover:text-accent transition-colors min-h-[2.5rem]">
+            {/* Title (Fluid Card Heading: 18-24px, wrapped cleanly, line-clamp-2 prevents overflowing) */}
+            <h3 className="heading-card font-bold text-text line-clamp-2 leading-snug group-hover:text-accent transition-colors min-h-[2.5rem]">
               <Link to="/projects/$slug" params={{ slug: project.slug }}>
                 {project.title}
               </Link>
             </h3>
 
             {/* Three-line Description */}
-            <p className="mt-2 text-xs text-muted-foreground leading-relaxed line-clamp-3 min-h-[3.75rem]">
+            <p className="mt-2 text-sm text-muted-foreground leading-relaxed line-clamp-3 min-h-[4rem]">
               {project.short_description}
             </p>
           </div>
 
           {/* Tech Chips with Tiny Logos (Single row, uniform height, hover/tap popover for +N) */}
-          <div className="mt-4 flex items-center gap-1.5 flex-nowrap overflow-hidden h-[26px]">
+          <div className="mt-4 flex items-center gap-1.5 flex-nowrap overflow-hidden h-[28px]">
             {displayTechs.map((tech) => {
               const logo = resolveLogo(tech);
               return (
                 <span
                   key={tech}
-                  className="mono inline-flex items-center gap-1.5 rounded-md border border-border bg-surface-muted px-2 h-[26px] text-[10px] font-medium text-text/80 shrink-0"
+                  className="mono inline-flex items-center gap-1.5 rounded-md border border-border bg-surface-muted px-2.5 h-[28px] text-xs font-medium text-text/80 shrink-0"
                 >
                   {logo && (
                     <img
                       src={logo.src}
                       alt={logo.label}
-                      className="h-3 w-3 object-contain shrink-0"
+                      className="h-3.5 w-3.5 object-contain shrink-0"
                       loading="lazy"
                     />
                   )}
@@ -151,7 +151,7 @@ export function ProjectCard({ project, className = "" }: ProjectCardProps) {
                   <TooltipTrigger asChild>
                     <button
                       type="button"
-                      className="mono inline-flex items-center justify-center rounded-md border border-border bg-surface-muted px-2 h-[26px] text-[10px] font-semibold text-muted-foreground hover:bg-surface cursor-pointer transition-colors shrink-0"
+                      className="mono inline-flex items-center justify-center rounded-md border border-border bg-surface-muted px-2.5 h-[28px] text-xs font-semibold text-muted-foreground hover:bg-surface cursor-pointer transition-colors shrink-0"
                       aria-label={`View ${remainingTechs.length} more technologies`}
                     >
                       +{remainingTechs.length}
@@ -161,7 +161,7 @@ export function ProjectCard({ project, className = "" }: ProjectCardProps) {
                     side="top"
                     className="p-3 bg-surface text-text border border-border shadow-lg rounded-lg max-w-[280px]"
                   >
-                    <div className="mono text-[10px] font-bold text-muted-foreground uppercase tracking-wider mb-2">
+                    <div className="mono text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2">
                       Additional Technologies ({remainingTechs.length})
                     </div>
                     <div className="flex flex-wrap gap-1.5">
@@ -170,13 +170,13 @@ export function ProjectCard({ project, className = "" }: ProjectCardProps) {
                         return (
                           <span
                             key={tech}
-                            className="mono inline-flex items-center gap-1 rounded border border-border bg-surface-muted px-1.5 py-0.5 text-[9px] font-medium text-text/80"
+                            className="mono inline-flex items-center gap-1 rounded border border-border bg-surface-muted px-2 py-0.5 text-xs font-medium text-text/80"
                           >
                             {logo && (
                               <img
                                 src={logo.src}
                                 alt={logo.label}
-                                className="h-2.5 w-2.5 object-contain shrink-0"
+                                className="h-3 w-3 object-contain shrink-0"
                                 loading="lazy"
                               />
                             )}
@@ -215,7 +215,7 @@ export function ProjectCard({ project, className = "" }: ProjectCardProps) {
         <Link
           to="/projects/$slug"
           params={{ slug: project.slug }}
-          className="mono inline-flex items-center gap-1.5 text-[11px] font-bold text-accent hover:text-accent-hover transition-colors uppercase tracking-wider group/link"
+          className="mono inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-accent hover:text-accent-hover transition-colors uppercase tracking-wider group/link"
         >
           <span>VIEW CASE STUDY</span>
           <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5" />

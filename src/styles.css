@@ -9,6 +9,47 @@
   --font-display: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --font-serif: "Instrument Serif", Georgia, Cambria, "Times New Roman", Times, serif;
+
+  /* Shared Typography Scale (in rem units, with clamp() for fluid headings)
+   * Homepage main heading: 40–72px (2.5rem–4.5rem)
+   * Section headings: 30–48px (1.875rem–3rem)
+   * Card headings: 18–24px (1.125rem–1.5rem)
+   * Body text and form inputs: 16px (1rem)
+   * Navigation, buttons, table values: 14–16px (0.875rem–1rem)
+   * Captions, labels, badges, helper text: 13–14px (0.8125rem–0.875rem)
+   */
+  --text-xs: 0.8125rem; /* 13px (captions, labels, badges, helper text) */
+  --text-xs--line-height: 1.4;
+
+  --text-sm: 0.875rem; /* 14px (navigation, buttons, table values) */
+  --text-sm--line-height: 1.45;
+
+  --text-base: 1rem; /* 16px (body text and form inputs) */
+  --text-base--line-height: 1.625;
+
+  --text-lg: 1.125rem; /* 18px (card headings minimum) */
+  --text-lg--line-height: 1.4;
+
+  --text-xl: 1.25rem; /* 20px */
+  --text-xl--line-height: 1.35;
+
+  --text-2xl: clamp(1.125rem, 1.2vw + 0.85rem, 1.5rem); /* 18–24px card headings */
+  --text-2xl--line-height: 1.35;
+
+  --text-3xl: clamp(1.5rem, 2vw + 0.75rem, 2rem); /* 24–32px subheadings */
+  --text-3xl--line-height: 1.25;
+
+  --text-4xl: clamp(1.875rem, 3vw + 0.75rem, 3rem); /* 30–48px section headings */
+  --text-4xl--line-height: 1.2;
+
+  --text-5xl: clamp(2.125rem, 3.8vw + 0.75rem, 3.5rem); /* 34–56px */
+  --text-5xl--line-height: 1.12;
+
+  --text-6xl: clamp(2.5rem, 5vw + 1rem, 4.5rem); /* 40–72px homepage name / main heading */
+  --text-6xl--line-height: 1.08;
+
+  --text-7xl: clamp(2.75rem, 6vw + 1rem, 5rem);
+  --text-7xl--line-height: 1.05;
 }
 
 @theme inline {
@@ -110,8 +151,8 @@
     background-color: var(--background);
     color: var(--text);
     font-family: var(--font-sans);
-    font-size: 16px;
-    line-height: 1.6;
+    font-size: 1rem; /* 16px */
+    line-height: 1.625;
     -webkit-font-smoothing: antialiased;
   }
 
@@ -127,7 +168,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-
   *,
   ::before,
   ::after {
@@ -138,18 +178,19 @@
   }
 }
 
+/* Monospace font utility without hardcoded 11px size so it respects the typography scale */
 @utility mono {
   font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.12em;
+  font-size: 0.8125rem; /* 13px base (13-14px for captions/labels) */
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  line-height: 1.3;
+  line-height: 1.4;
 }
 
 @utility display {
   font-family: var(--font-display);
-  letter-spacing: -0.035em;
-  line-height: 1.02;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
   font-weight: 700;
 }
 
@@ -165,11 +206,48 @@
   font-family: "Instrument Serif", Georgia, Cambria, "Times New Roman", Times, serif;
 }
 
+/* Semantic Typography Utility Classes */
+@utility heading-hero {
+  font-size: clamp(2.5rem, 5vw + 1rem, 4.5rem); /* 40–72px */
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+
+@utility heading-section {
+  font-size: clamp(1.875rem, 3vw + 0.75rem, 3rem); /* 30–48px */
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+@utility heading-card {
+  font-size: clamp(1.125rem, 1.2vw + 0.85rem, 1.5rem); /* 18–24px */
+  line-height: 1.35;
+  letter-spacing: -0.015em;
+}
+
+@utility text-body {
+  font-size: 1rem; /* 16px */
+  line-height: 1.625;
+}
+
+@utility text-ui {
+  font-size: 0.875rem; /* 14px */
+  line-height: 1.45;
+}
+
+@utility text-caption {
+  font-size: 0.8125rem; /* 13px */
+  line-height: 1.4;
+}
+
+@utility measure-readable {
+  max-width: 65ch;
+}
+
 @keyframes edgeFlow {
   from {
     stroke-dashoffset: 20;
   }
-
   to {
     stroke-dashoffset: 0;
   }
@@ -179,7 +257,6 @@
   from {
     stroke-dashoffset: 0;
   }
-
   to {
     stroke-dashoffset: 24;
   }
@@ -190,7 +267,6 @@
     opacity: 0;
     transform: translateY(8px);
   }
-
   to {
     opacity: 1;
     transform: translateY(0);

@@ -122,14 +122,14 @@ export function Footer() {
                 </div>
                 <div>
                   <h3 className="text-base font-bold tracking-tight text-text">Piyush Prasad</h3>
-                  <p className="mono text-[10px] text-muted-foreground uppercase tracking-wider">
+                  <p className="mono text-xs text-muted-foreground uppercase tracking-wider">
                     Cloud &amp; DevOps Engineer
                   </p>
                 </div>
               </div>
 
               {/* Bio summary */}
-              <p className="mt-4 max-w-md text-sm leading-relaxed text-text-muted">
+              <p className="mt-4 max-w-md text-sm leading-relaxed text-text-muted measure-readable">
                 Specializing in AWS cloud infrastructure, Linux server hardening, automated CI/CD
                 pipelines, Docker containerization, and production observability with Prometheus
                 &amp; Grafana.
@@ -137,7 +137,7 @@ export function Footer() {
 
               {/* Status pill & 1-click copy */}
               <div className="mt-6 flex flex-wrap items-center gap-2.5">
-                <div className="inline-flex items-center gap-1.5 border border-border bg-surface px-3 py-1 text-[11px] font-mono shadow-2xs">
+                <div className="inline-flex items-center gap-1.5 border border-border bg-surface px-3 py-1.5 text-xs font-mono shadow-2xs">
                   <span className="relative flex h-2 w-2">
                     <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success opacity-75" />
                     <span className="relative inline-flex h-2 w-2 rounded-full bg-success" />
@@ -148,17 +148,17 @@ export function Footer() {
                 <button
                   type="button"
                   onClick={handleCopyEmail}
-                  className="inline-flex items-center gap-1.5 border border-border bg-surface px-3 py-1 text-[11px] font-mono text-text/80 transition-all hover:border-accent hover:text-accent shadow-2xs cursor-pointer"
+                  className="inline-flex items-center gap-1.5 border border-border bg-surface px-3.5 py-1.5 text-xs sm:text-sm font-mono text-text/80 transition-all hover:border-accent hover:text-accent shadow-2xs cursor-pointer"
                   title="Copy primary email to clipboard"
                 >
                   {copied ? (
                     <>
-                      <Check className="h-3 w-3 text-success" />
+                      <Check className="h-3.5 w-3.5 text-success" />
                       <span className="text-success font-semibold">COPIED!</span>
                     </>
                   ) : (
                     <>
-                      <Copy className="h-3 w-3 text-accent" />
+                      <Copy className="h-3.5 w-3.5 text-accent" />
                       <span>{EMAIL}</span>
                     </>
                   )}
@@ -167,35 +167,35 @@ export function Footer() {
 
               {/* Secondary Support Query Email Option */}
               <div className="mt-3.5 border-t border-border/70 pt-3">
-                <span className="mono text-[10px] text-muted-foreground uppercase tracking-wider block">
+                <span className="mono text-xs text-muted-foreground uppercase tracking-wider block">
                   For any queries, feel free to contact me:
                 </span>
                 <div className="mt-1.5 flex flex-wrap items-center gap-2">
                   <a
                     href={`mailto:${SUPPORT_EMAIL}`}
-                    className="group inline-flex items-center gap-1.5 border border-border bg-surface px-3 py-1 text-[11px] font-mono font-bold text-text transition-all hover:border-accent hover:text-accent shadow-2xs cursor-pointer"
+                    className="group inline-flex items-center gap-1.5 border border-border bg-surface px-3.5 py-1.5 text-xs sm:text-sm font-mono font-bold text-text transition-all hover:border-accent hover:text-accent shadow-2xs cursor-pointer"
                     title={`Send query to ${SUPPORT_EMAIL}`}
                   >
                     <Mail className="h-3.5 w-3.5 text-accent" />
                     <span>{SUPPORT_EMAIL}</span>
-                    <ArrowUpRight className="h-3 w-3 text-text/40 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent" />
+                    <ArrowUpRight className="h-3.5 w-3.5 text-text/40 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent" />
                   </a>
 
                   <button
                     type="button"
                     onClick={handleCopySupportEmail}
-                    className="inline-flex items-center gap-1 border border-border bg-surface px-2.5 py-1 text-[10px] font-mono font-semibold text-text/80 transition-all hover:border-accent hover:text-accent shadow-2xs cursor-pointer"
+                    className="inline-flex items-center gap-1.5 border border-border bg-surface px-3 py-1.5 text-xs sm:text-sm font-mono font-semibold text-text/80 transition-all hover:border-accent hover:text-accent shadow-2xs cursor-pointer"
                     title="Copy support email address"
                     aria-label="Copy support email address"
                   >
                     {copiedSupport ? (
                       <>
-                        <Check className="h-3 w-3 text-success" />
+                        <Check className="h-3.5 w-3.5 text-success" />
                         <span className="text-success font-semibold">COPIED!</span>
                       </>
                     ) : (
                       <>
-                        <Copy className="h-3 w-3 text-accent" />
+                        <Copy className="h-3.5 w-3.5 text-accent" />
                         <span>COPY</span>
                       </>
                     )}
@@ -248,12 +248,12 @@ export function Footer() {
 
           {/* Quick Navigation Directory */}
           <div className="lg:col-span-3">
-            <div className="mono mb-4 flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-accent">
+            <div className="mono mb-4 flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-accent">
               <span>INDEX // DIRECTORY</span>
               <span className="h-px flex-1 bg-border/80" />
             </div>
 
-            <ul className="space-y-2 text-xs font-mono">
+            <ul className="space-y-2 text-xs sm:text-sm font-mono">
               {SECTION_LINKS.map((item) => (
                 <li key={item.num}>
                   <a
@@ -261,7 +261,7 @@ export function Footer() {
                     className="group flex items-center justify-between border-b border-border/40 py-1.5 text-text-muted transition-colors hover:text-accent hover:border-accent/40"
                   >
                     <span className="flex items-center gap-2">
-                      <span className="text-[10px] text-muted-foreground group-hover:text-accent transition-colors">
+                      <span className="text-xs text-muted-foreground group-hover:text-accent transition-colors">
                         {item.num}
                       </span>
                       <span className="font-medium text-text group-hover:text-accent transition-colors">
@@ -278,7 +278,7 @@ export function Footer() {
           {/* Resources & Technical Infrastructure Column */}
           <div className="flex flex-col justify-between space-y-6 lg:col-span-4">
             <div>
-              <div className="mono mb-4 flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-accent">
+              <div className="mono mb-4 flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-accent">
                 <span>RESOURCES &amp; DOCS</span>
                 <span className="h-px flex-1 bg-border/80" />
               </div>
@@ -295,14 +295,14 @@ export function Footer() {
                     </div>
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="text-xs font-bold text-text group-hover:text-accent transition-colors">
+                        <span className="text-xs sm:text-sm font-bold text-text group-hover:text-accent transition-colors">
                           Technical Blog &amp; Learning Center
                         </span>
-                        <span className="mono text-[8px] font-bold px-1.5 py-0.2 border border-accent/30 bg-accent/10 text-accent uppercase">
+                        <span className="mono text-[9px] font-bold px-1.5 py-0.2 border border-accent/30 bg-accent/10 text-accent uppercase">
                           Hub
                         </span>
                       </div>
-                      <div className="mono text-[10px] text-muted-foreground">
+                      <div className="mono text-xs text-muted-foreground">
                         Tutorials, architectures &amp; engineering guides
                       </div>
                     </div>
@@ -320,10 +320,10 @@ export function Footer() {
                       <Cpu className="h-3.5 w-3.5" />
                     </div>
                     <div>
-                      <div className="text-xs font-semibold text-text group-hover:text-accent transition-colors">
+                      <div className="text-xs sm:text-sm font-semibold text-text group-hover:text-accent transition-colors">
                         Interactive Architecture Explorer
                       </div>
-                      <div className="mono text-[10px] text-muted-foreground">
+                      <div className="mono text-xs text-muted-foreground">
                         Live deployment topology &amp; flow inspection
                       </div>
                     </div>
@@ -343,10 +343,10 @@ export function Footer() {
                       <FileText className="h-3.5 w-3.5" />
                     </div>
                     <div>
-                      <div className="text-xs font-semibold text-text group-hover:text-accent transition-colors">
+                      <div className="text-xs sm:text-sm font-semibold text-text group-hover:text-accent transition-colors">
                         Interactive Resume Document
                       </div>
-                      <div className="mono text-[10px] text-muted-foreground">
+                      <div className="mono text-xs text-muted-foreground">
                         Web viewer &amp; printable PDF
                       </div>
                     </div>
@@ -357,13 +357,13 @@ export function Footer() {
             </div>
 
             {/* Location & Live IST Clock */}
-            <div className="flex items-center justify-between border-t border-border/70 pt-3 text-[11px] font-mono text-muted-foreground">
+            <div className="flex items-center justify-between border-t border-border/70 pt-3 text-xs font-mono text-muted-foreground">
               <span className="flex items-center gap-1.5">
-                <MapPin className="h-3 w-3 text-accent" />
+                <MapPin className="h-3.5 w-3.5 text-accent" />
                 <span>Navi Mumbai, MH, India</span>
               </span>
-              <span className="inline-flex items-center gap-1.5 border border-border bg-surface px-2 py-0.5 text-[10px] text-text-muted shadow-2xs font-mono font-medium">
-                <Clock className="h-3 w-3 text-accent" />
+              <span className="inline-flex items-center gap-1.5 border border-border bg-surface px-2.5 py-0.5 text-xs text-text-muted shadow-2xs font-mono font-medium">
+                <Clock className="h-3.5 w-3.5 text-accent" />
                 <span className="tabular-nums">{istTime || "IST"}</span>
               </span>
             </div>
@@ -371,7 +371,7 @@ export function Footer() {
         </div>
 
         {/* Bottom Technical Bar */}
-        <div className="mt-8 flex flex-col items-center justify-between gap-4 text-[11px] font-mono text-muted-foreground sm:flex-row">
+        <div className="mt-8 flex flex-col items-center justify-between gap-4 text-xs font-mono text-muted-foreground sm:flex-row">
           <div>
             &copy; {new Date().getFullYear()}{" "}
             <span className="font-semibold text-text">PIYUSH PRASAD</span> &mdash; ALL RIGHTS
@@ -379,16 +379,16 @@ export function Footer() {
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
-            <span className="rounded-xs border border-border bg-surface px-2 py-0.5 text-[10px] text-text-muted shadow-2xs">
+            <span className="rounded-xs border border-border bg-surface px-2.5 py-0.5 text-xs text-text-muted shadow-2xs">
               AWS EC2
             </span>
-            <span className="rounded-xs border border-border bg-surface px-2 py-0.5 text-[10px] text-text-muted shadow-2xs">
+            <span className="rounded-xs border border-border bg-surface px-2.5 py-0.5 text-xs text-text-muted shadow-2xs">
               UBUNTU LINUX
             </span>
-            <span className="rounded-xs border border-border bg-surface px-2 py-0.5 text-[10px] text-text-muted shadow-2xs">
+            <span className="rounded-xs border border-border bg-surface px-2.5 py-0.5 text-xs text-text-muted shadow-2xs">
               DOCKER
             </span>
-            <span className="rounded-xs border border-border bg-surface px-2 py-0.5 text-[10px] text-text-muted shadow-2xs">
+            <span className="rounded-xs border border-border bg-surface px-2.5 py-0.5 text-xs text-text-muted shadow-2xs">
               NGINX
             </span>
 
@@ -396,12 +396,12 @@ export function Footer() {
             <button
               type="button"
               onClick={scrollToTop}
-              className="ml-2 inline-flex items-center gap-1 border border-border bg-surface px-2.5 py-1 text-[10px] font-bold text-text transition-all hover:border-accent hover:text-accent shadow-2xs cursor-pointer"
+              className="ml-2 inline-flex items-center gap-1 border border-border bg-surface px-3 py-1.5 text-xs font-bold text-text transition-all hover:border-accent hover:text-accent shadow-2xs cursor-pointer"
               title="Back to Top"
               aria-label="Back to top"
             >
               <span>TOP</span>
-              <ArrowUp className="h-3 w-3 text-accent" />
+              <ArrowUp className="h-3.5 w-3.5 text-accent" />
             </button>
           </div>
         </div>

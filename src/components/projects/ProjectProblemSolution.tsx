@@ -27,15 +27,15 @@ export function ProjectProblemSolution({ project }: ProjectProblemSolutionProps)
                 <AlertTriangle className="h-4 w-4" />
               </div>
               <div>
-                <span className="mono text-[10px] font-bold uppercase tracking-widest text-amber-700 dark:text-amber-400 block">
+                <span className="mono text-xs font-bold uppercase tracking-widest text-amber-700 dark:text-amber-400 block">
                   The Problem
                 </span>
-                <h3 className="text-base font-bold text-carbon dark:text-white">
+                <h3 className="heading-card text-lg sm:text-xl font-bold text-carbon dark:text-white">
                   Challenges &amp; Pain Points
                 </h3>
               </div>
             </div>
-            <p className="text-xs md:text-sm text-neutral-700 dark:text-neutral-300 leading-relaxed whitespace-pre-line flex-1">
+            <p className="text-sm md:text-base text-neutral-700 dark:text-neutral-300 leading-relaxed whitespace-pre-line flex-1 measure-readable">
               {project.problem_solved}
             </p>
           </div>
@@ -52,15 +52,15 @@ export function ProjectProblemSolution({ project }: ProjectProblemSolutionProps)
                 <Lightbulb className="h-4 w-4" />
               </div>
               <div>
-                <span className="mono text-[10px] font-bold uppercase tracking-widest text-accent block">
+                <span className="mono text-xs font-bold uppercase tracking-widest text-accent block">
                   The Solution
                 </span>
-                <h3 className="text-base font-bold text-text">
+                <h3 className="heading-card text-lg sm:text-xl font-bold text-text">
                   Engineered Implementation
                 </h3>
               </div>
             </div>
-            <p className="text-xs md:text-sm text-text-muted leading-relaxed whitespace-pre-line flex-1">
+            <p className="text-sm md:text-base text-text-muted leading-relaxed whitespace-pre-line flex-1 measure-readable">
               {project.solution}
             </p>
           </div>

@@ -225,16 +225,16 @@ export function Navigation() {
                     target.style.display = "none";
                     if (target.parentElement) {
                       target.parentElement.innerHTML =
-                        '<span class="mono font-bold text-accent text-[12px]">PP</span>';
+                        '<span class="mono font-bold text-accent text-xs">PP</span>';
                     }
                   }}
                 />
               </div>
               <div className="flex flex-col">
-                <span className="text-[14px] font-bold tracking-tight text-text">
+                <span className="text-sm font-bold tracking-tight text-text">
                   Piyush Prasad
                 </span>
-                <span className="mono text-[9px] text-text-muted tracking-widest">
+                <span className="mono text-xs text-text-muted tracking-widest">
                   Cloud & DevOps
                 </span>
               </div>
@@ -242,7 +242,7 @@ export function Navigation() {
 
             {isStaging && (
               <div
-                className="mono inline-flex items-center gap-1.5 border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-[9px] font-bold tracking-widest text-amber-700 select-none shadow-2xs"
+                className="mono inline-flex items-center gap-1.5 border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-xs font-bold tracking-widest text-amber-700 select-none shadow-2xs"
                 title="Staging Test Environment (Local / test.piyushprasad.in)"
                 role="status"
                 aria-label="Staging environment active"
@@ -254,7 +254,7 @@ export function Navigation() {
           </div>
 
           {/* Desktop Navigation */}
-          <nav className="hidden items-center gap-7 lg:flex" aria-label="Main Navigation">
+          <nav className="hidden items-center gap-5 xl:gap-7 lg:flex" aria-label="Main Navigation">
             {NAV_ITEMS.map((item) => {
               const isActive = isProjects
                 ? item.id === "projects"
@@ -268,7 +268,7 @@ export function Navigation() {
                   href={getItemHref(item)}
                   onClick={(e) => handleNavClick(e, item)}
                   aria-current={isActive ? "page" : undefined}
-                  className={`mono relative py-1 text-[11px] font-medium tracking-wider transition-colors ${
+                  className={`mono relative py-1 text-sm font-medium tracking-wider transition-colors ${
                     isActive ? "text-accent font-semibold" : "text-text-muted hover:text-accent"
                   }`}
                 >
@@ -287,12 +287,12 @@ export function Navigation() {
             <button
               type="button"
               onClick={() => window.dispatchEvent(new CustomEvent("open-command-palette"))}
-              className="mono inline-flex items-center gap-1.5 border border-border bg-surface px-2.5 py-1 text-[11px] font-medium text-text/80 transition-all hover:border-accent hover:text-accent shadow-2xs cursor-pointer"
+              className="mono inline-flex items-center gap-1.5 border border-border bg-surface px-3 py-1.5 text-xs font-medium text-text/80 transition-all hover:border-accent hover:text-accent shadow-2xs cursor-pointer"
               title="Search"
               aria-label="Search"
             >
               <Search className="h-3.5 w-3.5 text-accent" />
-              <span className="text-[10px] tracking-wider uppercase font-semibold">SEARCH</span>
+              <span className="text-xs tracking-wider uppercase font-semibold">SEARCH</span>
             </button>
 
             {/* GitHub Profile Icon Link */}
@@ -300,7 +300,7 @@ export function Navigation() {
               href="https://github.com/ppiyushhhhh?tab=repositories"
               target="_blank"
               rel="noreferrer"
-              className="inline-flex h-8 w-8 items-center justify-center border border-border bg-surface text-text/80 transition-all hover:border-accent hover:text-accent"
+              className="inline-flex h-9 w-9 items-center justify-center border border-border bg-surface text-text/80 transition-all hover:border-accent hover:text-accent"
               aria-label="Explore All Projects on GitHub"
               title="Explore All Projects on GitHub"
             >
@@ -312,10 +312,10 @@ export function Navigation() {
               href="/api/resume"
               target="_blank"
               rel="noreferrer"
-              className="mono inline-flex items-center gap-1.5 border border-accent bg-accent px-3.5 py-1.5 text-[10px] font-semibold tracking-wider text-text-on-accent transition-all hover:bg-accent-hover hover:border-accent-hover"
+              className="mono inline-flex items-center gap-1.5 border border-accent bg-accent px-3.5 py-2 text-xs font-semibold tracking-wider text-text-on-accent transition-all hover:bg-accent-hover hover:border-accent-hover shadow-xs"
             >
-              <FileText className="h-3 w-3" />
-              RESUME
+              <FileText className="h-3.5 w-3.5" />
+              VIEW RÉSUMÉ
             </a>
           </nav>
 
@@ -335,9 +335,9 @@ export function Navigation() {
               href="/api/resume"
               target="_blank"
               rel="noreferrer"
-              className="mono inline-flex items-center gap-1 border border-border bg-surface px-2.5 py-1.5 text-[10px] font-semibold text-text hover:border-accent hover:text-accent"
+              className="mono inline-flex items-center gap-1 border border-border bg-surface px-3 py-2 text-xs font-semibold text-text hover:border-accent hover:text-accent"
             >
-              RESUME
+              RÉSUMÉ
             </a>
 
             <button
@@ -362,13 +362,13 @@ export function Navigation() {
           <div className="flex flex-col gap-2">
             {isStaging && (
               <div className="mb-2 flex items-center justify-between border border-amber-500/30 bg-amber-500/10 px-3 py-1.5">
-                <span className="mono text-[10px] font-bold tracking-widest text-amber-700">
+                <span className="mono text-xs font-bold tracking-widest text-amber-700">
                   STAGING ENVIRONMENT
                 </span>
-                <span className="mono text-[9px] text-amber-600">TEST BUILD</span>
+                <span className="mono text-xs text-amber-600">TEST BUILD</span>
               </div>
             )}
-            <span className="mono mb-2 text-[10px] text-text-muted tracking-widest">
+            <span className="mono mb-2 text-xs text-text-muted tracking-widest">
               NAVIGATION
             </span>
 
@@ -389,7 +389,7 @@ export function Navigation() {
                   }`}
                 >
                   <span>{item.label}</span>
-                  <span className="mono text-[10px] text-text-muted">
+                  <span className="mono text-xs text-text-muted">
                     {isActive ? "ACTIVE" : `→`}
                   </span>
                 </a>
@@ -403,7 +403,7 @@ export function Navigation() {
                 href={GITHUB}
                 target="_blank"
                 rel="noreferrer"
-                className="mono flex items-center justify-center gap-2 border border-border bg-surface py-3 text-[11px] text-text font-semibold hover:border-accent hover:text-accent"
+                className="mono flex items-center justify-center gap-2 border border-border bg-surface py-3 text-sm text-text font-semibold hover:border-accent hover:text-accent"
               >
                 <Github className="h-4 w-4" />
                 GITHUB
@@ -413,10 +413,10 @@ export function Navigation() {
                 target="_blank"
                 rel="noreferrer"
                 onClick={() => setMobileMenuOpen(false)}
-                className="mono flex items-center justify-center gap-2 bg-accent py-3 text-[11px] text-text-on-accent font-semibold transition-opacity hover:bg-accent-hover"
+                className="mono flex items-center justify-center gap-2 bg-accent py-3 text-sm text-text-on-accent font-semibold transition-opacity hover:bg-accent-hover shadow-xs"
               >
                 <FileText className="h-4 w-4" />
-                RESUME
+                VIEW RÉSUMÉ
               </a>
             </div>
           </div>

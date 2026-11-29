@@ -114,10 +114,10 @@ export function ProjectTechStackGrid({ project }: ProjectTechStackGridProps) {
                 )}
               </div>
               <div className="min-w-0 flex-1">
-                <span className="text-xs font-bold text-carbon dark:text-white block truncate">
+                <span className="text-sm font-bold text-carbon dark:text-white block truncate">
                   {tech}
                 </span>
-                <span className="mono text-[10px] text-muted-foreground block truncate mt-0.5">
+                <span className="mono text-xs text-muted-foreground block truncate mt-0.5">
                   {category}
                 </span>
               </div>

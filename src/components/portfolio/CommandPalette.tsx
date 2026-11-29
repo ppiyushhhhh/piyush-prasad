@@ -113,7 +113,7 @@ export function CommandPalette() {
           >
             <Home className="mr-2 h-4 w-4 text-accent" />
             <span>Home / Overview</span>
-            <CommandShortcut className="font-mono text-[10px]">#hero</CommandShortcut>
+            <CommandShortcut className="font-mono text-xs">#hero</CommandShortcut>
           </CommandItem>
 
           <CommandItem
@@ -122,7 +122,7 @@ export function CommandPalette() {
           >
             <FolderGit2 className="mr-2 h-4 w-4 text-accent" />
             <span>GitHub Projects (Infrastructure & Automation)</span>
-            <CommandShortcut className="font-mono text-[10px]">#projects</CommandShortcut>
+            <CommandShortcut className="font-mono text-xs">#projects</CommandShortcut>
           </CommandItem>
 
           <CommandItem
@@ -131,7 +131,7 @@ export function CommandPalette() {
           >
             <Network className="mr-2 h-4 w-4 text-accent" />
             <span>Infrastructure Architecture Explorer</span>
-            <CommandShortcut className="font-mono text-[10px]">/architecture</CommandShortcut>
+            <CommandShortcut className="font-mono text-xs">/architecture</CommandShortcut>
           </CommandItem>
 
           <CommandItem
@@ -140,7 +140,7 @@ export function CommandPalette() {
           >
             <Github className="mr-2 h-4 w-4 text-accent" />
             <span>GitHub Dashboard & All Repositories</span>
-            <CommandShortcut className="font-mono text-[10px]">/github</CommandShortcut>
+            <CommandShortcut className="font-mono text-xs">/github</CommandShortcut>
           </CommandItem>
 
           <CommandItem
@@ -149,7 +149,7 @@ export function CommandPalette() {
           >
             <Code2 className="mr-2 h-4 w-4 text-accent" />
             <span>Skills & Tech Stack</span>
-            <CommandShortcut className="font-mono text-[10px]">#skills</CommandShortcut>
+            <CommandShortcut className="font-mono text-xs">#skills</CommandShortcut>
           </CommandItem>
 
           <CommandItem
@@ -158,7 +158,7 @@ export function CommandPalette() {
           >
             <Briefcase className="mr-2 h-4 w-4 text-accent" />
             <span>Experience & Career Timeline</span>
-            <CommandShortcut className="font-mono text-[10px]">#experience</CommandShortcut>
+            <CommandShortcut className="font-mono text-xs">#experience</CommandShortcut>
           </CommandItem>
 
           <CommandItem
@@ -167,7 +167,7 @@ export function CommandPalette() {
           >
             <Award className="mr-2 h-4 w-4 text-accent" />
             <span>Certifications & Credentials</span>
-            <CommandShortcut className="font-mono text-[10px]">#certifications</CommandShortcut>
+            <CommandShortcut className="font-mono text-xs">#certifications</CommandShortcut>
           </CommandItem>
 
           <CommandItem
@@ -176,7 +176,7 @@ export function CommandPalette() {
           >
             <FileText className="mr-2 h-4 w-4 text-accent" />
             <span>Technical Blog & Learning Center</span>
-            <CommandShortcut className="font-mono text-[10px]">/blog</CommandShortcut>
+            <CommandShortcut className="font-mono text-xs">/blog</CommandShortcut>
           </CommandItem>
 
           <CommandItem
@@ -185,7 +185,7 @@ export function CommandPalette() {
           >
             <Mail className="mr-2 h-4 w-4 text-accent" />
             <span>Contact & Get In Touch</span>
-            <CommandShortcut className="font-mono text-[10px]">#contact</CommandShortcut>
+            <CommandShortcut className="font-mono text-xs">#contact</CommandShortcut>
           </CommandItem>
         </CommandGroup>
 
@@ -204,7 +204,7 @@ export function CommandPalette() {
             <Terminal className="mr-2 h-4 w-4 text-text-muted" />
             <div className="flex flex-col">
               <span className="font-medium">Kamlesh-Prasad</span>
-              <span className="mono text-[10px] text-muted-foreground">
+              <span className="mono text-xs text-muted-foreground">
                 AWS EC2 · Nginx · Cloudflare · GitHub Actions
               </span>
             </div>
@@ -219,7 +219,7 @@ export function CommandPalette() {
             <Terminal className="mr-2 h-4 w-4 text-text-muted" />
             <div className="flex flex-col">
               <span className="font-medium">onixmall</span>
-              <span className="mono text-[10px] text-muted-foreground">
+              <span className="mono text-xs text-muted-foreground">
                 Prometheus · Grafana · Trivy · UFW · Certbot
               </span>
             </div>
@@ -236,7 +236,7 @@ export function CommandPalette() {
             <Terminal className="mr-2 h-4 w-4 text-text-muted" />
             <div className="flex flex-col">
               <span className="font-medium">sentinel-cloud-view</span>
-              <span className="mono text-[10px] text-muted-foreground">
+              <span className="mono text-xs text-muted-foreground">
                 Docker Fleet Telemetry · SQLite · Nginx · PM2
               </span>
             </div>
@@ -251,7 +251,7 @@ export function CommandPalette() {
               <span className="font-medium text-accent">
                 View All Repositories on GitHub Page →
               </span>
-              <span className="mono text-[10px] text-muted-foreground">
+              <span className="mono text-xs text-muted-foreground">
                 Search, filter by language, sort, and commits
               </span>
             </div>
@@ -268,7 +268,7 @@ export function CommandPalette() {
           >
             <Copy className="mr-2 h-4 w-4 text-accent" />
             <span>Copy Email Address ({EMAIL})</span>
-            <CommandShortcut className="font-mono text-[10px]">Copy</CommandShortcut>
+            <CommandShortcut className="font-mono text-xs">Copy</CommandShortcut>
           </CommandItem>
 
           <CommandItem
@@ -277,7 +277,7 @@ export function CommandPalette() {
           >
             <Phone className="mr-2 h-4 w-4 text-accent" />
             <span>Copy Phone Number ({PHONE})</span>
-            <CommandShortcut className="font-mono text-[10px]">Copy</CommandShortcut>
+            <CommandShortcut className="font-mono text-xs">Copy</CommandShortcut>
           </CommandItem>
 
           <CommandItem
@@ -286,7 +286,7 @@ export function CommandPalette() {
           >
             <Download className="mr-2 h-4 w-4 text-accent" />
             <span>Download Resume PDF</span>
-            <CommandShortcut className="font-mono text-[10px]">PDF</CommandShortcut>
+            <CommandShortcut className="font-mono text-xs">PDF</CommandShortcut>
           </CommandItem>
 
           <CommandItem
@@ -295,13 +295,13 @@ export function CommandPalette() {
           >
             <FileText className="mr-2 h-4 w-4 text-accent" />
             <span>View Interactive Resume Page</span>
-            <CommandShortcut className="font-mono text-[10px]">/resume</CommandShortcut>
+            <CommandShortcut className="font-mono text-xs">/resume</CommandShortcut>
           </CommandItem>
 
           <CommandItem onSelect={() => runCommand(openAiChat)} className="cursor-pointer">
             <Sparkles className="mr-2 h-4 w-4 text-highlight" />
             <span>Ask Piyush's AI Assistant</span>
-            <CommandShortcut className="font-mono text-[10px]">AI Chat</CommandShortcut>
+            <CommandShortcut className="font-mono text-xs">AI Chat</CommandShortcut>
           </CommandItem>
         </CommandGroup>
 
@@ -330,28 +330,28 @@ export function CommandPalette() {
       </CommandList>
 
       {/* Command Palette Keyboard Legend Footer */}
-      <div className="flex items-center justify-between border-t border-border bg-surface-muted px-4 py-2.5 text-[11px] font-mono text-muted-foreground">
+      <div className="flex items-center justify-between border-t border-border bg-surface-muted px-4 py-2.5 text-xs font-mono text-muted-foreground">
         <div className="flex items-center gap-3">
           <span className="flex items-center gap-1">
-            <kbd className="rounded border border-border bg-surface px-1 py-0.5 text-[9px] shadow-2xs">
+            <kbd className="rounded border border-border bg-surface px-1.5 py-0.5 text-xs shadow-2xs font-semibold">
               ↑↓
             </kbd>{" "}
             Navigate
           </span>
           <span className="flex items-center gap-1">
-            <kbd className="rounded border border-border bg-surface px-1 py-0.5 text-[9px] shadow-2xs">
+            <kbd className="rounded border border-border bg-surface px-1.5 py-0.5 text-xs shadow-2xs font-semibold">
               ↵
             </kbd>{" "}
             Select
           </span>
           <span className="flex items-center gap-1">
-            <kbd className="rounded border border-border bg-surface px-1 py-0.5 text-[9px] shadow-2xs">
+            <kbd className="rounded border border-border bg-surface px-1.5 py-0.5 text-xs shadow-2xs font-semibold">
               ESC
             </kbd>{" "}
             Close
           </span>
         </div>
-        <span className="text-[10px] text-accent font-medium">PIYUSH PRASAD // CLI</span>
+        <span className="text-xs text-accent font-medium">PIYUSH PRASAD // CLI</span>
       </div>
     </CommandDialog>
   );
