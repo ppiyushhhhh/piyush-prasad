@@ -93,13 +93,13 @@ export function ExperienceTimeline() {
 
                         {/* Prominent LinkedIn-style company tenure badge next to company name */}
                         {totalExp && (
-                          <span className="mono inline-flex items-center border border-accent/30 bg-accent/10 px-2 py-0.5 text-[11px] font-bold text-accent">
+                          <span className="mono inline-flex items-center border border-accent/30 bg-accent/10 px-2 py-0.5 text-xs font-bold text-accent">
                             {totalExp}
                           </span>
                         )}
                       </div>
 
-                      <div className="mono text-[11px] text-muted-foreground font-medium mt-1 flex flex-wrap items-center gap-2">
+                      <div className="mono text-xs text-muted-foreground font-medium mt-1 flex flex-wrap items-center gap-2">
                         <span>{companyExp.period}</span>
                         {companyExp.location && (
                           <>
@@ -112,7 +112,7 @@ export function ExperienceTimeline() {
                   </div>
 
                   {/* Role Count on the right */}
-                  <div className="mono text-[11px] text-muted-foreground uppercase font-semibold shrink-0 sm:text-right">
+                  <div className="mono text-xs text-muted-foreground uppercase font-semibold shrink-0 sm:text-right">
                     <span className="text-accent font-bold">{companyExp.positions.length}</span>{" "}
                     {companyExp.positions.length === 1 ? "ROLE" : "PROGRESSIVE ROLES"}
                   </div>
@@ -150,12 +150,12 @@ export function ExperienceTimeline() {
                         <div className="flex flex-wrap items-center gap-2.5">
                           <h4 className="text-lg sm:text-xl font-bold text-text">{pos.role}</h4>
 
-                          <span className="mono border border-border bg-surface-muted px-2.5 py-0.5 text-[10px] text-text/80 font-semibold uppercase">
+                          <span className="mono border border-border bg-surface-muted px-2.5 py-0.5 text-xs text-text/80 font-semibold uppercase">
                             {pos.type}
                           </span>
 
                           {pos.isCurrent && (
-                            <span className="mono inline-flex items-center gap-1.5 border border-accent/30 bg-accent/10 px-2 py-0.5 text-[9px] font-bold text-accent">
+                            <span className="mono inline-flex items-center gap-1.5 border border-accent/30 bg-accent/10 px-2 py-0.5 text-xs font-bold text-accent">
                               <span className="h-1.5 w-1.5 rounded-full bg-accent" />
                               CURRENT
                             </span>
@@ -164,13 +164,13 @@ export function ExperienceTimeline() {
 
                         {/* Role Dates & Role-level Duration */}
                         <div className="flex flex-wrap items-center gap-2 mt-1.5">
-                          <span className="mono text-[11px] text-muted-foreground font-medium">
+                          <span className="mono text-xs text-muted-foreground font-medium">
                             {pos.period}
                           </span>
                           {roleDuration && (
                             <>
                               <span className="text-border select-none">•</span>
-                              <span className="mono border border-border bg-surface-muted px-2 py-0.5 text-[10px] font-semibold text-text/85">
+                              <span className="mono border border-border bg-surface-muted px-2.5 py-0.5 text-xs font-semibold text-text/85">
                                 {roleDuration}
                               </span>
                             </>
@@ -195,13 +195,13 @@ export function ExperienceTimeline() {
                         {/* Skills */}
                         {pos.skills && pos.skills.length > 0 && (
                           <div className="mt-4 flex flex-wrap items-center gap-1.5 pt-1">
-                            <span className="mono text-[10px] uppercase font-bold text-muted-foreground mr-1">
+                            <span className="mono text-xs uppercase font-bold text-muted-foreground mr-1">
                               Skills:
                             </span>
                             {pos.skills.map((skill) => (
                               <span
                                 key={skill}
-                                className="mono border border-border bg-surface-muted px-2 py-0.5 text-[10px] font-semibold text-text/80"
+                                className="mono border border-border bg-surface-muted px-2.5 py-0.5 text-xs font-semibold text-text/80"
                               >
                                 {skill}
                               </span>

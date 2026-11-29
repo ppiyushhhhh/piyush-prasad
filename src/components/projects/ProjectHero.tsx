@@ -27,7 +27,7 @@ export function ProjectHero({ project, copiedLink, onCopyLink }: ProjectHeroProp
         </span>
         <span className="h-1.5 w-1.5 rounded-full bg-cobalt" />
         <span
-          className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[10px] font-bold tracking-wide border shadow-2xs ${statusConfig.bg} ${statusConfig.text} ${statusConfig.border}`}
+          className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-bold tracking-wide border shadow-2xs ${statusConfig.bg} ${statusConfig.text} ${statusConfig.border}`}
         >
           <span className={`h-1.5 w-1.5 rounded-full ${statusConfig.dot}`} />
           {statusConfig.label}
@@ -40,12 +40,12 @@ export function ProjectHero({ project, copiedLink, onCopyLink }: ProjectHeroProp
       </div>
 
       {/* Main Title */}
-      <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-carbon dark:text-white leading-tight">
+      <h1 className="heading-section text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-carbon dark:text-white leading-tight">
         {project.title}
       </h1>
 
       {/* Short Technical Description */}
-      <p className="mt-4 text-base md:text-lg text-muted-foreground max-w-4xl leading-relaxed">
+      <p className="mt-4 text-base md:text-lg text-muted-foreground max-w-4xl leading-relaxed measure-readable">
         {project.short_description}
       </p>
 
@@ -53,7 +53,7 @@ export function ProjectHero({ project, copiedLink, onCopyLink }: ProjectHeroProp
       <div className="mt-8 flex flex-wrap items-center justify-between gap-6 pt-6 border-t border-[#E5E5DF]/70 dark:border-white/5">
         {/* Tech Stack Logos Bar - Exact same technologies as Tech Stack section */}
         <div className="flex items-center gap-2 flex-wrap">
-          <span className="mono text-[10px] font-bold uppercase tracking-wider text-muted-foreground mr-1">
+          <span className="mono text-xs font-bold uppercase tracking-wider text-muted-foreground mr-1">
             Stack:
           </span>
           {heroLogos.map(({ tech, logo }) => (
@@ -84,7 +84,7 @@ export function ProjectHero({ project, copiedLink, onCopyLink }: ProjectHeroProp
               href={project.repository_url}
               target="_blank"
               rel="noopener noreferrer"
-              className="mono inline-flex items-center gap-2 rounded-md border border-[#E5E5DF] dark:border-white/10 bg-white dark:bg-neutral-900 px-4 py-2 text-xs font-semibold text-carbon dark:text-white hover:border-cobalt hover:text-cobalt transition-colors shadow-2xs"
+              className="mono inline-flex items-center gap-2 rounded-md border border-[#E5E5DF] dark:border-white/10 bg-white dark:bg-neutral-900 px-4 py-2.5 text-xs sm:text-sm font-semibold text-carbon dark:text-white hover:border-cobalt hover:text-cobalt transition-colors shadow-2xs"
               aria-label={`View ${project.title} repository on GitHub`}
             >
               <Github className="h-4 w-4" />
@@ -97,7 +97,7 @@ export function ProjectHero({ project, copiedLink, onCopyLink }: ProjectHeroProp
               href={project.live_demo_url}
               target="_blank"
               rel="noopener noreferrer"
-              className="mono inline-flex items-center gap-2 rounded-md bg-accent px-4 py-2 text-xs font-semibold text-text-on-accent hover:bg-accent-hover transition-colors shadow-2xs"
+              className="mono inline-flex items-center gap-2 rounded-md bg-accent px-4 py-2.5 text-xs sm:text-sm font-semibold text-text-on-accent hover:bg-accent-hover transition-colors shadow-2xs"
               aria-label={`Open live demonstration for ${project.title}`}
             >
               <ExternalLink className="h-4 w-4" />
@@ -108,7 +108,7 @@ export function ProjectHero({ project, copiedLink, onCopyLink }: ProjectHeroProp
           <button
             type="button"
             onClick={onCopyLink}
-            className="mono inline-flex items-center gap-1.5 rounded-md border border-border bg-surface px-3 py-2 text-xs font-semibold text-text hover:border-accent hover:text-accent transition-colors shadow-2xs cursor-pointer"
+            className="mono inline-flex items-center gap-1.5 rounded-md border border-border bg-surface px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-text hover:border-accent hover:text-accent transition-colors shadow-2xs cursor-pointer"
             aria-label="Share this case study"
           >
             {copiedLink ? (

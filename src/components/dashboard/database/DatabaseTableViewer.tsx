@@ -81,17 +81,17 @@ export function DatabaseTableViewer({
   // Format cell display
   function renderCellValue(key: string, val: any, rowId: string) {
     if (val === null || val === undefined) {
-      return <span className="text-neutral-400 italic mono text-[11px]">null</span>;
+      return <span className="text-neutral-400 italic mono text-xs sm:text-sm">null</span>;
     }
 
     if (typeof val === "boolean") {
       return val ? (
-        <span className="inline-flex items-center gap-1 text-emerald-700 mono text-[11px] font-semibold">
-          <CheckCircle2 className="h-3 w-3 text-emerald-600" /> true
+        <span className="inline-flex items-center gap-1.5 text-emerald-700 mono text-xs sm:text-sm font-semibold">
+          <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" /> true
         </span>
       ) : (
-        <span className="inline-flex items-center gap-1 text-rose-700 mono text-[11px] font-semibold">
-          <XCircle className="h-3 w-3 text-rose-600" /> false
+        <span className="inline-flex items-center gap-1.5 text-rose-700 mono text-xs sm:text-sm font-semibold">
+          <XCircle className="h-3.5 w-3.5 text-rose-600" /> false
         </span>
       );
     }
@@ -100,9 +100,9 @@ export function DatabaseTableViewer({
       return (
         <button
           onClick={() => setSelectedRecordForModal(val)}
-          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm bg-surface-muted border border-[#E5E5DF] text-cobalt hover:bg-white text-[11px] mono transition-colors"
+          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-surface-muted border border-[#E5E5DF] text-cobalt hover:bg-white text-xs sm:text-sm mono font-medium transition-colors"
         >
-          <FileJson className="h-3 w-3" />
+          <FileJson className="h-3.5 w-3.5" />
           <span>JSON ({Object.keys(val).length})</span>
         </button>
       );
@@ -116,7 +116,7 @@ export function DatabaseTableViewer({
       !isNaN(Date.parse(strVal))
     ) {
       return (
-        <span className="text-carbon mono text-[11px]" title={strVal}>
+        <span className="text-carbon mono text-xs sm:text-sm" title={strVal}>
           {new Date(strVal).toLocaleString()}
         </span>
       );
@@ -128,7 +128,7 @@ export function DatabaseTableViewer({
       const isMid = val >= 70;
       return (
         <span
-          className={`font-semibold mono ${
+          className={`font-semibold mono text-xs sm:text-sm ${
             isHigh ? "text-emerald-700" : isMid ? "text-amber-700" : "text-rose-700"
           }`}
         >
@@ -142,7 +142,7 @@ export function DatabaseTableViewer({
       const is2xx = strVal.startsWith("2");
       return (
         <span
-          className={`px-1.5 py-0.5 rounded-sm mono text-[10px] font-bold ${
+          className={`px-2 py-0.5 rounded-sm mono text-xs font-bold ${
             is2xx ? "bg-emerald-50 text-emerald-700 border border-emerald-200" : "bg-rose-50 text-rose-700 border border-rose-200"
           }`}
         >
@@ -156,7 +156,7 @@ export function DatabaseTableViewer({
       const cellKey = `${rowId}-${key}`;
       return (
         <div className="flex items-center gap-1.5">
-          <span className="truncate max-w-[140px] mono text-[11px] text-muted-foreground" title={strVal}>
+          <span className="truncate max-w-[140px] mono text-xs text-muted-foreground" title={strVal}>
             {strVal}
           </span>
           <button
@@ -165,16 +165,16 @@ export function DatabaseTableViewer({
             title="Copy value"
           >
             {copiedCell === cellKey ? (
-              <Check className="h-3 w-3 text-emerald-600" />
+              <Check className="h-3.5 w-3.5 text-emerald-600" />
             ) : (
-              <Copy className="h-3 w-3" />
+              <Copy className="h-3.5 w-3.5" />
             )}
           </button>
         </div>
       );
     }
 
-    return <span className="mono text-[11px] text-carbon">{strVal}</span>;
+    return <span className="mono text-xs sm:text-sm text-carbon">{strVal}</span>;
   }
 
   const columns = tableData?.columns ?? [];
@@ -185,7 +185,7 @@ export function DatabaseTableViewer({
       {/* LEFT: Table Selector Sidebar */}
       <div className="lg:col-span-1 rounded-sm border border-[#E5E5DF] bg-white p-3 space-y-1 shadow-2xs">
         <div className="px-3 py-2 border-b border-[#E5E5DF] mb-2">
-          <div className="text-[10px] uppercase tracking-[0.16em] text-muted-foreground font-semibold flex items-center gap-1.5 mono">
+          <div className="text-xs uppercase tracking-[0.16em] text-muted-foreground font-semibold flex items-center gap-1.5 mono">
             <Layers className="h-3.5 w-3.5 text-cobalt" />
             Application Tables ({SUPPORTED_TABLES.length})
           </div>
@@ -199,7 +199,7 @@ export function DatabaseTableViewer({
               <button
                 key={t.name}
                 onClick={() => onSelectTable(t.name)}
-                className={`w-full text-left rounded-sm px-3 py-2.5 transition-all text-xs flex items-center justify-between group ${
+                className={`w-full text-left rounded-sm px-3 py-2.5 transition-all text-xs sm:text-sm flex items-center justify-between group ${
                   isSelected
                     ? "bg-cobalt/10 border border-cobalt/20 text-cobalt font-semibold"
                     : "border border-transparent hover:bg-surface-muted text-muted-foreground hover:text-carbon"
@@ -209,13 +209,13 @@ export function DatabaseTableViewer({
                   <div className="truncate font-semibold text-carbon">
                     {t.displayName}
                   </div>
-                  <div className="truncate text-[10px] text-muted-foreground mono mt-0.5">
+                  <div className="truncate text-xs text-muted-foreground mono mt-0.5">
                     {t.name}
                   </div>
                 </div>
                 <div className="flex flex-col items-end shrink-0 gap-0.5">
                   <span
-                    className={`px-2 py-0.5 rounded-sm text-[10px] mono ${
+                    className={`px-2 py-0.5 rounded-sm text-xs mono ${
                       isSelected
                         ? "bg-cobalt/20 text-cobalt font-bold"
                         : "bg-surface-muted border border-[#E5E5DF] text-muted-foreground group-hover:text-carbon"
@@ -224,7 +224,7 @@ export function DatabaseTableViewer({
                     {(stat?.rowCount ?? 0).toLocaleString()}
                   </span>
                   {stat?.totalPretty && (
-                    <span className="text-[10px] text-muted-foreground mono">
+                    <span className="text-xs text-muted-foreground mono">
                       {stat.totalPretty}
                     </span>
                   )}
@@ -243,18 +243,18 @@ export function DatabaseTableViewer({
             <div>
               <div className="flex items-center gap-2">
                 <TableIcon className="h-4 w-4 text-cobalt" />
-                <h3 className="text-base font-semibold text-carbon">
+                <h3 className="heading-card text-base sm:text-lg font-semibold text-carbon">
                   {activeTableMeta.displayName}
                 </h3>
                 <span className="mono text-xs px-2 py-0.5 rounded-sm bg-surface-muted text-muted-foreground border border-[#E5E5DF]">
                   {activeTableName}
                 </span>
               </div>
-              <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
+              <p className="text-sm text-muted-foreground mt-1 leading-relaxed">
                 {activeTableMeta.description}
               </p>
 
-              <div className="flex flex-wrap items-center gap-2.5 mt-2.5 pt-2 border-t border-[#E5E5DF] text-xs mono text-muted-foreground">
+              <div className="flex flex-wrap items-center gap-2.5 mt-2.5 pt-2 border-t border-[#E5E5DF] text-xs sm:text-sm mono text-muted-foreground">
                 <div className="flex items-center gap-1.5 text-carbon">
                   <HardDrive className="h-3.5 w-3.5 text-cobalt" />
                   <span>
@@ -288,7 +288,7 @@ export function DatabaseTableViewer({
                 onClick={onRefresh}
                 disabled={isLoading}
                 title="Refresh Table Data"
-                className="inline-flex items-center gap-1.5 rounded-sm border border-[#E5E5DF] bg-white px-3 py-1.5 text-xs font-medium text-muted-foreground hover:text-carbon hover:bg-surface-muted transition-colors disabled:opacity-50 shadow-2xs"
+                className="inline-flex items-center gap-1.5 rounded-sm border border-[#E5E5DF] bg-white px-3.5 py-2 text-sm font-medium text-muted-foreground hover:text-carbon hover:bg-surface-muted transition-colors disabled:opacity-50 shadow-2xs cursor-pointer"
               >
                 <RefreshCw className={`h-3.5 w-3.5 ${isLoading ? "animate-spin text-cobalt" : ""}`} />
                 Refresh
@@ -299,27 +299,27 @@ export function DatabaseTableViewer({
           {/* Search & Page Size Filter Strip */}
           <div className="pt-3 flex flex-col sm:flex-row items-stretch sm:items-center gap-3 justify-between">
             <div className="relative flex-1 max-w-sm">
-              <Search className="absolute left-3 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
+              <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => onSearchChange(e.target.value)}
                 placeholder={`Search ${activeTableMeta.displayName}…`}
-                className="w-full rounded-sm border border-[#E5E5DF] bg-white pl-9 pr-3.5 py-1.5 text-xs text-carbon placeholder:text-muted-foreground focus:border-cobalt focus:outline-none mono"
+                className="w-full rounded-sm border border-[#E5E5DF] bg-white pl-9 pr-3.5 py-2 text-sm sm:text-base text-carbon placeholder:text-muted-foreground focus:border-cobalt focus:outline-none mono"
               />
             </div>
 
-            <div className="flex items-center gap-3 text-xs text-muted-foreground">
-              <span className="mono text-[11px]">
+            <div className="flex items-center gap-3 text-xs sm:text-sm text-muted-foreground">
+              <span className="mono text-xs">
                 Showing {rows.length} of {totalCount} records
               </span>
 
               <div className="flex items-center gap-1.5">
-                <span className="text-[11px] text-muted-foreground">Rows:</span>
+                <span className="text-xs text-muted-foreground">Rows:</span>
                 <select
                   value={pageSize}
                   onChange={(e) => onPageSizeChange(Number(e.target.value))}
-                  className="rounded-sm border border-[#E5E5DF] bg-white px-2 py-1 text-xs text-carbon focus:border-cobalt focus:outline-none mono"
+                  className="rounded-sm border border-[#E5E5DF] bg-white px-2.5 py-1.5 text-xs sm:text-sm text-carbon focus:border-cobalt focus:outline-none mono"
                 >
                   <option value={10}>10</option>
                   <option value={25}>25</option>
@@ -334,15 +334,15 @@ export function DatabaseTableViewer({
         {/* Dynamic Data Table Container */}
         <div className="rounded-sm border border-[#E5E5DF] bg-white overflow-hidden shadow-2xs">
           {error && (
-            <div className="p-4 bg-rose-50 border-b border-rose-200 text-xs text-rose-700">
+            <div className="p-4 bg-rose-50 border-b border-rose-200 text-sm text-rose-700">
               {error}
             </div>
           )}
 
           <div className="overflow-x-auto max-h-[600px]">
-            <table className="w-full text-left text-xs border-collapse">
+            <table className="w-full text-left text-xs sm:text-sm border-collapse">
               <thead className="sticky top-0 z-10 bg-surface-muted border-b border-[#E5E5DF]">
-                <tr className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground font-semibold mono">
+                <tr className="text-xs uppercase tracking-wider text-muted-foreground font-semibold mono">
                   <th className="py-2.5 px-3 w-10 text-center text-muted-foreground">#</th>
                   {columns.map((col) => {
                     const isSorted = sortBy === col;
@@ -378,7 +378,7 @@ export function DatabaseTableViewer({
                   <tr>
                     <td colSpan={columns.length + 2} className="py-14 text-center text-muted-foreground font-sans">
                       <div className="text-sm font-medium text-carbon">No records found</div>
-                      <p className="text-xs text-muted-foreground mt-1 max-w-sm mx-auto">
+                      <p className="text-xs sm:text-sm text-muted-foreground mt-1 max-w-sm mx-auto">
                         {search
                           ? `No records matching "${search}" in ${activeTableName}.`
                           : `The table '${activeTableName}' currently has zero recorded rows.`}
@@ -390,7 +390,7 @@ export function DatabaseTableViewer({
                     const rowId = String(row.id ?? idx);
                     return (
                       <tr key={rowId} className="hover:bg-surface-muted/80 transition-colors">
-                        <td className="py-2.5 px-3 text-center text-muted-foreground text-[10px]">
+                        <td className="py-2.5 px-3 text-center text-muted-foreground text-xs">
                           {(page - 1) * pageSize + idx + 1}
                         </td>
                         {columns.map((col) => (
@@ -401,7 +401,7 @@ export function DatabaseTableViewer({
                         <td className="py-2.5 px-3 text-right">
                           <button
                             onClick={() => setSelectedRecordForModal(row)}
-                            className="inline-flex items-center gap-1 px-2 py-1 rounded-sm hover:bg-surface-muted text-muted-foreground hover:text-cobalt transition-colors font-sans text-[11px]"
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-sm hover:bg-surface-muted text-muted-foreground hover:text-cobalt transition-colors font-sans text-xs sm:text-sm cursor-pointer"
                             title="Inspect full row"
                           >
                             <Eye className="h-3.5 w-3.5" />
@@ -417,17 +417,17 @@ export function DatabaseTableViewer({
           </div>
 
           {/* Pagination Controls Footer */}
-          <div className="border-t border-[#E5E5DF] px-4 py-3 bg-surface-muted flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-muted-foreground">
-            <div className="mono text-[11px]">
+          <div className="border-t border-[#E5E5DF] px-4 py-3 bg-surface-muted flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm text-muted-foreground">
+            <div className="mono text-xs">
               Page <span className="text-carbon font-semibold">{page}</span> of{" "}
               <span className="text-carbon font-semibold">{totalPages}</span> ({totalCount} total)
             </div>
 
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-2">
               <button
                 disabled={page <= 1 || isLoading}
                 onClick={() => onPageChange(page - 1)}
-                className="inline-flex items-center gap-1 rounded-sm border border-[#E5E5DF] bg-white px-2.5 py-1 text-xs text-carbon hover:bg-surface-muted disabled:opacity-40 transition-colors shadow-2xs"
+                className="inline-flex items-center gap-1 rounded-sm border border-[#E5E5DF] bg-white px-3 py-1.5 text-xs sm:text-sm font-medium text-carbon hover:bg-surface-muted disabled:opacity-40 transition-colors shadow-2xs cursor-pointer"
               >
                 <ChevronLeft className="h-3.5 w-3.5" />
                 Previous
@@ -436,7 +436,7 @@ export function DatabaseTableViewer({
               <button
                 disabled={page >= totalPages || isLoading}
                 onClick={() => onPageChange(page + 1)}
-                className="inline-flex items-center gap-1 rounded-sm border border-[#E5E5DF] bg-white px-2.5 py-1 text-xs text-carbon hover:bg-surface-muted disabled:opacity-40 transition-colors shadow-2xs"
+                className="inline-flex items-center gap-1 rounded-sm border border-[#E5E5DF] bg-white px-3 py-1.5 text-xs sm:text-sm font-medium text-carbon hover:bg-surface-muted disabled:opacity-40 transition-colors shadow-2xs cursor-pointer"
               >
                 Next
                 <ChevronRight className="h-3.5 w-3.5" />

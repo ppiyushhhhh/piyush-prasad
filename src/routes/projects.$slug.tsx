@@ -244,17 +244,17 @@ function ProjectDetailPage() {
         <div className="mx-auto max-w-[1280px] px-6">
           {/* Breadcrumb Navigation */}
           <nav
-            className="flex items-center gap-2 text-xs text-muted-foreground mb-6"
+            className="flex items-center gap-2 text-xs sm:text-sm text-muted-foreground mb-6"
             aria-label="Breadcrumb"
           >
             <Link to="/" className="hover:text-accent transition-colors">
               Home
             </Link>
-            <ChevronRight className="h-3 w-3 text-muted-foreground/60" />
+            <ChevronRight className="h-3.5 w-3.5 text-muted-foreground/60" />
             <Link to="/projects" className="hover:text-accent transition-colors">
               Projects
             </Link>
-            <ChevronRight className="h-3 w-3 text-muted-foreground/60" />
+            <ChevronRight className="h-3.5 w-3.5 text-muted-foreground/60" />
             <span className="text-text font-medium truncate max-w-[240px]">
               {project.title}
             </span>
@@ -275,9 +275,9 @@ function ProjectDetailPage() {
                 <a
                   key={section.id}
                   href={`#${section.id}`}
-                  className={`mono text-[11px] px-3 py-1.5 rounded-full whitespace-nowrap transition-colors shrink-0 ${isActive
+                  className={`mono text-xs px-3 py-1.5 rounded-full whitespace-nowrap transition-colors shrink-0 ${isActive
                     ? "bg-accent text-text-on-accent font-bold shadow-2xs"
-                    : "text-muted-foreground hover:text-text bg-surface border border-border"
+                    : "text-muted-foreground hover:text-text bg-surface border border-border font-medium"
                     }`}
                 >
                   {section.label}

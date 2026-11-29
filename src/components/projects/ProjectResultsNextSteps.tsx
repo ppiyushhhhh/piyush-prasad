@@ -35,15 +35,15 @@ export function ProjectResultsNextSteps({
                     <Award className="h-4 w-4" />
                   </div>
                   <div>
-                    <span className="mono text-[10px] font-bold uppercase tracking-widest text-emerald-700 dark:text-emerald-400 block">
+                    <span className="mono text-xs font-bold uppercase tracking-widest text-emerald-700 dark:text-emerald-400 block">
                       Production Outcomes
                     </span>
-                    <h3 className="text-base font-bold text-carbon dark:text-white">
+                    <h3 className="heading-card text-lg sm:text-xl font-bold text-carbon dark:text-white">
                       Measurable Results
                     </h3>
                   </div>
                 </div>
-                <p className="text-xs md:text-sm text-neutral-700 dark:text-neutral-300 leading-relaxed whitespace-pre-line">
+                <p className="text-sm md:text-base text-neutral-700 dark:text-neutral-300 leading-relaxed whitespace-pre-line measure-readable">
                   {project.results}
                 </p>
               </div>
@@ -51,10 +51,10 @@ export function ProjectResultsNextSteps({
 
             {project.challenges && (
               <div id="challenges" className="rounded-xl border border-[#E5E5DF] dark:border-white/10 bg-white dark:bg-neutral-900 p-6 shadow-2xs scroll-mt-24">
-                <span className="mono text-[10px] font-bold uppercase tracking-widest text-muted-foreground block mb-2">
+                <span className="mono text-xs font-bold uppercase tracking-widest text-muted-foreground block mb-2">
                   Lessons Learned &amp; Challenges Overcome
                 </span>
-                <p className="text-xs md:text-sm text-muted-foreground leading-relaxed whitespace-pre-line">
+                <p className="text-sm md:text-base text-muted-foreground leading-relaxed whitespace-pre-line measure-readable">
                   {project.challenges}
                 </p>
               </div>
@@ -96,10 +96,10 @@ export function ProjectResultsNextSteps({
             params={{ slug: prevProject.slug }}
             className="group flex flex-col p-5 rounded-xl border border-[#E5E5DF] dark:border-white/10 bg-white dark:bg-neutral-900 shadow-2xs hover:border-cobalt transition-colors"
           >
-            <span className="mono text-[10px] text-muted-foreground uppercase font-semibold">
+            <span className="mono text-xs text-muted-foreground uppercase font-semibold">
               &larr; Previous Case Study
             </span>
-            <span className="text-sm font-bold text-carbon dark:text-white group-hover:text-cobalt transition-colors truncate mt-1">
+            <span className="text-sm sm:text-base font-bold text-carbon dark:text-white group-hover:text-cobalt transition-colors truncate mt-1">
               {prevProject.title}
             </span>
           </Link>
@@ -113,10 +113,10 @@ export function ProjectResultsNextSteps({
             params={{ slug: nextProject.slug }}
             className="group flex flex-col items-end p-5 rounded-xl border border-[#E5E5DF] dark:border-white/10 bg-white dark:bg-neutral-900 shadow-2xs hover:border-cobalt transition-colors text-right"
           >
-            <span className="mono text-[10px] text-muted-foreground uppercase font-semibold">
+            <span className="mono text-xs text-muted-foreground uppercase font-semibold">
               Next Case Study &rarr;
             </span>
-            <span className="text-sm font-bold text-carbon dark:text-white group-hover:text-cobalt transition-colors truncate mt-1">
+            <span className="text-sm sm:text-base font-bold text-carbon dark:text-white group-hover:text-cobalt transition-colors truncate mt-1">
               {nextProject.title}
             </span>
           </Link>

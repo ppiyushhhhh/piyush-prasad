@@ -232,7 +232,7 @@ export function Certifications() {
                   Professional Certifications
                 </h3>
               </div>
-              <span className="mono text-[10px] text-muted-foreground">
+              <span className="mono text-xs text-muted-foreground">
                 {CERTS_DATA.length} CREDENTIALS
               </span>
             </div>
@@ -254,7 +254,7 @@ export function Certifications() {
                         }`}
                       />
                     ) : (
-                      <span className="mono text-cobalt font-bold text-[10px] transition-transform duration-300 group-hover:scale-110">
+                      <span className="mono text-cobalt font-bold text-xs transition-transform duration-300 group-hover:scale-110">
                         {cert.issuer.slice(0, 2).toUpperCase()}
                       </span>
                     )}
@@ -277,7 +277,7 @@ export function Certifications() {
                         {cert.name}
                       </div>
                     )}
-                    <div className="mono mt-1 text-[11px] text-cobalt font-medium">
+                    <div className="mono mt-1 text-xs text-cobalt font-medium">
                       {cert.issuer}
                     </div>
                   </div>
@@ -290,7 +290,7 @@ export function Certifications() {
                 type="button"
                 onClick={() => setShowAllCerts(!showAllCerts)}
                 aria-expanded={showAllCerts}
-                className="mono mt-5 inline-flex items-center gap-2 border border-border bg-surface px-4 py-2.5 text-[11px] font-semibold text-cobalt transition-all hover:border-cobalt hover:bg-surface-muted cursor-pointer"
+                className="mono mt-5 inline-flex items-center gap-2 border border-border bg-surface px-4 py-2.5 text-xs sm:text-sm font-semibold text-cobalt transition-all hover:border-cobalt hover:bg-surface-muted cursor-pointer shadow-2xs"
               >
                 <span>
                   {showAllCerts
@@ -311,7 +311,7 @@ export function Certifications() {
                   Education History
                 </h3>
               </div>
-              <span className="mono text-[10px] text-muted-foreground">3 MILESTONES</span>
+              <span className="mono text-xs text-muted-foreground">3 MILESTONES</span>
             </div>
 
             <div className="space-y-4">
@@ -320,7 +320,7 @@ export function Certifications() {
                   key={edu.degree}
                   className="group border border-border bg-surface p-5 sm:p-6 transition-all hover:border-cobalt/60 hover:shadow-2xs"
                 >
-                  <div className="mono text-[10px] font-bold text-cobalt mb-2">{edu.period}</div>
+                  <div className="mono text-xs font-bold text-cobalt mb-2">{edu.period}</div>
 
                   <div className="flex items-start gap-3.5">
                     {edu.logo && (
@@ -333,9 +333,9 @@ export function Certifications() {
                       </div>
                     )}
                     <div className="min-w-0">
-                      <div className="text-base font-bold text-carbon">{edu.degree}</div>
+                      <div className="text-base sm:text-lg font-bold text-carbon">{edu.degree}</div>
                       <div className="mt-1 text-sm text-carbon/80 leading-snug">{edu.school}</div>
-                      <div className="mono mt-2 text-[10px] text-muted-foreground uppercase">
+                      <div className="mono mt-2 text-xs text-muted-foreground uppercase">
                         {edu.extra}
                       </div>
                     </div>
@@ -359,14 +359,14 @@ export function Certifications() {
             <div>
               <div className="flex items-center gap-2 mb-2.5">
                 <Award className="h-4 w-4 text-cobalt" />
-                <span className="mono text-[11px] font-bold tracking-widest text-cobalt uppercase">
+                <span className="mono text-xs font-bold tracking-widest text-cobalt uppercase">
                   CREDLY DIGITAL CREDENTIALS
                 </span>
               </div>
-              <h3 className="text-2xl sm:text-3xl font-bold tracking-tight text-carbon">
+              <h3 className="heading-section text-2xl sm:text-3xl font-bold tracking-tight text-carbon">
                 Professional achievements and verified digital certifications.
               </h3>
-              <p className="mt-2 text-xs sm:text-sm text-muted-foreground max-w-2xl leading-relaxed">
+              <p className="mt-2 text-sm sm:text-base text-muted-foreground max-w-2xl leading-relaxed measure-readable">
                 Cryptographically verifiable digital credentials earned through Credly, validating
                 competency in cloud architecture, infrastructure automation, systems engineering,
                 and DevSecOps.
@@ -374,7 +374,7 @@ export function Certifications() {
             </div>
 
             <div className="flex flex-wrap items-center gap-3 shrink-0">
-              <span className="mono border border-border bg-surface px-3 py-1.5 text-[11px] font-bold text-carbon uppercase shadow-2xs">
+              <span className="mono border border-border bg-surface px-3 py-1.5 text-xs sm:text-sm font-bold text-carbon uppercase shadow-2xs">
                 <span className="text-cobalt font-extrabold">{sortedBadges.length}</span>{" "}
                 {sortedBadges.length === 1 ? "CREDENTIAL VERIFIED" : "CREDENTIALS VERIFIED"}
               </span>
@@ -384,7 +384,7 @@ export function Certifications() {
                   href={CREDLY_PROFILE}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group/credly mono inline-flex items-center gap-1.5 border border-cobalt/30 bg-cobalt/5 hover:border-cobalt hover:bg-cobalt/10 px-3 py-1.5 text-[11px] font-bold text-cobalt transition-all shadow-2xs"
+                  className="group/credly mono inline-flex items-center gap-1.5 border border-cobalt/30 bg-cobalt/5 hover:border-cobalt hover:bg-cobalt/10 px-3.5 py-1.5 text-xs sm:text-sm font-bold text-cobalt transition-all shadow-2xs cursor-pointer"
                   title="View verified profile on Credly"
                 >
                   <span>View Credly Profile</span>
@@ -495,7 +495,7 @@ export function Certifications() {
                           {group.year}
                         </h4>
                       </div>
-                      <span className="mono text-[10px] text-muted-foreground uppercase font-semibold tracking-wider">
+                      <span className="mono text-xs text-muted-foreground uppercase font-semibold tracking-wider">
                         {group.badges.length}{" "}
                         {group.badges.length === 1 ? "CREDENTIAL" : "CREDENTIALS"}
                       </span>
@@ -536,7 +536,7 @@ export function Certifications() {
                             </div>
 
                             {/* Issuer Typography */}
-                            <div className="mono text-center sm:text-left text-[10px] sm:text-[11px] font-semibold text-cobalt uppercase tracking-wider mb-1.5">
+                            <div className="mono text-center sm:text-left text-xs font-semibold text-cobalt uppercase tracking-wider mb-1.5">
                               {badge.issuer}
                             </div>
 
@@ -547,11 +547,11 @@ export function Certifications() {
 
                             {/* Full Description (Never truncated, wraps naturally) */}
                             {badge.description && badge.description.trim() ? (
-                              <p className="text-xs sm:text-[13px] text-carbon/80 leading-relaxed whitespace-pre-line break-words mb-5">
+                              <p className="text-sm text-carbon/80 leading-relaxed whitespace-pre-line break-words mb-5">
                                 {badge.description}
                               </p>
                             ) : (
-                              <p className="text-xs italic text-muted-foreground/70 leading-relaxed mb-5">
+                              <p className="text-sm italic text-muted-foreground/70 leading-relaxed mb-5">
                                 Description not provided.
                               </p>
                             )}
@@ -562,7 +562,7 @@ export function Certifications() {
                                 {badge.skills.map((skill) => (
                                   <span
                                     key={skill}
-                                    className="mono inline-flex items-center gap-1 border border-border bg-surface-muted px-2 py-0.5 text-[10px] font-medium text-carbon"
+                                    className="mono inline-flex items-center gap-1 border border-border bg-surface-muted px-2 py-0.5 text-xs font-medium text-carbon"
                                   >
                                     <Tag className="h-2.5 w-2.5 text-cobalt/70 shrink-0" />
                                     <span>{skill}</span>
@@ -574,7 +574,7 @@ export function Certifications() {
 
                           {/* Bottom Row: Issue Date & Direct Verification Link */}
                           <div className="flex items-center justify-between border-t border-border pt-4 mt-auto">
-                            <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground font-mono">
+                            <div className="flex items-center gap-1.5 text-xs text-muted-foreground font-mono">
                               <Calendar className="h-3.5 w-3.5 text-carbon/40 shrink-0" />
                               <span>{formatBadgeDate(badge.issue_date)}</span>
                             </div>
@@ -644,27 +644,27 @@ export function Certifications() {
                 <DialogTitle className="text-xl sm:text-2xl font-bold text-carbon leading-snug">
                   {selectedBadge.name}
                 </DialogTitle>
-                <DialogDescription className="mono text-[11px] text-muted-foreground uppercase">
+                <DialogDescription className="mono text-xs text-muted-foreground uppercase">
                   Verified Credly Digital Credential
                 </DialogDescription>
               </DialogHeader>
 
               {/* Modal Description */}
               <div className="mt-3 border-t border-border pt-4">
-                <h4 className="mono text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-1.5">
+                <h4 className="mono text-xs font-bold uppercase tracking-wider text-muted-foreground mb-1.5">
                   Credential Overview
                 </h4>
-                <p className="text-xs sm:text-sm text-carbon/85 leading-relaxed whitespace-pre-line break-words max-h-52 overflow-y-auto pr-2">
+                <p className="text-sm text-carbon/85 leading-relaxed whitespace-pre-line break-words max-h-52 overflow-y-auto pr-2">
                   {selectedBadge.description || "Description not provided."}
                 </p>
               </div>
 
               {/* Modal Metadata Grid */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 border-t border-border pt-4 mt-3 text-xs font-mono">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 border-t border-border pt-4 mt-3 text-xs sm:text-sm font-mono">
                 <div className="flex items-center gap-2.5 border border-border bg-surface-muted p-2.5">
                   <Calendar className="h-4 w-4 text-cobalt shrink-0" />
                   <div>
-                    <div className="text-[10px] text-muted-foreground uppercase">Issue Date</div>
+                    <div className="text-xs text-muted-foreground uppercase">Issue Date</div>
                     <div className="font-semibold text-carbon">
                       {formatBadgeDate(selectedBadge.issue_date)}
                     </div>
@@ -673,7 +673,7 @@ export function Certifications() {
                 <div className="flex items-center gap-2.5 border border-border bg-surface-muted p-2.5">
                   <ShieldCheck className="h-4 w-4 text-cobalt shrink-0" />
                   <div>
-                    <div className="text-[10px] text-muted-foreground uppercase">
+                    <div className="text-xs text-muted-foreground uppercase">
                       Validity Period
                     </div>
                     <div className="font-semibold text-carbon">
@@ -688,14 +688,14 @@ export function Certifications() {
               {/* Modal Associated Skills */}
               {selectedBadge.skills && selectedBadge.skills.length > 0 && (
                 <div className="border-t border-border pt-4 mt-3">
-                  <h4 className="mono text-[10px] font-bold uppercase tracking-wider text-muted-foreground mb-2">
+                  <h4 className="mono text-xs font-bold uppercase tracking-wider text-muted-foreground mb-2">
                     Verified Competencies & Skills ({selectedBadge.skills.length})
                   </h4>
                   <div className="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto pr-1">
                     {selectedBadge.skills.map((skill) => (
                       <span
                         key={skill}
-                        className="mono inline-flex items-center gap-1 border border-border bg-surface-muted px-2.5 py-1 text-[10px] font-medium text-carbon"
+                        className="mono inline-flex items-center gap-1 border border-border bg-surface-muted px-2.5 py-1 text-xs font-medium text-carbon"
                       >
                         <Tag className="h-2.5 w-2.5 text-cobalt/70 shrink-0" />
                         <span>{skill}</span>
@@ -707,7 +707,7 @@ export function Certifications() {
 
               {/* Modal Footer with Verify on Credly Action */}
               <div className="border-t border-border pt-5 mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div className="flex items-center gap-2 text-[11px] mono text-muted-foreground">
+                <div className="flex items-center gap-2 text-xs mono text-muted-foreground">
                   <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
                   <span>Cryptographically Verified Badge</span>
                 </div>
@@ -716,7 +716,7 @@ export function Certifications() {
                   href={selectedBadge.credly_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mono inline-flex items-center justify-center gap-2 border border-cobalt bg-cobalt px-5 py-2.5 text-xs font-bold text-white transition-all hover:bg-cobalt/90 hover:shadow-xs active:scale-[0.99] cursor-pointer"
+                  className="mono inline-flex items-center justify-center gap-2 border border-cobalt bg-cobalt px-5 py-2.5 text-xs sm:text-sm font-bold text-white transition-all hover:bg-cobalt/90 hover:shadow-xs active:scale-[0.99] cursor-pointer"
                 >
                   <span>Verify on Credly</span>
                   <ExternalLink className="h-3.5 w-3.5" />

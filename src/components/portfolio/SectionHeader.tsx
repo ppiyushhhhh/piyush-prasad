@@ -20,7 +20,7 @@ export function SectionHeader({
   return (
     <div className={`mb-8 md:mb-10 ${className}`}>
       {/* Category Eyebrow / Number */}
-      <div className="mono mb-4 flex items-center gap-3 text-[11px] font-medium text-text-muted">
+      <div className="mono mb-4 flex items-center gap-3 text-xs font-medium text-text-muted">
         <span className="font-bold text-accent">
           {n}
         </span>
@@ -29,14 +29,14 @@ export function SectionHeader({
         <span className="ml-3 h-px flex-1 bg-border" />
       </div>
 
-      {/* Main Section Heading */}
+      {/* Main Section Heading (30–48px fluid clamp) */}
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <h2 className="display text-[32px] sm:text-[44px] md:text-[56px] text-text tracking-tight">
+          <h2 className="display heading-section text-text tracking-tight">
             {title}
           </h2>
           {subtitle && (
-            <p className="mono mt-2 text-accent text-[11px] tracking-widest">
+            <p className="mono mt-2 text-accent text-xs tracking-widest">
               {subtitle}
             </p>
           )}

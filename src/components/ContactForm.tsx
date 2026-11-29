@@ -32,7 +32,7 @@ function validate(values: Fields): Errors {
 }
 
 const inputClasses =
-  "w-full border border-border bg-surface px-3.5 py-2.5 text-sm text-text placeholder:text-text-muted/60 transition-colors focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent rounded-xs shadow-2xs";
+  "w-full border border-border bg-surface px-3.5 py-2.5 text-base text-text placeholder:text-text-muted/60 transition-colors focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent rounded-xs shadow-2xs";
 
 export function ContactForm() {
   const [values, setValues] = useState<Fields>(EMPTY);
@@ -120,7 +120,7 @@ export function ContactForm() {
       <div>
         <label
           htmlFor="cf-name"
-          className="mono block text-[11px] font-semibold text-text uppercase tracking-wider mb-1.5"
+          className="mono block text-xs font-semibold text-text uppercase tracking-wider mb-1.5"
         >
           Full Name <span className="text-rose-500 font-bold">*</span>
         </label>
@@ -147,7 +147,7 @@ export function ContactForm() {
       <div>
         <label
           htmlFor="cf-email"
-          className="mono block text-[11px] font-semibold text-text uppercase tracking-wider mb-1.5"
+          className="mono block text-xs font-semibold text-text uppercase tracking-wider mb-1.5"
         >
           Email Address <span className="text-rose-500 font-bold">*</span>
         </label>
@@ -174,7 +174,7 @@ export function ContactForm() {
       <div>
         <label
           htmlFor="cf-subject"
-          className="mono block text-[11px] font-semibold text-text uppercase tracking-wider mb-1.5"
+          className="mono block text-xs font-semibold text-text uppercase tracking-wider mb-1.5"
         >
           Subject <span className="text-rose-500 font-bold">*</span>
         </label>
@@ -201,7 +201,7 @@ export function ContactForm() {
       <div>
         <label
           htmlFor="cf-message"
-          className="mono block text-[11px] font-semibold text-text uppercase tracking-wider mb-1.5"
+          className="mono block text-xs font-semibold text-text uppercase tracking-wider mb-1.5"
         >
           Message <span className="text-rose-500 font-bold">*</span>
         </label>
@@ -241,7 +241,7 @@ export function ContactForm() {
       <button
         type="submit"
         disabled={sending}
-        className="mono mt-2 w-full inline-flex items-center justify-center gap-2 bg-accent px-6 py-3.5 text-xs font-bold tracking-wider text-text-on-accent transition-all hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-60 shadow-2xs cursor-pointer rounded-xs"
+        className="mono mt-2 w-full inline-flex items-center justify-center gap-2 bg-accent px-6 py-3.5 text-sm sm:text-base font-bold tracking-wider text-text-on-accent transition-all hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-not-allowed disabled:opacity-60 shadow-2xs cursor-pointer rounded-xs"
       >
         {sending ? (
           <>
@@ -259,7 +259,7 @@ export function ContactForm() {
       {/* Inline Feedback Alert */}
       <div aria-live="polite">
         {status === "success" && (
-          <div className="flex items-start gap-2.5 text-emerald-900 bg-emerald-50 border border-emerald-300 p-3.5 text-xs rounded-xs shadow-2xs">
+          <div className="flex items-start gap-2.5 text-emerald-900 bg-emerald-50 border border-emerald-300 p-3.5 text-sm rounded-xs shadow-2xs">
             <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
             <div className="leading-relaxed">
               <strong>Thank you for reaching out!</strong> Your message has been delivered directly to Piyush&apos;s primary inbox (hello@piyushprasad.in). I will review it and reply shortly.
@@ -267,7 +267,7 @@ export function ContactForm() {
           </div>
         )}
         {status === "error" && (
-          <div className="flex items-start gap-2.5 text-rose-900 bg-rose-50 border border-rose-300 p-3.5 text-xs rounded-xs shadow-2xs">
+          <div className="flex items-start gap-2.5 text-rose-900 bg-rose-50 border border-rose-300 p-3.5 text-sm rounded-xs shadow-2xs">
             <AlertCircle className="h-4 w-4 text-rose-600 shrink-0 mt-0.5" />
             <div className="leading-relaxed">
               {errorMessage ||

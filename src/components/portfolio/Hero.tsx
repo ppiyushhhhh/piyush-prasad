@@ -47,8 +47,8 @@ export function Hero() {
                 Cloud &amp; DevOps Engineer
               </div>
 
-              {/* Piyush Prasad as the only H1, large serif heading */}
-              <h1 className="font-serif text-5xl sm:text-6xl md:text-7xl lg:text-[76px] xl:text-[84px] text-carbon leading-[1.04] tracking-tight font-normal">
+              {/* Piyush Prasad as the only H1, large serif heading (40-72px fluid clamp) */}
+              <h1 className="font-serif heading-hero text-carbon tracking-tight font-normal">
                 Piyush Prasad
               </h1>
             </motion.div>
@@ -130,7 +130,7 @@ export function Hero() {
 
               {/* Compact GitHub and LinkedIn links */}
               <div className="mt-6 flex flex-wrap items-center gap-4 text-xs text-text-muted font-medium">
-                <span className="mono text-[10px] uppercase tracking-wider text-text-muted/80">
+                <span className="mono text-xs uppercase tracking-wider text-text-muted/80">
                   Connect:
                 </span>
                 <a
