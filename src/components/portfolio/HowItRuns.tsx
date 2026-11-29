@@ -2,8 +2,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { TECH_LOGO_REGISTRY } from "@/lib/tech-logo-registry";
 
 /**
- * "How it runs": Production architecture workflow diagram with distinct colored connectors
- * and directional line flow animation.
+ * "How it runs": Production architecture workflow diagram with distinct colored connectors,
+ * continuous 8/6 directional line flow animation, and full responsive scaling.
  *
  * Logical Data & Deployment Flows:
  * 1. Developer → GitHub → GitHub Actions → Trivy security scan.
@@ -18,10 +18,7 @@ import { TECH_LOGO_REGISTRY } from "@/lib/tech-logo-registry";
 export const HOW_IT_RUNS_TIMING = {
   stageDurationMs: 4500, // Display duration per workflow stage
   lastStageDurationMs: 6500, // Extended duration for multi-service traffic stage
-  resumeAfterClickMs: 8000, // Pause auto-advance when user manually clicks a stage tab
 } as const;
-
-const NARROW_PX = 760;
 
 // ---------------------------------------------------------------------------
 // Desktop Topology Data (1040 x 820 Canvas with zero overlaps)
@@ -67,7 +64,7 @@ export type Edge = {
   bx: number;
   by: number;
   tip: string;
-  label: { x: number; y: number; t: string; w?: number };
+  label: { x: number; y: number; t: string; w: number };
 };
 
 export const EDGES: Edge[] = [
@@ -82,7 +79,7 @@ export const EDGES: Edge[] = [
     bx: 240,
     by: 52,
     tip: "Developer pushes code commits to GitHub repository",
-    label: { x: 240, y: 32, t: "git push", w: 54 },
+    label: { x: 240, y: 26, t: "git push", w: 68 },
   },
   {
     n: 2,
@@ -92,7 +89,7 @@ export const EDGES: Edge[] = [
     bx: 485,
     by: 52,
     tip: "Push / PR webhook triggers GitHub Actions CI/CD workflow",
-    label: { x: 485, y: 32, t: "trigger CI", w: 60 },
+    label: { x: 485, y: 26, t: "trigger CI", w: 80 },
   },
   {
     n: 3,
@@ -102,7 +99,7 @@ export const EDGES: Edge[] = [
     bx: 780,
     by: 52,
     tip: "GitHub Actions executes Trivy security and vulnerability scan",
-    label: { x: 780, y: 32, t: "security scan", w: 76 },
+    label: { x: 780, y: 26, t: "security scan", w: 96 },
   },
 
   // -------------------------------------------------------------------------
@@ -116,7 +113,7 @@ export const EDGES: Edge[] = [
     bx: 620,
     by: 115,
     tip: "GitHub Actions executes Terraform plan and apply",
-    label: { x: 678, y: 115, t: "plan & apply", w: 74 },
+    label: { x: 686, y: 115, t: "plan & apply", w: 90 },
   },
   {
     n: 5,
@@ -126,7 +123,7 @@ export const EDGES: Edge[] = [
     bx: 690,
     by: 178,
     tip: "Terraform provisions AWS VPC, Subnet, and IAM instance role",
-    label: { x: 690, y: 158, t: "provision & attach", w: 104 },
+    label: { x: 690, y: 146, t: "provision & attach", w: 130 },
   },
   {
     n: 6,
@@ -136,7 +133,7 @@ export const EDGES: Edge[] = [
     bx: 550,
     by: 238,
     tip: "Terraform provisions ubuntu-app-01 EC2 host and attaches Security Group",
-    label: { x: 636, y: 238, t: "provisions EC2 & SG", w: 118 },
+    label: { x: 642, y: 238, t: "provisions EC2 & SG", w: 138 },
   },
 
   // -------------------------------------------------------------------------
@@ -150,7 +147,7 @@ export const EDGES: Edge[] = [
     bx: 430,
     by: 112,
     tip: "GitHub Actions triggers Ansible deployment playbook",
-    label: { x: 330, y: 112, t: "trigger deploy", w: 82 },
+    label: { x: 330, y: 112, t: "trigger deploy", w: 104 },
   },
   {
     n: 8,
@@ -160,7 +157,7 @@ export const EDGES: Edge[] = [
     bx: 215,
     by: 238,
     tip: "Ansible configures ubuntu-app-01 via SSH (port 22) and deploys containers",
-    label: { x: 278, y: 238, t: "SSH port 22", w: 72 },
+    label: { x: 280, y: 238, t: "SSH port 22", w: 86 },
   },
 
   // -------------------------------------------------------------------------
@@ -172,9 +169,9 @@ export const EDGES: Edge[] = [
     d: "M 120 730 V 695 H 42 V 400 H 70",
     len: 442,
     bx: 120,
-    by: 712,
+    by: 715,
     tip: "Users connect securely over HTTPS via Security Group port 443 into Nginx",
-    label: { x: 120, y: 694, t: "HTTPS 443", w: 66 },
+    label: { x: 82, y: 682, t: "HTTPS 443", w: 76 },
   },
   {
     n: 10,
@@ -184,7 +181,7 @@ export const EDGES: Edge[] = [
     bx: 255,
     by: 400,
     tip: "Nginx terminates TLS and reverse proxies HTTP requests to the App",
-    label: { x: 255, y: 382, t: "proxy", w: 42 },
+    label: { x: 255, y: 372, t: "proxy", w: 52 },
   },
   {
     n: 11,
@@ -194,7 +191,7 @@ export const EDGES: Edge[] = [
     bx: 460,
     by: 400,
     tip: "App handles business logic and queries database collections",
-    label: { x: 460, y: 382, t: "queries", w: 48 },
+    label: { x: 460, y: 372, t: "queries", w: 62 },
   },
   {
     n: 12,
@@ -204,7 +201,7 @@ export const EDGES: Edge[] = [
     bx: 255,
     by: 530,
     tip: "Node Exporter exposes host kernel telemetry scraped by Prometheus on port 9100",
-    label: { x: 255, y: 512, t: "scrape :9100", w: 82 },
+    label: { x: 255, y: 502, t: "scrape :9100", w: 92 },
   },
   {
     n: 13,
@@ -214,7 +211,7 @@ export const EDGES: Edge[] = [
     bx: 460,
     by: 530,
     tip: "Prometheus metrics feed visual dashboards in Grafana on port 3001",
-    label: { x: 460, y: 512, t: "dashboards", w: 72 },
+    label: { x: 460, y: 502, t: "dashboards", w: 82 },
   },
   {
     n: 14,
@@ -224,7 +221,7 @@ export const EDGES: Edge[] = [
     bx: 915,
     by: 477,
     tip: "Isolated host crontab executes daily compliance and security report script",
-    label: { x: 960, y: 477, t: "triggers", w: 50 },
+    label: { x: 962, y: 477, t: "triggers", w: 62 },
   },
   {
     n: 15,
@@ -234,7 +231,7 @@ export const EDGES: Edge[] = [
     bx: 360,
     by: 708,
     tip: "Generated PDF report is encrypted and archived in Amazon S3",
-    label: { x: 360, y: 686, t: "archive PDF", w: 74 },
+    label: { x: 430, y: 686, t: "archive PDF", w: 88 },
   },
   {
     n: 16,
@@ -244,7 +241,7 @@ export const EDGES: Edge[] = [
     bx: 742,
     by: 686,
     tip: "CloudWatch Agent on EC2 streams host logs and metrics to Amazon CloudWatch",
-    label: { x: 676, y: 686, t: "host telemetry", w: 88 },
+    label: { x: 670, y: 686, t: "host telemetry", w: 106 },
   },
   {
     n: 17,
@@ -254,7 +251,7 @@ export const EDGES: Edge[] = [
     bx: 915,
     by: 686,
     tip: "Automated PDF reports and workflow alerts dispatched to hello@piyushprasad.in",
-    label: { x: 968, y: 686, t: "email alerts", w: 72 },
+    label: { x: 978, y: 686, t: "email alerts", w: 92 },
   },
 ];
 
@@ -274,69 +271,6 @@ const STEPS = [
   {
     title: "Traffic, Telemetry & Alerts",
     text: "Users connect over HTTPS (port 443) to Nginx → App → Database. Node Exporter streams metrics to Prometheus & Grafana. CloudWatch Agent captures host logs. Daily PDF reports archive to Amazon S3 and email alerts go to hello@piyushprasad.in.",
-  },
-];
-
-type NarrowStep = {
-  title: string;
-  desc: string;
-  externalServices?: { name: string; logo?: string; fb: string }[];
-  serverServices?: { name: string; logo?: string; fb: string }[];
-};
-
-const NARROW_STEPS: NarrowStep[] = [
-  {
-    title: "Code & Security Scan",
-    desc: "Developer pushes code to GitHub. GitHub Actions runs Trivy security scans on repository code and container images.",
-    externalServices: [
-      { name: "Developer (git push)", fb: "DEV" },
-      { name: "GitHub (repository)", logo: "github", fb: "GH" },
-      { name: "GitHub Actions (CI/CD runner)", logo: "githubactions", fb: "CI" },
-      { name: "Trivy (vulnerability scan)", logo: "trivy", fb: "TR" },
-    ],
-  },
-  {
-    title: "AWS Provisioning",
-    desc: "Terraform provisions isolated AWS VPC, subnets, Security Groups, IAM role, and the EC2 server.",
-    externalServices: [
-      { name: "Terraform (IaC provisioner)", logo: "terraform", fb: "TF" },
-      { name: "AWS VPC & Subnets", logo: "aws-vpc", fb: "VPC" },
-      { name: "Security Group (ports 443, 22)", logo: "aws-vpc", fb: "SG" },
-      { name: "AWS IAM (EC2 instance role)", logo: "aws-iam", fb: "IAM" },
-    ],
-  },
-  {
-    title: "Deployment via SSH",
-    desc: "GitHub Actions runs Ansible over SSH (port 22) to configure ubuntu-app-01 and launch Docker Compose.",
-    externalServices: [
-      { name: "Ansible (SSH deploy playbook)", logo: "ansible", fb: "AN" },
-      { name: "Security Group (SSH port 22)", logo: "aws-vpc", fb: "SG" },
-    ],
-    serverServices: [
-      { name: "Docker Compose Stack", logo: "docker", fb: "DC" },
-      { name: "ubuntu-app-01 (Ubuntu Linux)", logo: "ubuntu", fb: "UB" },
-    ],
-  },
-  {
-    title: "Traffic, Telemetry & Alerts",
-    desc: "Users connect via HTTPS 443. Metrics feed Prometheus & Grafana. CloudWatch Agent logs host metrics. S3 archives reports and email alerts go to hello@piyushprasad.in.",
-    externalServices: [
-      { name: "Users (HTTPS port 443)", fb: "WEB" },
-      { name: "Amazon S3 (archived PDF reports)", logo: "aws-s3", fb: "S3" },
-      { name: "Amazon CloudWatch (host logs & metrics)", logo: "aws-cloudwatch", fb: "CW" },
-      { name: "Email Alerts (hello@piyushprasad.in)", logo: "mail", fb: "@" },
-    ],
-    serverServices: [
-      { name: "Nginx (reverse proxy · TLS 443)", logo: "nginx", fb: "NG" },
-      { name: "App (React + Node.js API)", logo: "nodejs", fb: "APP" },
-      { name: "Database (MongoDB / SQLite)", logo: "mongodb", fb: "DB" },
-      { name: "Node Exporter (kernel metrics)", logo: "linux", fb: "NODE" },
-      { name: "Prometheus (metrics collector)", logo: "prometheus", fb: "PROM" },
-      { name: "Grafana (visual dashboards)", logo: "grafana", fb: "GRAF" },
-      { name: "CloudWatch Agent (host metrics daemon)", logo: "aws-cloudwatch", fb: "CW" },
-      { name: "Scheduled Report Job (crontab)", logo: "linux", fb: "CRON" },
-      { name: "PDF Report Generator", logo: "pdf", fb: "PDF" },
-    ],
   },
 ];
 
@@ -410,7 +344,7 @@ function Badge({
       <circle
         cx={x}
         cy={y}
-        r={10}
+        r={12}
         style={{
           stroke: edgeColor,
           fill: on ? edgeColor : "var(--hir-bg)",
@@ -419,13 +353,13 @@ function Badge({
       />
       <text
         x={x}
-        y={y + 3.5}
+        y={y + 4}
         textAnchor="middle"
         style={{
           fill: on ? "var(--hir-on, #FFFFFF)" : edgeColor,
           fontWeight: 700,
           fontFamily: "ui-monospace, Menlo, monospace",
-          fontSize: "9px",
+          fontSize: "11px",
         }}
       >
         {n}
@@ -439,15 +373,12 @@ function Badge({
 // ---------------------------------------------------------------------------
 export default function HowItRuns() {
   const [step, setStep] = useState(0);
-  const [playing, setPlaying] = useState(true);
   const [visible, setVisible] = useState(false);
   const [hover, setHover] = useState(false);
   const [reduced, setReduced] = useState(false);
   const [tabHidden, setTabHidden] = useState(false);
-  const [narrow, setNarrow] = useState(false);
 
   const rootRef = useRef<HTMLDivElement>(null);
-  const resumeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Check reduced motion preference
   useEffect(() => {
@@ -458,26 +389,23 @@ export default function HowItRuns() {
     return () => mq.removeEventListener("change", apply);
   }, []);
 
-  // Observers for viewport visibility and container width
+  // Observers for viewport visibility and document tab focus
   useEffect(() => {
     const el = rootRef.current;
     if (!el) return;
     const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting), { threshold: 0.15 });
     io.observe(el);
-    const ro = new ResizeObserver(([e]) => setNarrow(e.contentRect.width < NARROW_PX));
-    ro.observe(el);
     const onVis = () => setTabHidden(document.visibilityState === "hidden");
     document.addEventListener("visibilitychange", onVis);
     return () => {
       io.disconnect();
-      ro.disconnect();
       document.removeEventListener("visibilitychange", onVis);
     };
   }, []);
 
-  const running = playing && visible && !hover && !tabHidden && !reduced;
+  const running = visible && !hover && !tabHidden && !reduced;
 
-  // Workflow auto-advance timer: steps through phases when playing is active
+  // Workflow auto-advance timer: steps through phases continuously
   useEffect(() => {
     if (!running) return;
 
@@ -493,21 +421,8 @@ export default function HowItRuns() {
     return () => clearTimeout(timer);
   }, [running, step]);
 
-  // Cleanup resume timer
-  useEffect(
-    () => () => {
-      if (resumeTimer.current) clearTimeout(resumeTimer.current);
-    },
-    [],
-  );
-
   const jump = useCallback((i: number) => {
     setStep(i);
-    setPlaying(false);
-    if (resumeTimer.current) clearTimeout(resumeTimer.current);
-    resumeTimer.current = setTimeout(() => {
-      setPlaying(true);
-    }, HOW_IT_RUNS_TIMING.resumeAfterClickMs);
   }, []);
 
   const s = step;
@@ -520,7 +435,7 @@ export default function HowItRuns() {
     <section
       ref={rootRef}
       id="how-it-runs"
-      className={`hir ${!playing ? "hir-paused" : ""}`}
+      className="hir"
       onMouseEnter={() => setHover(true)}
       onMouseLeave={() => setHover(false)}
       aria-label="How it runs architectural workflow"
@@ -532,29 +447,6 @@ export default function HowItRuns() {
         <div>
           <p className="hir-eyebrow">Production Architecture Workflow</p>
           <h3 className="hir-title">How it runs</h3>
-        </div>
-
-        {/* Play/Pause Button */}
-        <div className="hir-controls">
-          <button
-            type="button"
-            className="hir-btn"
-            aria-pressed={!playing}
-            aria-label={playing && !reduced ? "Pause animation" : "Play animation"}
-            onClick={() => setPlaying((p) => !p)}
-            title={playing && !reduced ? "Pause workflow and line motion" : "Play workflow and line motion"}
-          >
-            {playing && !reduced ? (
-              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-                <rect x="3.5" y="2.5" width="3" height="11" rx="1" fill="currentColor" />
-                <rect x="9.5" y="2.5" width="3" height="11" rx="1" fill="currentColor" />
-              </svg>
-            ) : (
-              <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-                <path d="M4 2.5v11l9-5.5z" fill="currentColor" />
-              </svg>
-            )}
-          </button>
         </div>
       </header>
 
@@ -582,355 +474,288 @@ export default function HowItRuns() {
         {STEPS[s].text}
       </p>
 
-      {/* Mobile Layout */}
-      {narrow ? (
-        <div className="hir-mobile-wrap">
-          <ol className="hir-list">
-            {NARROW_STEPS.map((st, i) => (
-              <li key={st.title} className={`hir-li ${i === s ? "hir-li-on" : ""}`}>
-                <div className="hir-li-head">
-                  <span className="hir-li-n">{i + 1}</span>
-                  <strong>{st.title}</strong>
-                </div>
-                <p className="text-xs text-text-muted mb-3 leading-relaxed">{st.desc}</p>
+      {/* Horizontal Scroll Hint for narrow screens */}
+      <div className="hir-scroll-hint" aria-hidden="true">
+        <span>↔ Scroll horizontally to explore full architecture</span>
+      </div>
 
-                {/* External Services */}
-                {st.externalServices && (
-                  <div className="hir-chips mb-2.5">
-                    {st.externalServices.map((sv) => (
-                      <span
-                        key={sv.name}
-                        className="hir-chip-html"
-                      >
-                        {logo(sv.logo) ? (
-                          <img src={logo(sv.logo)} alt="" width={15} height={15} />
-                        ) : (
-                          <em>{sv.fb}</em>
-                        )}
-                        <span>{sv.name}</span>
-                      </span>
-                    ))}
-                  </div>
-                )}
-
-                {/* Server Group: ubuntu-app-01 */}
-                {st.serverServices && (
-                  <div className="hir-mobile-server">
-                    <div className="hir-mobile-server-head">
-                      <img src={logo("ubuntu") || logo("aws-ec2")} alt="" width={15} height={15} />
-                      <span>
-                        Server: <strong>ubuntu-app-01</strong> (Ubuntu Linux)
-                      </span>
-                    </div>
-                    <div className="hir-chips">
-                      {st.serverServices.map((sv) => (
-                        <span
-                          key={sv.name}
-                          className="hir-chip-html"
-                        >
-                          {logo(sv.logo) ? (
-                            <img src={logo(sv.logo)} alt="" width={15} height={15} />
-                          ) : (
-                            <em>{sv.fb}</em>
-                          )}
-                          <span>{sv.name}</span>
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </li>
-            ))}
-          </ol>
-        </div>
-      ) : (
-        /* Full-Height Desktop Architecture Canvas: Spacious 1040 x 820 with zero overlaps */
-        <div className="hir-svg-container">
-          <svg
-            className="hir-svg"
-            viewBox="0 0 1040 820"
-            role="img"
-            aria-label={ariaLabel}
-            preserveAspectRatio="xMidYMin meet"
-          >
-            <defs>
-              {EDGES.map((e) => (
-                <marker
-                  key={`marker-${e.n}`}
-                  id={`hir-ah-${e.n}`}
-                  viewBox="0 0 10 10"
-                  refX="9"
-                  refY="5"
-                  markerWidth="7"
-                  markerHeight="7"
-                  orient="auto-start-reverse"
-                >
-                  <path
-                    d="M0,0 L10,5 L0,10 z"
-                    className="hir-arrow"
-                    style={{ fill: `var(--hir-edge-${e.n})` }}
-                  />
-                </marker>
-              ))}
-            </defs>
-
-            {/* ============================================================= */}
-            {/* 1. CONNECTOR LINES (Continuous base stroke + moving dashes)   */}
-            {/* ============================================================= */}
-            {EDGES.map((e) => {
-              const isStepActive = s === e.step;
-              const edgeColor = `var(--hir-edge-${e.n})`;
-
-              return (
-                <g
-                  key={e.n}
-                  className={`hir-edge-group ${isStepActive ? "hir-edge-active" : "hir-edge-inactive"}`}
-                >
-                  {/* Continuous base stroke in distinct, stable edge color */}
-                  <path
-                    d={e.d}
-                    className="hir-line hir-line-base"
-                    style={{
-                      stroke: edgeColor,
-                      strokeWidth: isStepActive ? 2.5 : 1.75,
-                      opacity: isStepActive ? 0.95 : 0.45,
-                    }}
-                  >
-                    <title>{e.tip}</title>
-                  </path>
-
-                  {/* Longer moving dashes over the continuous base stroke */}
-                  <path
-                    d={e.d}
-                    className={`hir-line hir-line-dash ${isStepActive ? "hir-line-dash-active" : ""}`}
-                    style={{
-                      stroke: edgeColor,
-                      strokeWidth: isStepActive ? 3.5 : 2.25,
-                      opacity: isStepActive ? 1.0 : 0.8,
-                    }}
-                    markerEnd={`url(#hir-ah-${e.n})`}
-                  >
-                    <title>{e.tip}</title>
-                  </path>
-                </g>
-              );
-            })}
-
-            {/* ============================================================= */}
-            {/* 2. CENTRAL AWS EC2 SERVER BOUNDARY: ubuntu-app-01             */}
-            {/* ============================================================= */}
-            <g className={isOn([1, 2, 3]) ? "" : "hir-dim"}>
-              {/* Outer Server Boundary Container */}
-              <rect
-                x="30"
-                y="270"
-                width="980"
-                height="390"
-                rx="14"
-                className={`hir-server-boundary ${s === 2 || s === 3 ? "hir-server-boundary-on" : ""}`}
+      {/* Responsive Architecture Canvas: Full container width on desktop, horizontal scroll on narrow screens */}
+      <div
+        className="hir-svg-container"
+        tabIndex={0}
+        role="region"
+        aria-label="Interactive architecture topology diagram"
+      >
+        <svg
+          className="hir-svg"
+          viewBox="0 0 1040 820"
+          role="img"
+          aria-label={ariaLabel}
+          preserveAspectRatio="xMidYMin meet"
+        >
+          <defs>
+            {EDGES.map((e) => (
+              <marker
+                key={`marker-${e.n}`}
+                id={`hir-ah-${e.n}`}
+                viewBox="0 0 10 10"
+                refX="8"
+                refY="5"
+                markerWidth="7"
+                markerHeight="7"
+                orient="auto-start-reverse"
               >
-                <title>AWS EC2 Linux Server: ubuntu-app-01 (Ubuntu Linux 22.04 LTS)</title>
-              </rect>
+                <path
+                  d="M0,1.5 L8.5,5 L0,8.5 z"
+                  className="hir-arrow"
+                  style={{ fill: `var(--hir-edge-${e.n})` }}
+                />
+              </marker>
+            ))}
+          </defs>
 
-              {/* Server Header Bar */}
-              <Tile x={46} y={282} size={28} href={logo("ubuntu")} fb="UB" />
-              <text x="82" y="298" className="hir-server-title" fontSize={13.5} fontWeight={700}>
-                AWS EC2 Server: ubuntu-app-01
-              </text>
-              <text x="82" y="314" className="hir-mono hir-muted" fontSize={9.5}>
-                Ubuntu Linux 22.04 LTS · Private Subnet (10.0.1.50) · ap-south-1
-              </text>
+          {/* ============================================================= */}
+          {/* 1. CONNECTOR LINES (Single visible dashed stroke per connection) */}
+          {/* ============================================================= */}
+          {EDGES.map((e) => {
+            const isStepActive = s === e.step;
+            const edgeColor = `var(--hir-edge-${e.n})`;
 
-              {/* Security Group Firewall Status Badge */}
-              <rect x="520" y="284" width="340" height="26" rx="6" className="hir-sg-badge" />
-              <text x="532" y="301" className="hir-mono hir-acc" fontSize={9.5} fontWeight={600}>
-                Security Group Firewall: Ingress 443 (HTTPS) · Ingress 22 (SSH)
-              </text>
+            return (
+              <g
+                key={e.n}
+                className={`hir-edge-group ${isStepActive ? "hir-edge-active" : "hir-edge-inactive"}`}
+              >
+                <path
+                  d={e.d}
+                  className={`hir-line hir-line-dash ${isStepActive ? "hir-line-dash-active" : ""}`}
+                  style={{
+                    stroke: edgeColor,
+                    strokeWidth: isStepActive ? 2.75 : 2,
+                    opacity: isStepActive ? 1.0 : 0.7,
+                  }}
+                  markerEnd={`url(#hir-ah-${e.n})`}
+                >
+                  <title>{e.tip}</title>
+                </path>
+              </g>
+            );
+          })}
 
-              {/* Sub-container A: Docker Compose Stack (Web, App, DB, Monitoring) */}
-              <rect x="54" y="330" width="590" height="310" rx="10" className="hir-block" />
-              <image href={logo("docker")} x="68" y="342" width="18" height="18" preserveAspectRatio="xMidYMid meet" />
-              <text x="92" y="354" className="hir-name" fontSize={12} fontWeight={700}>
-                Docker Compose Stack
-              </text>
-              <text x="92" y="368" className="hir-mono hir-muted" fontSize={8.5}>
-                6 containerized microservices protected by host Security Group
-              </text>
+          {/* ============================================================= */}
+          {/* 2. CENTRAL AWS EC2 SERVER BOUNDARY: ubuntu-app-01             */}
+          {/* ============================================================= */}
+          <g className={isOn([1, 2, 3]) ? "" : "hir-dim"}>
+            {/* Outer Server Boundary Container */}
+            <rect
+              x="30"
+              y="270"
+              width="980"
+              height="390"
+              rx="14"
+              className={`hir-server-boundary ${s === 2 || s === 3 ? "hir-server-boundary-on" : ""}`}
+            >
+              <title>AWS EC2 Linux Server: ubuntu-app-01 (Ubuntu Linux 22.04 LTS)</title>
+            </rect>
 
-              {/* Row 1: Core Web & Application Pipeline */}
-              {[
-                { x: 70, name: "Nginx", sub: "reverse proxy · TLS 443", logo: "nginx", fb: "NG" },
-                { x: 275, name: "App", sub: "React + Node.js API", logo: "nodejs", fb: "APP" },
-                { x: 480, name: "Database", sub: "MongoDB / SQLite", logo: "mongodb", fb: "DB" },
-              ].map((c) => (
-                <g key={c.name} className={isOn([2, 3]) ? "hir-in" : "hir-off"}>
-                  <rect x={c.x} y={373} width={165} height={54} rx={8} className="hir-chip" />
-                  <circle cx={c.x + 153} cy={385} r={2.5} className="hir-dot" />
-                  <Tile x={c.x + 8} y={383} size={26} href={logo(c.logo)} fb={c.fb} />
-                  <text x={c.x + 40} y={398} className="hir-name" fontSize={11.5} fontWeight={600}>
-                    {c.name}
-                  </text>
-                  <text x={c.x + 40} y={414} className="hir-mono hir-muted" fontSize={8}>
-                    {c.sub}
-                  </text>
-                </g>
-              ))}
+            {/* Server Header Bar */}
+            <Tile x={46} y={282} size={28} href={logo("ubuntu")} fb="UB" />
+            <text x="82" y="298" className="hir-server-title" fontSize={13.5} fontWeight={700}>
+              AWS EC2 Server: ubuntu-app-01
+            </text>
+            <text x="82" y="314" className="hir-mono hir-muted" fontSize={9.5}>
+              Ubuntu Linux 22.04 LTS · Private Subnet (10.0.1.50) · ap-south-1
+            </text>
 
-              {/* Row 2: Observability Pipeline (Node Exporter -> Prometheus -> Grafana) */}
-              <g className={isOn([2, 3]) ? "hir-in" : "hir-off"}>
-                {/* Node Exporter */}
-                <rect x="70" y="503" width={165} height={54} rx={8} className="hir-chip" />
-                <circle cx={223} cy={515} r={2.5} className="hir-dot" />
-                <Tile x={78} y={513} size={26} href={logo("linux")} fb="NODE" />
-                <text x={110} y={528} className="hir-name" fontSize={11.5} fontWeight={600}>
-                  Node Exporter
+            {/* Security Group Firewall Status Badge */}
+            <rect x="520" y="284" width="340" height="26" rx="6" className="hir-sg-badge" />
+            <text x="532" y="301" className="hir-mono hir-acc" fontSize={9.5} fontWeight={600}>
+              Security Group Firewall: Ingress 443 (HTTPS) · Ingress 22 (SSH)
+            </text>
+
+            {/* Sub-container A: Docker Compose Stack (Web, App, DB, Monitoring) */}
+            <rect x="54" y="330" width="590" height="310" rx="10" className="hir-block" />
+            <image href={logo("docker")} x="68" y="342" width="18" height="18" preserveAspectRatio="xMidYMid meet" />
+            <text x="92" y="354" className="hir-name" fontSize={12} fontWeight={700}>
+              Docker Compose Stack
+            </text>
+            <text x="92" y="368" className="hir-mono hir-muted" fontSize={8.5}>
+              6 containerized microservices
+            </text>
+
+            {/* Row 1: Core Web & Application Pipeline */}
+            {[
+              { x: 70, name: "Nginx", sub: "reverse proxy · TLS 443", logo: "nginx", fb: "NG" },
+              { x: 275, name: "App", sub: "React + Node.js API", logo: "nodejs", fb: "APP" },
+              { x: 480, name: "Database", sub: "MongoDB / SQLite", logo: "mongodb", fb: "DB" },
+            ].map((c) => (
+              <g key={c.name} className={isOn([2, 3]) ? "hir-in" : "hir-off"}>
+                <rect x={c.x} y={373} width={165} height={54} rx={8} className="hir-chip" />
+                <circle cx={c.x + 153} cy={385} r={2.5} className="hir-dot" />
+                <Tile x={c.x + 8} y={383} size={26} href={logo(c.logo)} fb={c.fb} />
+                <text x={c.x + 40} y={398} className="hir-name" fontSize={11.5} fontWeight={600}>
+                  {c.name}
                 </text>
-                <text x={110} y={544} className="hir-mono hir-muted" fontSize={8}>
-                  host kernel telemetry :9100
-                </text>
-
-                {/* Prometheus */}
-                <rect x="275" y="503" width={165} height={54} rx={8} className="hir-chip" />
-                <circle cx={428} cy={515} r={2.5} className="hir-dot" />
-                <Tile x={283} y={513} size={26} href={logo("prometheus")} fb="PROM" />
-                <text x={315} y={528} className="hir-name" fontSize={11.5} fontWeight={600}>
-                  Prometheus
-                </text>
-                <text x={315} y={544} className="hir-mono hir-muted" fontSize={8}>
-                  metrics collector :9090
-                </text>
-
-                {/* Grafana */}
-                <rect x="480" y="503" width={150} height={54} rx={8} className="hir-chip" />
-                <circle cx={618} cy={515} r={2.5} className="hir-dot" />
-                <Tile x={488} y={513} size={26} href={logo("grafana")} fb="GRAF" />
-                <text x={520} y={528} className="hir-name" fontSize={11.5} fontWeight={600}>
-                  Grafana
-                </text>
-                <text x={520} y={544} className="hir-mono hir-muted" fontSize={8}>
-                  visual dashboards :3001
+                <text x={c.x + 40} y={414} className="hir-mono hir-muted" fontSize={8}>
+                  {c.sub}
                 </text>
               </g>
+            ))}
 
-              {/* Sub-container B: Host Services & Scheduled Automation */}
-              <rect x="660" y="330" width="336" height="310" rx="10" className="hir-block" />
-              <text x="676" y="354" className="hir-name" fontSize={12} fontWeight={700}>
-                Host Daemons & Scheduled Tasks
+            {/* Row 2: Observability Pipeline (Node Exporter -> Prometheus -> Grafana) */}
+            <g className={isOn([2, 3]) ? "hir-in" : "hir-off"}>
+              {/* Node Exporter */}
+              <rect x="70" y="503" width={165} height={54} rx={8} className="hir-chip" />
+              <circle cx={223} cy={515} r={2.5} className="hir-dot" />
+              <Tile x={78} y={513} size={26} href={logo("linux")} fb="NODE" />
+              <text x={110} y={528} className="hir-name" fontSize={11.5} fontWeight={600}>
+                Node Exporter
               </text>
-              <text x="676" y="368" className="hir-mono hir-muted" fontSize={8.5}>
-                systemd service & isolated crontab execution
+              <text x={110} y={544} className="hir-mono hir-muted" fontSize={8}>
+                host kernel telemetry :9100
               </text>
 
-              {/* Host Scheduled Task 1: Cron Job */}
-              <g className={isOn([3]) ? "hir-in" : "hir-off"}>
-                <rect x="835" y="400" width="145" height="54" rx={8} className="hir-chip" />
-                <Tile x={843} y={410} size={26} href={logo("linux")} fb="CRON" />
-                <text x={875} y={424} className="hir-name" fontSize={11} fontWeight={600}>
-                  Scheduled Job
-                </text>
-                <text x={875} y={440} className="hir-mono hir-muted" fontSize={8}>
-                  daily cron trigger
-                </text>
-              </g>
+              {/* Prometheus */}
+              <rect x="275" y="503" width={165} height={54} rx={8} className="hir-chip" />
+              <circle cx={428} cy={515} r={2.5} className="hir-dot" />
+              <Tile x={283} y={513} size={26} href={logo("prometheus")} fb="PROM" />
+              <text x={315} y={528} className="hir-name" fontSize={11.5} fontWeight={600}>
+                Prometheus
+              </text>
+              <text x={315} y={544} className="hir-mono hir-muted" fontSize={8}>
+                metrics collector :9090
+              </text>
 
-              {/* Host Scheduled Task 2: PDF Report Generator */}
-              <g className={isOn([3]) ? "hir-in" : "hir-off"}>
-                <rect x="835" y="500" width="145" height="54" rx={8} className="hir-chip" />
-                <Tile x={843} y={510} size={26} href={logo("pdf")} fb="PDF" />
-                <text x={875} y={524} className="hir-name" fontSize={11} fontWeight={600}>
-                  PDF Generator
-                </text>
-                <text x={875} y={540} className="hir-mono hir-muted" fontSize={8}>
-                  compliance audit
-                </text>
-              </g>
-
-              {/* Host Daemon: CloudWatch Agent */}
-              <g className={isOn([2, 3]) ? "hir-in" : "hir-off"}>
-                <rect x="670" y="500" width="145" height="54" rx={8} className="hir-chip" />
-                <Tile x={678} y={510} size={26} href={logo("aws-cloudwatch")} fb="CW" />
-                <text x={710} y={524} className="hir-name" fontSize={11} fontWeight={600}>
-                  CloudWatch Agent
-                </text>
-                <text x={710} y={540} className="hir-mono hir-muted" fontSize={8}>
-                  host telemetry
-                </text>
-              </g>
+              {/* Grafana */}
+              <rect x="480" y="503" width={150} height={54} rx={8} className="hir-chip" />
+              <circle cx={618} cy={515} r={2.5} className="hir-dot" />
+              <Tile x={488} y={513} size={26} href={logo("grafana")} fb="GRAF" />
+              <text x={520} y={528} className="hir-name" fontSize={11.5} fontWeight={600}>
+                Grafana
+              </text>
+              <text x={520} y={544} className="hir-mono hir-muted" fontSize={8}>
+                visual dashboards :3001
+              </text>
             </g>
 
-            {/* ============================================================= */}
-            {/* 3. EXTERNAL SERVICE NODES                                      */}
-            {/* ============================================================= */}
-            {NODES.map((n) => (
-              <g key={n.id} className={isOn([n.step]) ? "" : "hir-dim"}>
+            {/* Sub-container B: Host Services & Scheduled Automation */}
+            <rect x="660" y="330" width="336" height="310" rx="10" className="hir-block" />
+            <text x="676" y="354" className="hir-name" fontSize={12} fontWeight={700}>
+              Host Daemons & Scheduled Tasks
+            </text>
+            <text x="676" y="368" className="hir-mono hir-muted" fontSize={8.5}>
+              systemd service & isolated crontab execution
+            </text>
+
+            {/* Host Scheduled Task 1: Cron Job */}
+            <g className={isOn([3]) ? "hir-in" : "hir-off"}>
+              <rect x="835" y="400" width="145" height="54" rx={8} className="hir-chip" />
+              <Tile x={843} y={410} size={26} href={logo("linux")} fb="CRON" />
+              <text x={875} y={424} className="hir-name" fontSize={11} fontWeight={600}>
+                Scheduled Job
+              </text>
+              <text x={875} y={440} className="hir-mono hir-muted" fontSize={8}>
+                daily cron trigger
+              </text>
+            </g>
+
+            {/* Host Scheduled Task 2: PDF Report Generator */}
+            <g className={isOn([3]) ? "hir-in" : "hir-off"}>
+              <rect x="835" y="500" width="145" height="54" rx={8} className="hir-chip" />
+              <Tile x={843} y={510} size={26} href={logo("pdf")} fb="PDF" />
+              <text x={875} y={524} className="hir-name" fontSize={11} fontWeight={600}>
+                PDF Generator
+              </text>
+              <text x={875} y={540} className="hir-mono hir-muted" fontSize={8}>
+                compliance audit
+              </text>
+            </g>
+
+            {/* Host Daemon: CloudWatch Agent */}
+            <g className={isOn([2, 3]) ? "hir-in" : "hir-off"}>
+              <rect x="670" y="500" width="145" height="54" rx={8} className="hir-chip" />
+              <Tile x={678} y={510} size={26} href={logo("aws-cloudwatch")} fb="CW" />
+              <text x={710} y={524} className="hir-name" fontSize={11} fontWeight={600}>
+                CloudWatch Agent
+              </text>
+              <text x={710} y={540} className="hir-mono hir-muted" fontSize={8}>
+                host telemetry
+              </text>
+            </g>
+          </g>
+
+          {/* ============================================================= */}
+          {/* 3. EXTERNAL SERVICE NODES                                      */}
+          {/* ============================================================= */}
+          {NODES.map((n) => (
+            <g key={n.id} className={isOn([n.step]) ? "" : "hir-dim"}>
+              <rect
+                x={n.x}
+                y={n.y}
+                width={n.w}
+                height={n.h}
+                rx={10}
+                className={`hir-node ${isOn([n.step]) && !reduced ? "hir-node-on" : ""}`}
+              >
+                <title>{n.tip}</title>
+              </rect>
+              <Tile x={n.x + 10} y={n.y + 13} size={30} href={logo(n.logo)} fb={n.fb} />
+              <text x={n.x + 48} y={n.y + 27} className="hir-name" fontSize={12.5} fontWeight={600}>
+                {n.name}
+              </text>
+              <text x={n.x + 48} y={n.y + 44} className="hir-mono hir-muted" fontSize={9}>
+                {n.sub}
+              </text>
+            </g>
+          ))}
+
+          {/* ============================================================= */}
+          {/* 4. CONNECTOR LABELS (With background pill to prevent line bleed) */}
+          {/* ============================================================= */}
+          {EDGES.map((e) => {
+            const isStepActive = s === e.step;
+            const pillW = e.label.w;
+            const edgeColor = `var(--hir-edge-${e.n})`;
+
+            return (
+              <g key={`lbl-${e.n}`}>
                 <rect
-                  x={n.x}
-                  y={n.y}
-                  width={n.w}
-                  height={n.h}
-                  rx={10}
-                  className={`hir-node ${isOn([n.step]) && !reduced ? "hir-node-on" : ""}`}
+                  x={e.label.x - pillW / 2}
+                  y={e.label.y - 9}
+                  width={pillW}
+                  height={18}
+                  rx={5}
+                  className="hir-label-bg"
+                  style={{
+                    stroke: isStepActive ? edgeColor : "var(--hir-border)",
+                    strokeWidth: isStepActive ? 1.25 : 0.75,
+                  }}
+                />
+                <text
+                  x={e.label.x}
+                  y={e.label.y + 3.5}
+                  className="hir-mono"
+                  style={{
+                    fill: isStepActive ? edgeColor : "var(--hir-muted)",
+                    fontWeight: isStepActive ? 700 : 600,
+                    fontSize: "9.5px",
+                  }}
+                  textAnchor="middle"
                 >
-                  <title>{n.tip}</title>
-                </rect>
-                <Tile x={n.x + 10} y={n.y + 13} size={30} href={logo(n.logo)} fb={n.fb} />
-                <text x={n.x + 48} y={n.y + 27} className="hir-name" fontSize={12.5} fontWeight={600}>
-                  {n.name}
-                </text>
-                <text x={n.x + 48} y={n.y + 44} className="hir-mono hir-muted" fontSize={9}>
-                  {n.sub}
+                  {e.label.t}
                 </text>
               </g>
-            ))}
+            );
+          })}
 
-            {/* ============================================================= */}
-            {/* 4. CONNECTOR LABELS (With background pill to prevent line bleed) */}
-            {/* ============================================================= */}
-            {EDGES.map((e) => {
-              const isStepActive = s === e.step;
-              const pillW = e.label.w || 64;
-              const edgeColor = `var(--hir-edge-${e.n})`;
-
-              return (
-                <g key={`lbl-${e.n}`}>
-                  <rect
-                    x={e.label.x - pillW / 2}
-                    y={e.label.y - 8}
-                    width={pillW}
-                    height={16}
-                    rx={4}
-                    className="hir-label-bg"
-                    style={{
-                      stroke: isStepActive ? edgeColor : "var(--hir-border)",
-                      strokeWidth: isStepActive ? 1.25 : 0.75,
-                    }}
-                  />
-                  <text
-                    x={e.label.x}
-                    y={e.label.y + 3.5}
-                    className="hir-mono"
-                    style={{
-                      fill: isStepActive ? edgeColor : "var(--hir-muted)",
-                      fontWeight: isStepActive ? 700 : 600,
-                      fontSize: "8.5px",
-                    }}
-                    textAnchor="middle"
-                  >
-                    {e.label.t}
-                  </text>
-                </g>
-              );
-            })}
-
-            {/* ============================================================= */}
-            {/* 5. NUMBERED CONNECTOR BADGES (Stationary, readable markers)     */}
-            {/* ============================================================= */}
-            {EDGES.map((e) => (
-              <Badge key={`bdg-${e.n}`} x={e.bx} y={e.by} n={e.n} on={s === e.step} />
-            ))}
-          </svg>
-        </div>
-      )}
+          {/* ============================================================= */}
+          {/* 5. NUMBERED CONNECTOR BADGES (Stationary, readable markers)     */}
+          {/* ============================================================= */}
+          {EDGES.map((e) => (
+            <Badge key={`bdg-${e.n}`} x={e.bx} y={e.by} n={e.n} on={s === e.step} />
+          ))}
+        </svg>
+      </div>
     </section>
   );
 }
@@ -963,7 +788,7 @@ const CSS = `
   --hir-edge-17: #E11D48;
 
   background:var(--hir-bg); border:1px solid var(--hir-border); border-radius:14px; padding:22px 22px 18px;
-  color:var(--hir-text); width:100%; box-sizing:border-box;
+  color:var(--hir-text); width:100%; box-sizing:border-box; overflow:hidden;
   scroll-margin-top:calc(var(--site-header-h,60px) + 12px);
 }
 .dark .hir,[data-theme="dark"] .hir{
@@ -995,27 +820,43 @@ const CSS = `
 .hir-head>div:first-child{flex:1 1 auto}
 .hir-eyebrow{margin:0 0 4px;font:600 10px/1 ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--hir-acc)}
 .hir-title{margin:0;font-size:20px;font-weight:700;line-height:1.2;color:var(--hir-text)}
-.hir-legend{display:flex;gap:16px;align-items:center;font:500 11px ui-monospace,Menlo,monospace;color:var(--hir-muted);padding-top:4px}
-.hir-key{display:inline-block;width:18px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px;border:1.5px solid var(--hir-acc)}
-.hir-controls{display:inline-flex;align-items:center}
-.hir-btn{width:32px;height:32px;display:grid;place-items:center;border-radius:8px;border:1px solid var(--hir-border);background:var(--hir-surf);color:var(--hir-text);cursor:pointer;transition:all .15s ease}
-.hir-btn:hover{background:var(--hir-soft-bg)}
-.hir-btn:focus-visible,.hir-seg:focus-visible{outline:2px solid var(--hir-acc);outline-offset:2px}
 
 /* Steps bar */
 .hir-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0 10px}
-.hir-seg{border:0;padding:0;background:none;cursor:pointer;text-align:left;color:var(--hir-muted)}
-.hir-seg::before{content:"";display:block;height:4px;border-radius:2px;background:var(--hir-border);margin-bottom:6px}
+.hir-seg{border:0;padding:0;background:none;cursor:pointer;text-align:left;color:var(--hir-muted);transition:opacity .2s ease}
+.hir-seg::before{content:"";display:block;height:4px;border-radius:2px;background:var(--hir-border);margin-bottom:6px;transition:background .2s ease, opacity .2s ease}
 .hir-seg-done::before{background:var(--hir-acc);opacity:.45}
-.hir-seg-on::before{background:var(--hir-acc)}
+.hir-seg-on::before{background:var(--hir-acc);opacity:1}
 .hir-seg-label{font:500 11.5px system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
 .hir-seg-label b{font:600 10px ui-monospace,Menlo,monospace;color:var(--hir-acc);margin-right:4px}
 .hir-seg-on .hir-seg-label{color:var(--hir-text);font-weight:600}
 .hir-caption{margin:0 0 14px;min-height:22px;font-size:12.5px;line-height:1.5;color:var(--hir-muted)}
 
-/* SVG Container: Full-height and naturally scrollable */
-.hir-svg-container{width:100%;overflow-x:auto}
-.hir-svg{display:block;width:100%;height:auto;min-width:760px}
+/* Responsive SVG Container: Full width on desktop, horizontal scroll on narrow screens */
+.hir-svg-container{
+  width:100%;
+  overflow-x:auto;
+  overflow-y:hidden;
+  -webkit-overflow-scrolling:touch;
+  border-radius:10px;
+}
+.hir-svg{
+  display:block;
+  width:100%;
+  height:auto;
+  min-width:920px;
+}
+
+.hir-scroll-hint{
+  display:none;
+  align-items:center;
+  gap:6px;
+  font-size:11px;
+  font-family:ui-monospace,Menlo,monospace;
+  color:var(--hir-muted);
+  margin-bottom:8px;
+}
+
 .hir-mono{font-family:ui-monospace,Menlo,monospace}
 .hir-name{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;fill:var(--hir-text)}
 .hir-server-title{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;fill:var(--hir-text)}
@@ -1035,33 +876,21 @@ const CSS = `
 .hir-tile{fill:var(--hir-surf);stroke:var(--hir-border);stroke-width:1}
 .hir-tile-img{fill:var(--hir-bg)}
 
-/* Connector Lines & Continuous Dash Animation */
-.hir-line-base{
-  fill:none;
-  stroke-linecap:round;
-  stroke-linejoin:round;
-  transition:stroke-width .3s ease, opacity .3s ease;
-}
-
+/* Connector Lines & Continuous Dash Animation: 8-unit dash, 6-unit gap, moving 14 units every 0.7s */
 .hir-line-dash{
   fill:none;
   stroke-linecap:round;
   stroke-linejoin:round;
-  stroke-dasharray:14 10;
+  stroke-dasharray:8 6;
   stroke-dashoffset:0;
-  animation:hir-dash-flow 1.25s linear infinite;
+  animation:hir-dash-flow 0.7s linear infinite;
   transition:stroke-width .3s ease, opacity .3s ease;
-}
-
-/* Pause line dash movement when paused */
-.hir-paused .hir-line-dash{
-  animation-play-state:paused !important;
 }
 
 /* Moving dashes: Decreasing dashoffset moves dashes forward from source to destination */
 @keyframes hir-dash-flow{
   from{stroke-dashoffset:0}
-  to{stroke-dashoffset:-24}
+  to{stroke-dashoffset:-14}
 }
 
 .hir-arrow{
@@ -1087,36 +916,33 @@ const CSS = `
 .hir-in{animation:hir-in .45s both}
 @keyframes hir-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 
-/* Mobile layout */
-.hir-mobile-wrap{margin-top:10px}
-.hir-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
-.hir-li{border:1px solid var(--hir-border);border-radius:12px;padding:12px 14px;background:var(--hir-surf);position:relative}
-.hir-li-on{border-color:var(--hir-acc);box-shadow:0 0 0 1px var(--hir-acc)}
-.hir-li-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:13px;color:var(--hir-text)}
-.hir-li-n{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--hir-acc-soft);color:var(--hir-acc);font:700 11px ui-monospace,monospace}
-.hir-chips{display:flex;flex-wrap:wrap;gap:6px}
-.hir-chip-html{display:inline-flex;align-items:center;gap:6px;background:var(--hir-bg);border:1px solid var(--hir-border);padding:4px 8px;border-radius:7px;font-size:11px;color:var(--hir-text)}
-.hir-chip-html em{font-style:normal;font-weight:700;font-size:10px;font-family:ui-monospace,monospace;color:var(--hir-muted)}
-.hir-mobile-server{margin-top:8px;padding:10px;border-radius:9px;background:var(--hir-soft-bg);border:1px solid var(--hir-border)}
-.hir-mobile-server-head{display:flex;align-items:center;gap:6px;margin-bottom:8px;font-size:11.5px;color:var(--hir-text)}
+@media (max-width:940px){
+  .hir-scroll-hint{
+    display:flex;
+  }
+}
 
 @media (max-width:760px){
-  .hir{padding:16px 14px 10px}
+  .hir{padding:16px 14px 14px}
   .hir-head{gap:12px}
-  .hir-steps{grid-template-columns:repeat(4,1fr);gap:6px}
-  .hir-seg-label{display:none}
-  .hir-legend{order:3;width:100%}
-  .hir-svg-container{display:none}
+  .hir-steps{
+    display:flex;
+    overflow-x:auto;
+    gap:8px;
+    padding-bottom:4px;
+    -webkit-overflow-scrolling:touch;
+  }
+  .hir-seg{
+    flex:0 0 auto;
+    min-width:145px;
+  }
 }
-@media (min-width:761px){
-  .hir-mobile-wrap{display:none}
-}
+
 @media (prefers-reduced-motion:reduce){
   .hir-dim{opacity:1}
   .hir-off{opacity:1}
   .hir-line-dash{
     animation:none !important;
-    stroke-dasharray:none !important;
   }
 }
 `;
