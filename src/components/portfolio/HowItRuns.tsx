@@ -2,7 +2,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { TECH_LOGO_REGISTRY } from "@/lib/tech-logo-registry";
 
 /**
- * "How it runs": Simplified, professional architecture diagram with zero overlaps.
+ * "How it runs": Production architecture workflow diagram with distinct colored connectors
+ * and directional line flow animation.
  *
  * Logical Data & Deployment Flows:
  * 1. Developer → GitHub → GitHub Actions → Trivy security scan.
@@ -15,10 +16,9 @@ import { TECH_LOGO_REGISTRY } from "@/lib/tech-logo-registry";
  */
 
 export const HOW_IT_RUNS_TIMING = {
-  edgeDurationMs: 1800, // Calm, steady traversal along each active connector
-  stepPauseMs: 1200, // Pause between phases
-  loopPauseMs: 1800, // Pause before looping back from end to start
-  resumeAfterClickMs: 8000, // Auto-advance pause after user clicks
+  stageDurationMs: 4500, // Display duration per workflow stage
+  lastStageDurationMs: 6500, // Extended duration for multi-service traffic stage
+  resumeAfterClickMs: 8000, // Pause auto-advance when user manually clicks a stage tab
 } as const;
 
 const NARROW_PX = 760;
@@ -59,7 +59,7 @@ const NODES: Node[] = [
   { id: "mail", x: 800, y: 730, w: 210, h: 56, name: "Email Alerts", sub: "hello@piyushprasad.in", logo: "mail", fb: "@", step: 3, tip: "Automated PDF reports and workflow alerts dispatched to hello@piyushprasad.in" },
 ];
 
-type Edge = {
+export type Edge = {
   n: number;
   step: number;
   d: string;
@@ -70,7 +70,7 @@ type Edge = {
   label: { x: number; y: number; t: string; w?: number };
 };
 
-const EDGES: Edge[] = [
+export const EDGES: Edge[] = [
   // -------------------------------------------------------------------------
   // Phase 1: Code & Security Scan
   // -------------------------------------------------------------------------
@@ -258,67 +258,6 @@ const EDGES: Edge[] = [
   },
 ];
 
-/**
- * Analytical coordinate calculation along active edge paths.
- */
-function getPointOnEdge(edge: Edge, frac: number): { x: number; y: number } {
-  const f = Math.max(0, Math.min(1, frac));
-  switch (edge.n) {
-    case 1:
-      return { x: 210 + f * 60, y: 52 };
-    case 2:
-      return { x: 450 + f * 70, y: 52 };
-    case 3:
-      return { x: 740 + f * 80, y: 52 };
-    case 4:
-      return { x: 620, y: 80 + f * 70 };
-    case 5:
-      return { x: 650 + f * 80, y: 178 };
-    case 6:
-      return { x: 550, y: 206 + f * 64 };
-    case 7: {
-      // M 560 80 V 112 H 215 V 150 (32 + 345 + 38 = 415)
-      const dist = f * 415;
-      if (dist <= 32) return { x: 560, y: 80 + dist };
-      if (dist <= 377) return { x: 560 - (dist - 32), y: 112 };
-      return { x: 215, y: 112 + (dist - 377) };
-    }
-    case 8:
-      return { x: 215, y: 206 + f * 64 };
-    case 9: {
-      // M 120 730 V 695 H 42 V 400 H 70 (35 + 78 + 295 + 28 = 436)
-      const dist = f * 436;
-      if (dist <= 35) return { x: 120, y: 730 - dist };
-      if (dist <= 113) return { x: 120 - (dist - 35), y: 695 };
-      if (dist <= 408) return { x: 42, y: 695 - (dist - 113) };
-      return { x: 42 + (dist - 408), y: 400 };
-    }
-    case 10:
-      return { x: 235 + f * 40, y: 400 };
-    case 11:
-      return { x: 440 + f * 40, y: 400 };
-    case 12:
-      return { x: 235 + f * 40, y: 530 };
-    case 13:
-      return { x: 440 + f * 40, y: 530 };
-    case 14:
-      return { x: 915, y: 454 + f * 46 };
-    case 15: {
-      // M 845 554 V 686 H 360 V 730 (132 + 485 + 44 = 661)
-      const dist = f * 661;
-      if (dist <= 132) return { x: 845, y: 554 + dist };
-      if (dist <= 617) return { x: 845 - (dist - 132), y: 686 };
-      return { x: 360, y: 686 + (dist - 617) };
-    }
-    case 16:
-      return { x: 742, y: 554 + f * 176 };
-    case 17:
-      return { x: 915, y: 554 + f * 176 };
-    default:
-      return { x: edge.bx, y: edge.by };
-  }
-}
-
 const STEPS = [
   {
     title: "Code & Security Scan",
@@ -454,11 +393,41 @@ function Tile({
   );
 }
 
-function Badge({ x, y, n, on }: { x: number; y: number; n: number; on: boolean }) {
+function Badge({
+  x,
+  y,
+  n,
+  on,
+}: {
+  x: number;
+  y: number;
+  n: number;
+  on: boolean;
+}) {
+  const edgeColor = `var(--hir-edge-${n})`;
   return (
     <g className={on ? "hir-badge hir-badge-on" : "hir-badge"}>
-      <circle cx={x} cy={y} r={10} />
-      <text x={x} y={y + 3.5} textAnchor="middle">
+      <circle
+        cx={x}
+        cy={y}
+        r={10}
+        style={{
+          stroke: edgeColor,
+          fill: on ? edgeColor : "var(--hir-bg)",
+          strokeWidth: on ? 2 : 1.5,
+        }}
+      />
+      <text
+        x={x}
+        y={y + 3.5}
+        textAnchor="middle"
+        style={{
+          fill: on ? "var(--hir-on, #FFFFFF)" : edgeColor,
+          fontWeight: 700,
+          fontFamily: "ui-monospace, Menlo, monospace",
+          fontSize: "9px",
+        }}
+      >
         {n}
       </text>
     </g>
@@ -479,8 +448,6 @@ export default function HowItRuns() {
 
   const rootRef = useRef<HTMLDivElement>(null);
   const resumeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const elapsedRef = useRef(0);
-  const lastTimeRef = useRef<number | null>(null);
 
   // Check reduced motion preference
   useEffect(() => {
@@ -510,42 +477,23 @@ export default function HowItRuns() {
 
   const running = playing && visible && !hover && !tabHidden && !reduced;
 
-  // Steady animation loop: advances smoothly along active connectors one by one
+  // Workflow auto-advance timer: steps through phases when playing is active
   useEffect(() => {
-    if (!running) {
-      lastTimeRef.current = null;
-      return;
-    }
+    if (!running) return;
 
-    let rafId: number;
+    const duration =
+      step === STEPS.length - 1
+        ? HOW_IT_RUNS_TIMING.lastStageDurationMs
+        : HOW_IT_RUNS_TIMING.stageDurationMs;
 
-    const tick = (now: number) => {
-      const stepEdges = EDGES.filter((e) => e.step === step);
-      const isLastStep = step === STEPS.length - 1;
-      const pauseDuration = isLastStep ? HOW_IT_RUNS_TIMING.loopPauseMs : HOW_IT_RUNS_TIMING.stepPauseMs;
-      const stepDuration = stepEdges.length * HOW_IT_RUNS_TIMING.edgeDurationMs + pauseDuration;
+    const timer = setTimeout(() => {
+      setStep((prev) => (prev + 1) % STEPS.length);
+    }, duration);
 
-      if (lastTimeRef.current !== null) {
-        const delta = Math.min(100, now - lastTimeRef.current);
-        elapsedRef.current += delta;
-
-        if (elapsedRef.current >= stepDuration) {
-          elapsedRef.current = 0;
-          setStep((prev) => (prev + 1) % STEPS.length);
-        }
-      }
-      lastTimeRef.current = now;
-      rafId = requestAnimationFrame(tick);
-    };
-
-    rafId = requestAnimationFrame(tick);
-    return () => {
-      cancelAnimationFrame(rafId);
-      lastTimeRef.current = null;
-    };
+    return () => clearTimeout(timer);
   }, [running, step]);
 
-  // Cleanup timer
+  // Cleanup resume timer
   useEffect(
     () => () => {
       if (resumeTimer.current) clearTimeout(resumeTimer.current);
@@ -555,42 +503,15 @@ export default function HowItRuns() {
 
   const jump = useCallback((i: number) => {
     setStep(i);
-    elapsedRef.current = 0;
     setPlaying(false);
     if (resumeTimer.current) clearTimeout(resumeTimer.current);
     resumeTimer.current = setTimeout(() => {
-      lastTimeRef.current = performance.now();
       setPlaying(true);
     }, HOW_IT_RUNS_TIMING.resumeAfterClickMs);
   }, []);
 
   const s = step;
-  const isOn = (steps: number[]) => reduced || steps.includes(s);
-  const dim = (steps: number[]) => (isOn(steps) ? "" : "hir-dim");
-  const animate = !reduced && visible && playing;
-
-  // Calculate packet position strictly along the current active connector
-  const stepEdges = EDGES.filter((e) => e.step === s);
-  const edgeCount = stepEdges.length;
-  const travelTime = edgeCount * HOW_IT_RUNS_TIMING.edgeDurationMs;
-
-  let packetPos = { x: 0, y: 0 };
-  let currentActiveEdgeNumber: number | null = null;
-
-  if (edgeCount > 0) {
-    if (elapsedRef.current < travelTime) {
-      const idx = Math.floor(elapsedRef.current / HOW_IT_RUNS_TIMING.edgeDurationMs);
-      const currEdge = stepEdges[idx] || stepEdges[0];
-      currentActiveEdgeNumber = currEdge.n;
-      const frac = (elapsedRef.current % HOW_IT_RUNS_TIMING.edgeDurationMs) / HOW_IT_RUNS_TIMING.edgeDurationMs;
-      packetPos = getPointOnEdge(currEdge, frac);
-    } else {
-      // Pause period between steps: packet rests at the destination of the last active connection
-      const last = stepEdges[edgeCount - 1];
-      currentActiveEdgeNumber = last.n;
-      packetPos = getPointOnEdge(last, 1.0);
-    }
-  }
+  const isOn = (steps: number[]) => steps.includes(s);
 
   const ariaLabel =
     "Architecture workflow diagram: Developer pushes to GitHub, GitHub Actions runs Trivy scanning, Terraform provisions AWS VPC, subnet, Security Group, IAM role, and EC2, Ansible configures ubuntu-app-01 via SSH (port 22) and launches Docker Compose (Nginx, App, Database, Node Exporter, Prometheus, Grafana), CloudWatch Agent streams host logs & metrics to Amazon CloudWatch, and scheduled reports generate PDF archives in Amazon S3 with email alerts sent to hello@piyushprasad.in.";
@@ -599,7 +520,7 @@ export default function HowItRuns() {
     <section
       ref={rootRef}
       id="how-it-runs"
-      className="hir"
+      className={`hir ${!playing ? "hir-paused" : ""}`}
       onMouseEnter={() => setHover(true)}
       onMouseLeave={() => setHover(false)}
       aria-label="How it runs architectural workflow"
@@ -620,12 +541,8 @@ export default function HowItRuns() {
             className="hir-btn"
             aria-pressed={!playing}
             aria-label={playing && !reduced ? "Pause animation" : "Play animation"}
-            onClick={() => {
-              if (!playing) {
-                lastTimeRef.current = performance.now();
-              }
-              setPlaying((p) => !p);
-            }}
+            onClick={() => setPlaying((p) => !p)}
+            title={playing && !reduced ? "Pause workflow and line motion" : "Play workflow and line motion"}
           >
             {playing && !reduced ? (
               <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
@@ -737,46 +654,61 @@ export default function HowItRuns() {
             preserveAspectRatio="xMidYMin meet"
           >
             <defs>
-              <marker
-                id="hir-ah"
-                viewBox="0 0 10 10"
-                refX="9"
-                refY="5"
-                markerWidth="7"
-                markerHeight="7"
-                orient="auto-start-reverse"
-              >
-                <path d="M0,0 L10,5 L0,10 z" className="hir-arrow" />
-              </marker>
-              <marker
-                id="hir-ah-active"
-                viewBox="0 0 10 10"
-                refX="9"
-                refY="5"
-                markerWidth="7"
-                markerHeight="7"
-                orient="auto-start-reverse"
-              >
-                <path d="M0,0 L10,5 L0,10 z" className="hir-arrow-active" />
-              </marker>
-              <filter id="hir-glow" x="-150%" y="-150%" width="400%" height="400%">
-                <feGaussianBlur stdDeviation="3.5" />
-              </filter>
+              {EDGES.map((e) => (
+                <marker
+                  key={`marker-${e.n}`}
+                  id={`hir-ah-${e.n}`}
+                  viewBox="0 0 10 10"
+                  refX="9"
+                  refY="5"
+                  markerWidth="7"
+                  markerHeight="7"
+                  orient="auto-start-reverse"
+                >
+                  <path
+                    d="M0,0 L10,5 L0,10 z"
+                    className="hir-arrow"
+                    style={{ fill: `var(--hir-edge-${e.n})` }}
+                  />
+                </marker>
+              ))}
             </defs>
 
             {/* ============================================================= */}
-            {/* 1. CONNECTOR LINES (Rendered first so they run BEHIND cards)   */}
+            {/* 1. CONNECTOR LINES (Continuous base stroke + moving dashes)   */}
             {/* ============================================================= */}
             {EDGES.map((e) => {
-              const isStepActive = isOn([e.step]);
-              const isEdgeBeingTraversed = currentActiveEdgeNumber === e.n && isStepActive;
+              const isStepActive = s === e.step;
+              const edgeColor = `var(--hir-edge-${e.n})`;
 
               return (
-                <g key={e.n} className={dim([e.step])}>
+                <g
+                  key={e.n}
+                  className={`hir-edge-group ${isStepActive ? "hir-edge-active" : "hir-edge-inactive"}`}
+                >
+                  {/* Continuous base stroke in distinct, stable edge color */}
                   <path
                     d={e.d}
-                    className={`hir-line ${isStepActive ? "hir-line-step" : ""} ${isEdgeBeingTraversed ? "hir-line-active" : ""}`}
-                    markerEnd={isStepActive ? "url(#hir-ah-active)" : "url(#hir-ah)"}
+                    className="hir-line hir-line-base"
+                    style={{
+                      stroke: edgeColor,
+                      strokeWidth: isStepActive ? 2.5 : 1.75,
+                      opacity: isStepActive ? 0.95 : 0.45,
+                    }}
+                  >
+                    <title>{e.tip}</title>
+                  </path>
+
+                  {/* Longer moving dashes over the continuous base stroke */}
+                  <path
+                    d={e.d}
+                    className={`hir-line hir-line-dash ${isStepActive ? "hir-line-dash-active" : ""}`}
+                    style={{
+                      stroke: edgeColor,
+                      strokeWidth: isStepActive ? 3.5 : 2.25,
+                      opacity: isStepActive ? 1.0 : 0.8,
+                    }}
+                    markerEnd={`url(#hir-ah-${e.n})`}
                   >
                     <title>{e.tip}</title>
                   </path>
@@ -787,7 +719,7 @@ export default function HowItRuns() {
             {/* ============================================================= */}
             {/* 2. CENTRAL AWS EC2 SERVER BOUNDARY: ubuntu-app-01             */}
             {/* ============================================================= */}
-            <g className={dim([1, 2, 3])}>
+            <g className={isOn([1, 2, 3]) ? "" : "hir-dim"}>
               {/* Outer Server Boundary Container */}
               <rect
                 x="30"
@@ -930,7 +862,7 @@ export default function HowItRuns() {
             {/* 3. EXTERNAL SERVICE NODES                                      */}
             {/* ============================================================= */}
             {NODES.map((n) => (
-              <g key={n.id} className={dim([n.step])}>
+              <g key={n.id} className={isOn([n.step]) ? "" : "hir-dim"}>
                 <rect
                   x={n.x}
                   y={n.y}
@@ -955,10 +887,12 @@ export default function HowItRuns() {
             {/* 4. CONNECTOR LABELS (With background pill to prevent line bleed) */}
             {/* ============================================================= */}
             {EDGES.map((e) => {
-              const isStepActive = isOn([e.step]);
+              const isStepActive = s === e.step;
               const pillW = e.label.w || 64;
+              const edgeColor = `var(--hir-edge-${e.n})`;
+
               return (
-                <g key={`lbl-${e.n}`} className={dim([e.step])}>
+                <g key={`lbl-${e.n}`}>
                   <rect
                     x={e.label.x - pillW / 2}
                     y={e.label.y - 8}
@@ -966,13 +900,20 @@ export default function HowItRuns() {
                     height={16}
                     rx={4}
                     className="hir-label-bg"
+                    style={{
+                      stroke: isStepActive ? edgeColor : "var(--hir-border)",
+                      strokeWidth: isStepActive ? 1.25 : 0.75,
+                    }}
                   />
                   <text
                     x={e.label.x}
                     y={e.label.y + 3.5}
-                    className={`hir-mono ${isStepActive ? "hir-label-active" : "hir-muted"}`}
-                    fontSize={8.5}
-                    fontWeight={isStepActive ? 700 : 600}
+                    className="hir-mono"
+                    style={{
+                      fill: isStepActive ? edgeColor : "var(--hir-muted)",
+                      fontWeight: isStepActive ? 700 : 600,
+                      fontSize: "8.5px",
+                    }}
                     textAnchor="middle"
                   >
                     {e.label.t}
@@ -982,28 +923,11 @@ export default function HowItRuns() {
             })}
 
             {/* ============================================================= */}
-            {/* 5. NUMBERED CONNECTOR BADGES                                  */}
+            {/* 5. NUMBERED CONNECTOR BADGES (Stationary, readable markers)     */}
             {/* ============================================================= */}
             {EDGES.map((e) => (
-              <Badge key={`bdg-${e.n}`} x={e.bx} y={e.by} n={e.n} on={isOn([e.step])} />
+              <Badge key={`bdg-${e.n}`} x={e.bx} y={e.by} n={e.n} on={s === e.step} />
             ))}
-
-            {/* ============================================================= */}
-            {/* 6. SEQUENTIAL ANIMATED PACKET DOT                             */}
-            {/* ============================================================= */}
-            {animate && packetPos.x > 0 && (
-              <g className="hir-packet">
-                <circle
-                  cx={packetPos.x}
-                  cy={packetPos.y}
-                  r="10"
-                  className="hir-packet-glow"
-                  filter="url(#hir-glow)"
-                  opacity="0.45"
-                />
-                <circle cx={packetPos.x} cy={packetPos.y} r="4.5" className="hir-packet-dot" />
-              </g>
-            )}
           </svg>
         </div>
       )}
@@ -1018,6 +942,26 @@ const CSS = `
   --hir-text:var(--foreground,#121316); --hir-muted:var(--muted-foreground,#5A5C66);
   --hir-border:var(--border,#E5E5DF); --hir-acc:var(--accent-teal,#0F766E); --hir-acc-soft:#E4F2F0;
   --hir-ok:#16A34A; --hir-on:#FFFFFF; --hir-line-inactive:#64748B;
+
+  /* Distinct stable colors for each edge connection (1-17) */
+  --hir-edge-1: #2563EB;
+  --hir-edge-2: #7C3AED;
+  --hir-edge-3: #059669;
+  --hir-edge-4: #D97706;
+  --hir-edge-5: #0D9488;
+  --hir-edge-6: #DC2626;
+  --hir-edge-7: #9333EA;
+  --hir-edge-8: #0284C7;
+  --hir-edge-9: #4F46E5;
+  --hir-edge-10: #0891B2;
+  --hir-edge-11: #16A34A;
+  --hir-edge-12: #EA580C;
+  --hir-edge-13: #C026D3;
+  --hir-edge-14: #B45309;
+  --hir-edge-15: #3B82F6;
+  --hir-edge-16: #14B8A6;
+  --hir-edge-17: #E11D48;
+
   background:var(--hir-bg); border:1px solid var(--hir-border); border-radius:14px; padding:22px 22px 18px;
   color:var(--hir-text); width:100%; box-sizing:border-box;
   scroll-margin-top:calc(var(--site-header-h,60px) + 12px);
@@ -1027,6 +971,25 @@ const CSS = `
   --hir-text:var(--foreground,#EDEDED); --hir-muted:var(--muted-foreground,#9E9E9E);
   --hir-border:var(--border,#262626); --hir-acc:var(--accent-teal,#2DD4BF); --hir-acc-soft:#0F2A27;
   --hir-ok:#22C55E; --hir-on:#0B1412; --hir-line-inactive:#94A3B8;
+
+  /* Dark mode crisp adjustments for edge colors */
+  --hir-edge-1: #60A5FA;
+  --hir-edge-2: #A78BFA;
+  --hir-edge-3: #34D399;
+  --hir-edge-4: #FBBF24;
+  --hir-edge-5: #2DD4BF;
+  --hir-edge-6: #F87171;
+  --hir-edge-7: #C084FC;
+  --hir-edge-8: #38BDF8;
+  --hir-edge-9: #818CF8;
+  --hir-edge-10: #22D3EE;
+  --hir-edge-11: #4ADE80;
+  --hir-edge-12: #FB923C;
+  --hir-edge-13: #E879F9;
+  --hir-edge-14: #FCD34D;
+  --hir-edge-15: #93C5FD;
+  --hir-edge-16: #5EEAD4;
+  --hir-edge-17: #FB7185;
 }
 .hir-head{display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap;justify-content:space-between}
 .hir-head>div:first-child{flex:1 1 auto}
@@ -1072,26 +1035,55 @@ const CSS = `
 .hir-tile{fill:var(--hir-surf);stroke:var(--hir-border);stroke-width:1}
 .hir-tile-img{fill:var(--hir-bg)}
 
-/* Connector Lines & Labels */
-.hir-line{fill:none;stroke:var(--hir-line-inactive);stroke-width:1.75;stroke-dasharray:4 3;transition:stroke .3s,stroke-width .3s}
-.hir-line-step{stroke:var(--hir-line-inactive);stroke-width:2;stroke-dasharray:none}
-.hir-line-active{stroke:var(--hir-acc);stroke-width:3;stroke-dasharray:none;opacity:1}
-.hir-arrow{fill:var(--hir-line-inactive);transition:fill .3s}
-.hir-arrow-active{fill:var(--hir-acc)}
-.hir-label-bg{fill:var(--hir-bg);stroke:var(--hir-border);stroke-width:.75}
-.hir-label-active{fill:var(--hir-acc)}
+/* Connector Lines & Continuous Dash Animation */
+.hir-line-base{
+  fill:none;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  transition:stroke-width .3s ease, opacity .3s ease;
+}
+
+.hir-line-dash{
+  fill:none;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  stroke-dasharray:14 10;
+  stroke-dashoffset:0;
+  animation:hir-dash-flow 1.25s linear infinite;
+  transition:stroke-width .3s ease, opacity .3s ease;
+}
+
+/* Pause line dash movement when paused */
+.hir-paused .hir-line-dash{
+  animation-play-state:paused !important;
+}
+
+/* Moving dashes: Decreasing dashoffset moves dashes forward from source to destination */
+@keyframes hir-dash-flow{
+  from{stroke-dashoffset:0}
+  to{stroke-dashoffset:-24}
+}
+
+.hir-arrow{
+  transition:fill .3s;
+}
+
+.hir-label-bg{
+  fill:var(--hir-bg);
+  transition:stroke .3s, stroke-width .3s;
+}
 
 /* Badges */
-.hir-badge circle{fill:var(--hir-bg);stroke:var(--hir-line-inactive);stroke-width:1.5;transition:fill .3s,stroke .3s}
-.hir-badge text{font:700 9px ui-monospace,monospace;fill:var(--hir-muted);transition:fill .3s}
-.hir-badge-on circle{fill:var(--hir-acc);stroke:var(--hir-acc)}
-.hir-badge-on text{fill:var(--hir-on,#FFFFFF)}
+.hir-badge circle{
+  transition:fill .3s, stroke .3s;
+}
+.hir-badge text{
+  transition:fill .3s;
+}
 
-/* Animation */
-.hir-dim{opacity:.38;transition:opacity .35s ease}
+/* Animation & Transitions */
+.hir-dim{opacity:.45;transition:opacity .35s ease}
 .hir-off{opacity:.35}
-.hir-packet-glow{fill:var(--hir-acc)}
-.hir-packet-dot{fill:var(--hir-acc);stroke:#FFFFFF;stroke-width:1.5}
 .hir-in{animation:hir-in .45s both}
 @keyframes hir-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 
@@ -1122,7 +1114,9 @@ const CSS = `
 @media (prefers-reduced-motion:reduce){
   .hir-dim{opacity:1}
   .hir-off{opacity:1}
-  .hir-line{stroke-dasharray:none}
-  .hir-packet{display:none}
+  .hir-line-dash{
+    animation:none !important;
+    stroke-dasharray:none !important;
+  }
 }
 `;
