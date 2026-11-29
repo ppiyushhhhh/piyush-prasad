@@ -64,6 +64,7 @@ const NAV = [
   { to: "/dashboard/cicd", label: "CI/CD", icon: Rocket },
   { to: "/dashboard/ai-chat", label: "AI Chat", icon: Bot },
   { to: "/dashboard/reports", label: "Reports", icon: FileText },
+  { to: "/dashboard/resume", label: "Résumé", icon: FileText },
   { to: "/dashboard/credly-badges", label: "Credly Badges", icon: Award },
   { to: "/dashboard/projects", label: "Projects", icon: FolderGit2 },
   { to: "/dashboard/blog", label: "Technical Blog", icon: BookOpen },

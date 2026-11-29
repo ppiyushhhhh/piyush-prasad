@@ -2,7 +2,7 @@ import { motion, useReducedMotion, type Variants } from "framer-motion";
 import { EMAIL, GITHUB, LINKEDIN } from "@/lib/site";
 import {
   ArrowDown,
-  Download,
+  FileText,
   Github,
   Linkedin,
   Mail,
@@ -118,14 +118,13 @@ export function Hero() {
                 </a>
 
                 <a
-                  href="/resume.pdf"
+                  href="/api/resume"
                   target="_blank"
                   rel="noreferrer"
-                  download="Piyush_Prasad_Resume.pdf"
                   className="inline-flex items-center gap-2 border border-border bg-surface px-5 py-3 text-sm font-semibold text-text transition-all hover:border-accent hover:text-accent shadow-2xs rounded-sm active:scale-[0.98]"
                 >
-                  <Download className="h-4 w-4" />
-                  <span>Download résumé</span>
+                  <FileText className="h-4 w-4" />
+                  <span>View résumé</span>
                 </a>
               </div>
 

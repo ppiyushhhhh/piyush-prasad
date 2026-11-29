@@ -40,7 +40,7 @@ export const Route = createFileRoute("/resume")({
       {
         rel: "preload",
         as: "fetch",
-        href: "/resume.pdf",
+        href: "/api/resume",
         type: "application/pdf",
         crossOrigin: "anonymous",
       },
@@ -106,14 +106,14 @@ function ResumeViewer() {
           </div>
         )}
         <object
-          data="/resume.pdf#toolbar=0&navpanes=0&scrollbar=0&view=FitH"
+          data="/api/resume#toolbar=0&navpanes=0&scrollbar=0&view=FitH"
           type="application/pdf"
           className="w-full h-full border-0 block"
           aria-label="Piyush Prasad Resume"
           onLoad={() => setLoaded(true)}
         >
           <iframe
-            src="/resume.pdf#toolbar=0&navpanes=0&scrollbar=0&view=FitH"
+            src="/api/resume#toolbar=0&navpanes=0&scrollbar=0&view=FitH"
             title="Piyush Prasad Resume"
             className="w-full h-full border-0 block"
             onLoad={() => setLoaded(true)}
