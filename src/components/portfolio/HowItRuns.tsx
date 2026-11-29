@@ -3,22 +3,48 @@ import { TECH_LOGO_REGISTRY } from "@/lib/tech-logo-registry";
 
 /**
  * "How it runs": Production architecture workflow diagram with distinct colored connectors,
- * continuous 8/6 directional line flow animation, and full responsive scaling.
+ * container image deployment progression, and running EC2 host demonstration.
  *
  * Logical Data & Deployment Flows:
- * 1. Developer → GitHub → GitHub Actions → Trivy security scan.
- * 2. GitHub Actions → Terraform → AWS VPC, subnet, Security Group, IAM role, and EC2.
- * 3. GitHub Actions → Ansible over SSH → EC2 server named ubuntu-app-01.
- * 4. Users → HTTPS port 443 → Nginx → App → Database.
- * 5. Node Exporter → Prometheus → Grafana.
- * 6. CloudWatch Agent on EC2 → CloudWatch for host logs and metrics.
- * 7. Scheduled report job → PDF report → Amazon S3 archive, and email alerts → hello@piyushprasad.in.
+ * 1. Developer → GitHub → GitHub Actions → Trivy security scan. (Builds Container image artifact)
+ * 2. GitHub Actions → Terraform → AWS VPC, subnet, Security Group, IAM role, and EC2 host preparation.
+ * 3. GitHub Actions → Ansible over SSH (port 22) → Deploys container image along wire into Docker Compose.
+ * 4. Users → HTTPS port 443 → Nginx → App → Database. (Container running live on ubuntu-app-01)
  */
 
 export const HOW_IT_RUNS_TIMING = {
-  stageDurationMs: 4500, // Display duration per workflow stage
-  lastStageDurationMs: 6500, // Extended duration for multi-service traffic stage
+  phase0DurationMs: 4500, // Code & Security Scan: Build image & scan CVEs
+  phase1DurationMs: 4500, // AWS Provisioning: Terraform provisions VPC, SG, and prepares EC2
+  phase2DurationMs: 6500, // Deployment via SSH: Container travels along wire into Docker Compose (~4.8s travel)
+  phase3DurationMs: 7000, // Traffic, Telemetry & Alerts: Running state held long enough to read
 } as const;
+
+// ---------------------------------------------------------------------------
+// Analytical Deployment Route Coordinates (GitHub Actions -> Ansible -> EC2 -> Docker Compose)
+// ---------------------------------------------------------------------------
+function getDeployCoords(progress: number): { x: number; y: number } {
+  const p = Math.max(0, Math.min(1, progress));
+  const dist = p * 743;
+  if (dist <= 16) {
+    return { x: 560, y: 96 + dist };
+  }
+  if (dist <= 361) {
+    return { x: 560 - (dist - 16), y: 112 };
+  }
+  if (dist <= 399) {
+    return { x: 215, y: 112 + (dist - 361) };
+  }
+  if (dist <= 455) {
+    return { x: 215, y: 150 + (dist - 399) };
+  }
+  if (dist <= 519) {
+    return { x: 215, y: 206 + (dist - 455) };
+  }
+  if (dist <= 601) {
+    return { x: 215, y: 270 + (dist - 519) };
+  }
+  return { x: 215 + (dist - 601), y: 352 };
+}
 
 // ---------------------------------------------------------------------------
 // Desktop Topology Data (1040 x 820 Canvas with zero overlaps)
@@ -258,19 +284,19 @@ export const EDGES: Edge[] = [
 const STEPS = [
   {
     title: "Code & Security Scan",
-    text: "Developer pushes code to GitHub. GitHub Actions initiates CI/CD and executes Trivy security scanning for CVE vulnerabilities in source dependencies and container images.",
+    text: "Developer pushes code to GitHub. GitHub Actions builds the container image and initiates automated Trivy CVE vulnerability scans.",
   },
   {
     title: "AWS Provisioning",
-    text: "GitHub Actions triggers Terraform to provision the isolated AWS VPC, subnets, and Security Groups (ports 443 & 22), attach the AWS IAM instance role, and provision the EC2 host.",
+    text: "While the container image is staged, Terraform provisions the isolated AWS VPC, subnets, Security Groups, and prepares the ubuntu-app-01 EC2 server.",
   },
   {
     title: "Deployment via SSH",
-    text: "GitHub Actions triggers Ansible over SSH (port 22) to configure the Ubuntu EC2 server named ubuntu-app-01 and launch the Docker Compose multi-container stack.",
+    text: "GitHub Actions triggers Ansible over SSH (port 22) to deploy the container image directly into the Docker Compose stack on ubuntu-app-01.",
   },
   {
     title: "Traffic, Telemetry & Alerts",
-    text: "Users connect over HTTPS (port 443) to Nginx → App → Database. Node Exporter streams metrics to Prometheus & Grafana. CloudWatch Agent captures host logs. Daily PDF reports archive to Amazon S3 and email alerts go to hello@piyushprasad.in.",
+    text: "Application container is live and running on ubuntu-app-01. Nginx proxies HTTPS (443) traffic, Prometheus scrapes metrics, S3 archives reports, and email alerts stream to hello@piyushprasad.in.",
   },
 ];
 
@@ -377,6 +403,7 @@ export default function HowItRuns() {
   const [hover, setHover] = useState(false);
   const [reduced, setReduced] = useState(false);
   const [tabHidden, setTabHidden] = useState(false);
+  const [deployProgress, setDeployProgress] = useState(0);
 
   const rootRef = useRef<HTMLDivElement>(null);
 
@@ -405,14 +432,18 @@ export default function HowItRuns() {
 
   const running = visible && !hover && !tabHidden && !reduced;
 
-  // Workflow auto-advance timer: steps through phases continuously
+  // Single unified timeline: loops continuously through all 4 phases
   useEffect(() => {
     if (!running) return;
 
-    const duration =
-      step === STEPS.length - 1
-        ? HOW_IT_RUNS_TIMING.lastStageDurationMs
-        : HOW_IT_RUNS_TIMING.stageDurationMs;
+    const durations = [
+      HOW_IT_RUNS_TIMING.phase0DurationMs,
+      HOW_IT_RUNS_TIMING.phase1DurationMs,
+      HOW_IT_RUNS_TIMING.phase2DurationMs,
+      HOW_IT_RUNS_TIMING.phase3DurationMs,
+    ];
+
+    const duration = durations[step] || 5000;
 
     const timer = setTimeout(() => {
       setStep((prev) => (prev + 1) % STEPS.length);
@@ -420,6 +451,39 @@ export default function HowItRuns() {
 
     return () => clearTimeout(timer);
   }, [running, step]);
+
+  // Container journey animation along deployment path during Phase 2
+  useEffect(() => {
+    if (step !== 2) {
+      setDeployProgress(step === 3 ? 1 : 0);
+      return;
+    }
+
+    if (reduced) {
+      setDeployProgress(1);
+      return;
+    }
+
+    let rafId: number;
+    const startTime = performance.now();
+    const delayMs = 400; // Brief pause upon phase entry so user observes start
+    const travelDurationMs = 4800; // Slow, steady journey along deployment route
+
+    const tick = (now: number) => {
+      const elapsed = now - startTime;
+      if (elapsed < delayMs) {
+        setDeployProgress(0);
+      } else if (elapsed < delayMs + travelDurationMs) {
+        setDeployProgress((elapsed - delayMs) / travelDurationMs);
+      } else {
+        setDeployProgress(1);
+      }
+      rafId = requestAnimationFrame(tick);
+    };
+
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, [step, reduced]);
 
   const jump = useCallback((i: number) => {
     setStep(i);
@@ -568,10 +632,50 @@ export default function HowItRuns() {
             </text>
 
             {/* Security Group Firewall Status Badge */}
-            <rect x="520" y="284" width="340" height="26" rx="6" className="hir-sg-badge" />
-            <text x="532" y="301" className="hir-mono hir-acc" fontSize={9.5} fontWeight={600}>
-              Security Group Firewall: Ingress 443 (HTTPS) · Ingress 22 (SSH)
+            <rect x="480" y="284" width="310" height="26" rx="6" className="hir-sg-badge" />
+            <text x="492" y="301" className="hir-mono hir-acc" fontSize={9.5} fontWeight={600}>
+              Security Group Firewall: 443 (HTTPS) · 22 (SSH)
             </text>
+
+            {/* Host Execution Status: Shows "Running on ubuntu-app-01" in Phase 3 */}
+            <g className={`hir-host-status ${s === 3 ? "hir-host-status-on" : ""}`}>
+              <rect
+                x="805"
+                y="284"
+                width="190"
+                height="26"
+                rx="6"
+                className="hir-host-status-pill"
+                style={{
+                  fill: s === 3 ? "var(--hir-acc-soft)" : "var(--hir-surf)",
+                  stroke: s === 3 ? "#16A34A" : "var(--hir-border)",
+                  strokeWidth: s === 3 ? 1.5 : 1,
+                  transition: "all 0.3s ease",
+                }}
+              />
+              <circle
+                cx="820"
+                cy="297"
+                r={3.5}
+                style={{
+                  fill: s === 3 ? "#16A34A" : "var(--hir-muted)",
+                  transition: "fill 0.3s ease",
+                }}
+              />
+              <text
+                x="830"
+                y="300"
+                className="hir-mono"
+                style={{
+                  fontSize: "9px",
+                  fontWeight: 700,
+                  fill: s === 3 ? "var(--hir-text)" : "var(--hir-muted)",
+                  transition: "fill 0.3s ease",
+                }}
+              >
+                {s === 3 ? "Running on ubuntu-app-01" : "EC2 Host: ubuntu-app-01"}
+              </text>
+            </g>
 
             {/* Sub-container A: Docker Compose Stack (Web, App, DB, Monitoring) */}
             <rect x="54" y="330" width="590" height="310" rx="10" className="hir-block" />
@@ -590,7 +694,14 @@ export default function HowItRuns() {
               { x: 480, name: "Database", sub: "MongoDB / SQLite", logo: "mongodb", fb: "DB" },
             ].map((c) => (
               <g key={c.name} className={isOn([2, 3]) ? "hir-in" : "hir-off"}>
-                <rect x={c.x} y={373} width={165} height={54} rx={8} className="hir-chip" />
+                <rect
+                  x={c.x}
+                  y={373}
+                  width={165}
+                  height={54}
+                  rx={8}
+                  className={`hir-chip ${c.name === "App" && s === 3 ? "hir-chip-running" : ""}`}
+                />
                 <circle cx={c.x + 153} cy={385} r={2.5} className="hir-dot" />
                 <Tile x={c.x + 8} y={383} size={26} href={logo(c.logo)} fb={c.fb} />
                 <text x={c.x + 40} y={398} className="hir-name" fontSize={11.5} fontWeight={600}>
@@ -754,6 +865,69 @@ export default function HowItRuns() {
           {EDGES.map((e) => (
             <Badge key={`bdg-${e.n}`} x={e.bx} y={e.by} n={e.n} on={s === e.step} />
           ))}
+
+          {/* ============================================================= */}
+          {/* 6. CONTAINER LIFECYCLE BADGE (Traveling artifact to running state) */}
+          {/* ============================================================= */}
+          {(() => {
+            const coords = getDeployCoords(deployProgress);
+            const isRunning = s === 3;
+            const badgeW = isRunning ? 150 : 120;
+            const badgeH = 24;
+
+            return (
+              <g
+                className="hir-container-badge"
+                transform={`translate(${coords.x}, ${coords.y})`}
+                aria-label={isRunning ? "App container running on ubuntu-app-01" : "Container image artifact"}
+              >
+                {/* Pill base card */}
+                <rect
+                  x={-badgeW / 2}
+                  y={-badgeH / 2}
+                  width={badgeW}
+                  height={badgeH}
+                  rx={6}
+                  className={`hir-badge-pill ${isRunning ? "hir-badge-pill-running" : ""}`}
+                />
+
+                {/* Status indicator: Container box icon or Live green dot */}
+                {isRunning ? (
+                  <>
+                    <circle cx={-badgeW / 2 + 13} cy={0} r={5} fill="#16A34A" opacity={0.25} className="hir-pulse-ring" />
+                    <circle cx={-badgeW / 2 + 13} cy={0} r={3} fill="#16A34A" />
+                  </>
+                ) : (
+                  <g transform={`translate(${-badgeW / 2 + 8}, -6.5)`} className="hir-container-icon">
+                    <rect x="0" y="1.5" width="12" height="10" rx="1.5" fill="none" stroke="currentColor" strokeWidth="1.25" />
+                    <line x1="4" y1="1.5" x2="4" y2="11.5" stroke="currentColor" strokeWidth="0.75" opacity="0.6" />
+                    <line x1="8" y1="1.5" x2="8" y2="11.5" stroke="currentColor" strokeWidth="0.75" opacity="0.6" />
+                    <line x1="0" y1="6.5" x2="12" y2="6.5" stroke="currentColor" strokeWidth="0.75" opacity="0.6" />
+                  </g>
+                )}
+
+                {/* Status label text */}
+                <text
+                  x={isRunning ? -badgeW / 2 + 25 : -badgeW / 2 + 25}
+                  y={3.5}
+                  className="hir-mono"
+                  style={{
+                    fontSize: "9px",
+                    fontWeight: 700,
+                    fill: isRunning ? "var(--hir-text)" : "var(--hir-text)",
+                  }}
+                >
+                  {isRunning ? (
+                    <>
+                      App container <tspan fill="#16A34A">· Running</tspan>
+                    </>
+                  ) : (
+                    "Container image"
+                  )}
+                </text>
+              </g>
+            );
+          })()}
         </svg>
       </div>
     </section>
@@ -872,6 +1046,7 @@ const CSS = `
 .hir-sg-badge{fill:var(--hir-acc-soft);stroke:var(--hir-acc);stroke-width:1}
 .hir-block{fill:var(--hir-bg);stroke:var(--hir-border);stroke-width:1}
 .hir-chip{fill:var(--hir-soft-bg);stroke:var(--hir-border);stroke-width:1}
+.hir-chip-running{stroke:#16A34A !important;stroke-width:1.5px !important}
 .hir-dot{fill:var(--hir-ok)}
 .hir-tile{fill:var(--hir-surf);stroke:var(--hir-border);stroke-width:1}
 .hir-tile-img{fill:var(--hir-bg)}
@@ -910,6 +1085,39 @@ const CSS = `
   transition:fill .3s;
 }
 
+/* Container Image Lifecycle Badge */
+.hir-container-badge{
+  pointer-events:none;
+  transition:filter .3s ease;
+}
+.hir-badge-pill{
+  fill:var(--hir-bg);
+  stroke:var(--hir-acc);
+  stroke-width:1.5;
+  filter:drop-shadow(0 2px 6px rgba(15,118,110,.18));
+  transition:stroke .3s, fill .3s;
+}
+.hir-badge-pill-running{
+  stroke:#16A34A;
+  fill:var(--hir-bg);
+  filter:drop-shadow(0 2px 8px rgba(22,163,74,.24));
+}
+.dark .hir-badge-pill, [data-theme="dark"] .hir-badge-pill{
+  fill:var(--hir-soft-bg);
+}
+.hir-container-icon{
+  color:var(--hir-acc);
+}
+.hir-pulse-ring{
+  animation:hir-pulse 1.8s ease-out infinite;
+  transform-origin:center;
+}
+@keyframes hir-pulse{
+  0%{r:3px;opacity:.8}
+  50%{r:6.5px;opacity:0}
+  100%{r:3px;opacity:0}
+}
+
 /* Animation & Transitions */
 .hir-dim{opacity:.45;transition:opacity .35s ease}
 .hir-off{opacity:.35}
@@ -942,6 +1150,9 @@ const CSS = `
   .hir-dim{opacity:1}
   .hir-off{opacity:1}
   .hir-line-dash{
+    animation:none !important;
+  }
+  .hir-pulse-ring{
     animation:none !important;
   }
 }
