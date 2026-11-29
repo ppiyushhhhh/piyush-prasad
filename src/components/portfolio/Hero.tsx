@@ -169,7 +169,7 @@ export function Hero() {
             </motion.div>
           </div>
 
-          {/* Right Column: Portrait */}
+          {/* Right Column: Framed Editorial Portrait with Caption */}
           <div className="lg:col-span-5 xl:col-span-5 flex justify-center items-center">
             <motion.div
               variants={fadeIn}
@@ -178,17 +178,49 @@ export function Hero() {
               transition={{ delay: 0.35 }}
               className="w-full flex justify-center"
             >
-              <div className="overflow-hidden border border-border bg-surface shadow-xs max-w-[320px] sm:max-w-[360px] md:max-w-[380px] lg:max-w-[360px] xl:max-w-[400px] w-full">
-                <img
-                  src="/images/piyush-prasad-portrait.jpg"
-                  alt="Piyush Prasad"
-                  width={819}
-                  height={1024}
-                  className="block h-auto w-full"
-                  loading="eager"
-                  fetchPriority="high"
-                />
-              </div>
+              {/* Figure wrapping portrait and caption as a unified aligned unit */}
+              <figure className="m-0 relative w-full max-w-[300px] lg:max-w-[400px]">
+                {/* Photo container reserving space for the 8px (mobile) / 12px (desktop) offset */}
+                <div className="relative w-full pr-[8px] pb-[8px] lg:pr-[12px] lg:pb-[12px]">
+                  {/* 1px Accent Outline Offset Behind Photo (page grid shows through the gap) */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute top-[8px] left-[8px] lg:top-[12px] lg:left-[12px] right-0 bottom-0 border border-accent bg-transparent rounded-none"
+                  />
+
+                  {/* Framed Photograph: 4:5 proportions with 6px white border and square corners */}
+                  <div className="relative z-10 w-full aspect-[4/5] overflow-hidden border-[6px] border-white bg-white rounded-none">
+                    <img
+                      src="/images/piyush-prasad-portrait.jpg"
+                      alt="Piyush Prasad"
+                      width={819}
+                      height={1024}
+                      className="block h-full w-full object-cover rounded-none"
+                      loading="eager"
+                      fetchPriority="high"
+                    />
+                  </div>
+                </div>
+
+                {/* Figcaption: 12px below photo, 32px accent line, name & title aligned to photo left edge */}
+                <figcaption className="m-0 mt-[12px] flex flex-col items-start text-left">
+                  {/* Thin 32px-wide line in site's accent blue */}
+                  <div
+                    aria-hidden="true"
+                    className="w-[32px] h-[1px] bg-accent"
+                  />
+
+                  {/* Name: 22px semibold charcoal text */}
+                  <div className="mt-2.5 text-[22px] font-semibold text-text leading-snug">
+                    Piyush Prasad
+                  </div>
+
+                  {/* Role: 12px blue monospace text */}
+                  <div className="mt-1 mono text-[12px] text-accent font-medium">
+                    Cloud &amp; DevOps Engineer
+                  </div>
+                </figcaption>
+              </figure>
             </motion.div>
           </div>
         </div>
