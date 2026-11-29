@@ -6,7 +6,7 @@ export const Route = createFileRoute("/api/resume")({
     handlers: {
       GET: async () => {
         try {
-          const { buffer, metadata } = getActiveResume();
+          const { buffer, metadata } = await getActiveResume();
           const encodedFilename = encodeURIComponent(metadata.filename || "Piyush_Prasad_Resume.pdf");
 
           return new Response(new Uint8Array(buffer), {
@@ -31,7 +31,7 @@ export const Route = createFileRoute("/api/resume")({
 
       HEAD: async () => {
         try {
-          const { buffer, metadata } = getActiveResume();
+          const { buffer, metadata } = await getActiveResume();
           return new Response(null, {
             status: 200,
             headers: {
