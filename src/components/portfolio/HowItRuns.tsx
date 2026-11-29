@@ -3,7 +3,7 @@ import { TECH_LOGO_REGISTRY } from "@/lib/tech-logo-registry";
 
 /**
  * "How it runs": Production architecture workflow diagram with distinct colored connectors,
- * container image deployment progression, and running EC2 host demonstration.
+ * container image deployment progression, continuous timeline advancement, and running EC2 host demonstration.
  *
  * Logical Data & Deployment Flows:
  * 1. Developer → GitHub → GitHub Actions → Trivy security scan. (Builds Container image artifact)
@@ -18,6 +18,13 @@ export const HOW_IT_RUNS_TIMING = {
   phase2DurationMs: 6500, // Deployment via SSH: Container travels along wire into Docker Compose (~4.8s travel)
   phase3DurationMs: 7000, // Traffic, Telemetry & Alerts: Running state held long enough to read
 } as const;
+
+export const PHASE_STATUSES = [
+  "Building container image",
+  "Preparing EC2 host",
+  "Deploying to ubuntu-app-01",
+  "Running in Docker Compose",
+] as const;
 
 // ---------------------------------------------------------------------------
 // Analytical Deployment Route Coordinates (GitHub Actions -> Ansible -> EC2 -> Docker Compose)
@@ -400,7 +407,6 @@ function Badge({
 export default function HowItRuns() {
   const [step, setStep] = useState(0);
   const [visible, setVisible] = useState(false);
-  const [hover, setHover] = useState(false);
   const [reduced, setReduced] = useState(false);
   const [tabHidden, setTabHidden] = useState(false);
   const [deployProgress, setDeployProgress] = useState(0);
@@ -430,7 +436,8 @@ export default function HowItRuns() {
     };
   }, []);
 
-  const running = visible && !hover && !tabHidden && !reduced;
+  // Continuous auto-advance loop: keeps advancing even when pointer rests over diagram
+  const running = visible && !tabHidden && !reduced;
 
   // Single unified timeline: loops continuously through all 4 phases
   useEffect(() => {
@@ -466,8 +473,8 @@ export default function HowItRuns() {
 
     let rafId: number;
     const startTime = performance.now();
-    const delayMs = 400; // Brief pause upon phase entry so user observes start
-    const travelDurationMs = 4800; // Slow, steady journey along deployment route
+    const delayMs = 300; // Brief pause upon phase entry so user observes start
+    const travelDurationMs = 5000; // Slow, steady journey along deployment route
 
     const tick = (now: number) => {
       const elapsed = now - startTime;
@@ -485,6 +492,7 @@ export default function HowItRuns() {
     return () => cancelAnimationFrame(rafId);
   }, [step, reduced]);
 
+  // Manual jump to a phase continues playback smoothly from there
   const jump = useCallback((i: number) => {
     setStep(i);
   }, []);
@@ -500,8 +508,6 @@ export default function HowItRuns() {
       ref={rootRef}
       id="how-it-runs"
       className="hir"
-      onMouseEnter={() => setHover(true)}
-      onMouseLeave={() => setHover(false)}
       aria-label="How it runs architectural workflow"
     >
       <style>{CSS}</style>
@@ -531,6 +537,13 @@ export default function HowItRuns() {
             </span>
           </button>
         ))}
+      </div>
+
+      {/* Compact Status Line beneath the phase tabs: Derived from the same timeline */}
+      <div className="hir-status-line" aria-live="polite">
+        <span className={`hir-status-dot ${s === 3 ? "hir-status-dot-running" : ""}`} aria-hidden="true" />
+        <span className="hir-status-label">STATUS:</span>
+        <span className="hir-status-text">{PHASE_STATUSES[s]}</span>
       </div>
 
       {/* Explanatory Caption */}
@@ -579,35 +592,8 @@ export default function HowItRuns() {
           </defs>
 
           {/* ============================================================= */}
-          {/* 1. CONNECTOR LINES (Single visible dashed stroke per connection) */}
-          {/* ============================================================= */}
-          {EDGES.map((e) => {
-            const isStepActive = s === e.step;
-            const edgeColor = `var(--hir-edge-${e.n})`;
-
-            return (
-              <g
-                key={e.n}
-                className={`hir-edge-group ${isStepActive ? "hir-edge-active" : "hir-edge-inactive"}`}
-              >
-                <path
-                  d={e.d}
-                  className={`hir-line hir-line-dash ${isStepActive ? "hir-line-dash-active" : ""}`}
-                  style={{
-                    stroke: edgeColor,
-                    strokeWidth: isStepActive ? 2.75 : 2,
-                    opacity: isStepActive ? 1.0 : 0.7,
-                  }}
-                  markerEnd={`url(#hir-ah-${e.n})`}
-                >
-                  <title>{e.tip}</title>
-                </path>
-              </g>
-            );
-          })}
-
-          {/* ============================================================= */}
-          {/* 2. CENTRAL AWS EC2 SERVER BOUNDARY: ubuntu-app-01             */}
+          {/* 1. CENTRAL AWS EC2 SERVER BOUNDARY & INTERNAL COMPONENTS      */}
+          {/*    (Rendered first so connectors draw cleanly above backgrounds) */}
           {/* ============================================================= */}
           <g className={isOn([1, 2, 3]) ? "" : "hir-dim"}>
             {/* Outer Server Boundary Container */}
@@ -796,7 +782,7 @@ export default function HowItRuns() {
           </g>
 
           {/* ============================================================= */}
-          {/* 3. EXTERNAL SERVICE NODES                                      */}
+          {/* 2. EXTERNAL SERVICE NODES                                      */}
           {/* ============================================================= */}
           {NODES.map((n) => (
             <g key={n.id} className={isOn([n.step]) ? "" : "hir-dim"}>
@@ -819,6 +805,34 @@ export default function HowItRuns() {
               </text>
             </g>
           ))}
+
+          {/* ============================================================= */}
+          {/* 3. CONNECTOR LINES (Drawn ABOVE server background for visibility) */}
+          {/* ============================================================= */}
+          {EDGES.map((e) => {
+            const isStepActive = s === e.step;
+            const edgeColor = `var(--hir-edge-${e.n})`;
+
+            return (
+              <g
+                key={e.n}
+                className={`hir-edge-group ${isStepActive ? "hir-edge-active" : "hir-edge-inactive"}`}
+              >
+                <path
+                  d={e.d}
+                  className={`hir-line hir-line-dash ${isStepActive ? "hir-line-dash-active" : ""}`}
+                  style={{
+                    stroke: edgeColor,
+                    strokeWidth: isStepActive ? 2.75 : 2,
+                    opacity: isStepActive ? 1.0 : 0.75,
+                  }}
+                  markerEnd={`url(#hir-ah-${e.n})`}
+                >
+                  <title>{e.tip}</title>
+                </path>
+              </g>
+            );
+          })}
 
           {/* ============================================================= */}
           {/* 4. CONNECTOR LABELS (With background pill to prevent line bleed) */}
@@ -996,7 +1010,7 @@ const CSS = `
 .hir-title{margin:0;font-size:20px;font-weight:700;line-height:1.2;color:var(--hir-text)}
 
 /* Steps bar */
-.hir-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0 10px}
+.hir-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0 6px}
 .hir-seg{border:0;padding:0;background:none;cursor:pointer;text-align:left;color:var(--hir-muted);transition:opacity .2s ease}
 .hir-seg::before{content:"";display:block;height:4px;border-radius:2px;background:var(--hir-border);margin-bottom:6px;transition:background .2s ease, opacity .2s ease}
 .hir-seg-done::before{background:var(--hir-acc);opacity:.45}
@@ -1004,6 +1018,48 @@ const CSS = `
 .hir-seg-label{font:500 11.5px system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
 .hir-seg-label b{font:600 10px ui-monospace,Menlo,monospace;color:var(--hir-acc);margin-right:4px}
 .hir-seg-on .hir-seg-label{color:var(--hir-text);font-weight:600}
+
+/* Compact Status Line beneath the phase tabs */
+.hir-status-line{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  margin:4px 0 10px;
+  padding:3px 10px 3px 8px;
+  background:var(--hir-soft-bg);
+  border:1px solid var(--hir-border);
+  border-radius:6px;
+  font-family:ui-monospace,Menlo,monospace;
+  font-size:11.5px;
+  color:var(--hir-muted);
+}
+.hir-status-dot{
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:var(--hir-acc);
+  box-shadow:0 0 0 2px var(--hir-acc-soft);
+  animation:hir-status-blink 2s ease-in-out infinite;
+}
+.hir-status-dot-running{
+  background:#16A34A !important;
+  box-shadow:0 0 0 2px rgba(22,163,74,0.2) !important;
+}
+.hir-status-label{
+  font-weight:700;
+  font-size:10px;
+  letter-spacing:.08em;
+  color:var(--hir-acc);
+}
+.hir-status-text{
+  font-weight:600;
+  color:var(--hir-text);
+}
+@keyframes hir-status-blink{
+  0%,100%{opacity:1;transform:scale(1)}
+  50%{opacity:.5;transform:scale(.9)}
+}
+
 .hir-caption{margin:0 0 14px;min-height:22px;font-size:12.5px;line-height:1.5;color:var(--hir-muted)}
 
 /* Responsive SVG Container: Full width on desktop, horizontal scroll on narrow screens */
