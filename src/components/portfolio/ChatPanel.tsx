@@ -522,7 +522,7 @@ export default function ChatPanel({ onClose }: { onClose: () => void }) {
         {/* Input Footer Metadata */}
         <div className="mt-2 flex items-center justify-between gap-3 text-[10px] text-text-muted font-mono">
           <a
-            href="/resume.pdf"
+            href="/api/resume"
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1 hover:text-accent transition-colors"

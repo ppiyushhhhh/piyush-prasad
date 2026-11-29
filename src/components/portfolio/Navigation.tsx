@@ -309,7 +309,9 @@ export function Navigation() {
 
             {/* Resume Button */}
             <a
-              href="/resume"
+              href="/api/resume"
+              target="_blank"
+              rel="noreferrer"
               className="mono inline-flex items-center gap-1.5 border border-accent bg-accent px-3.5 py-1.5 text-[10px] font-semibold tracking-wider text-text-on-accent transition-all hover:bg-accent-hover hover:border-accent-hover"
             >
               <FileText className="h-3 w-3" />
@@ -330,7 +332,9 @@ export function Navigation() {
             </button>
 
             <a
-              href="/resume"
+              href="/api/resume"
+              target="_blank"
+              rel="noreferrer"
               className="mono inline-flex items-center gap-1 border border-border bg-surface px-2.5 py-1.5 text-[10px] font-semibold text-text hover:border-accent hover:text-accent"
             >
               RESUME
@@ -405,7 +409,9 @@ export function Navigation() {
                 GITHUB
               </a>
               <a
-                href="/resume"
+                href="/api/resume"
+                target="_blank"
+                rel="noreferrer"
                 onClick={() => setMobileMenuOpen(false)}
                 className="mono flex items-center justify-center gap-2 bg-accent py-3 text-[11px] text-text-on-accent font-semibold transition-opacity hover:bg-accent-hover"
               >

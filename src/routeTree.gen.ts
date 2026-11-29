@@ -18,6 +18,7 @@ import { Route as ResumeRouteImport } from './routes/resume'
 import { Route as ThankYouRouteImport } from './routes/thank-you'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as ApiContactRouteImport } from './routes/api/contact'
+import { Route as ApiResumeRouteImport } from './routes/api/resume'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
 import { Route as DashboardIndexRouteImport } from './routes/dashboard.index'
@@ -36,6 +37,7 @@ import { Route as DashboardPerformanceRouteImport } from './routes/dashboard.per
 import { Route as DashboardProjectsRouteImport } from './routes/dashboard.projects'
 import { Route as DashboardRateLimitingRouteImport } from './routes/dashboard.rate-limiting'
 import { Route as DashboardReportsRouteImport } from './routes/dashboard.reports'
+import { Route as DashboardResumeRouteImport } from './routes/dashboard.resume'
 import { Route as DashboardSettingsRouteImport } from './routes/dashboard.settings'
 import { Route as GuidesDevsecopsPipelineRouteImport } from './routes/guides.devsecops-pipeline'
 import { Route as GuidesDevsecopsToolsRouteImport } from './routes/guides.devsecops-tools'
@@ -87,6 +89,11 @@ const ApiChatRoute = ApiChatRouteImport.update({
 const ApiContactRoute = ApiContactRouteImport.update({
   id: '/api/contact',
   path: '/api/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiResumeRoute = ApiResumeRouteImport.update({
+  id: '/api/resume',
+  path: '/api/resume',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BlogIndexRoute = BlogIndexRouteImport.update({
@@ -179,6 +186,11 @@ const DashboardReportsRoute = DashboardReportsRouteImport.update({
   path: '/reports',
   getParentRoute: () => DashboardRoute,
 } as any)
+const DashboardResumeRoute = DashboardResumeRouteImport.update({
+  id: '/resume',
+  path: '/resume',
+  getParentRoute: () => DashboardRoute,
+} as any)
 const DashboardSettingsRoute = DashboardSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
@@ -225,6 +237,7 @@ export interface FileRoutesByFullPath {
   '/thank-you': typeof ThankYouRoute
   '/api/chat': typeof ApiChatRoute
   '/api/contact': typeof ApiContactRoute
+  '/api/resume': typeof ApiResumeRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/dashboard/ai-chat': typeof DashboardAiChatRoute
   '/dashboard/architectures': typeof DashboardArchitecturesRoute
@@ -241,6 +254,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/projects': typeof DashboardProjectsRoute
   '/dashboard/rate-limiting': typeof DashboardRateLimitingRoute
   '/dashboard/reports': typeof DashboardReportsRoute
+  '/dashboard/resume': typeof DashboardResumeRoute
   '/dashboard/settings': typeof DashboardSettingsRoute
   '/guides/devsecops-pipeline': typeof GuidesDevsecopsPipelineRoute
   '/guides/devsecops-tools': typeof GuidesDevsecopsToolsRoute
@@ -260,6 +274,7 @@ export interface FileRoutesByTo {
   '/thank-you': typeof ThankYouRoute
   '/api/chat': typeof ApiChatRoute
   '/api/contact': typeof ApiContactRoute
+  '/api/resume': typeof ApiResumeRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/dashboard/ai-chat': typeof DashboardAiChatRoute
   '/dashboard/architectures': typeof DashboardArchitecturesRoute
@@ -276,6 +291,7 @@ export interface FileRoutesByTo {
   '/dashboard/projects': typeof DashboardProjectsRoute
   '/dashboard/rate-limiting': typeof DashboardRateLimitingRoute
   '/dashboard/reports': typeof DashboardReportsRoute
+  '/dashboard/resume': typeof DashboardResumeRoute
   '/dashboard/settings': typeof DashboardSettingsRoute
   '/guides/devsecops-pipeline': typeof GuidesDevsecopsPipelineRoute
   '/guides/devsecops-tools': typeof GuidesDevsecopsToolsRoute
@@ -297,6 +313,7 @@ export interface FileRoutesById {
   '/thank-you': typeof ThankYouRoute
   '/api/chat': typeof ApiChatRoute
   '/api/contact': typeof ApiContactRoute
+  '/api/resume': typeof ApiResumeRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/dashboard/ai-chat': typeof DashboardAiChatRoute
   '/dashboard/architectures': typeof DashboardArchitecturesRoute
@@ -313,6 +330,7 @@ export interface FileRoutesById {
   '/dashboard/projects': typeof DashboardProjectsRoute
   '/dashboard/rate-limiting': typeof DashboardRateLimitingRoute
   '/dashboard/reports': typeof DashboardReportsRoute
+  '/dashboard/resume': typeof DashboardResumeRoute
   '/dashboard/settings': typeof DashboardSettingsRoute
   '/guides/devsecops-pipeline': typeof GuidesDevsecopsPipelineRoute
   '/guides/devsecops-tools': typeof GuidesDevsecopsToolsRoute
@@ -335,6 +353,7 @@ export interface FileRouteTypes {
     | '/thank-you'
     | '/api/chat'
     | '/api/contact'
+    | '/api/resume'
     | '/blog/$slug'
     | '/dashboard/ai-chat'
     | '/dashboard/architectures'
@@ -351,6 +370,7 @@ export interface FileRouteTypes {
     | '/dashboard/projects'
     | '/dashboard/rate-limiting'
     | '/dashboard/reports'
+    | '/dashboard/resume'
     | '/dashboard/settings'
     | '/guides/devsecops-pipeline'
     | '/guides/devsecops-tools'
@@ -370,6 +390,7 @@ export interface FileRouteTypes {
     | '/thank-you'
     | '/api/chat'
     | '/api/contact'
+    | '/api/resume'
     | '/blog/$slug'
     | '/dashboard/ai-chat'
     | '/dashboard/architectures'
@@ -386,6 +407,7 @@ export interface FileRouteTypes {
     | '/dashboard/projects'
     | '/dashboard/rate-limiting'
     | '/dashboard/reports'
+    | '/dashboard/resume'
     | '/dashboard/settings'
     | '/guides/devsecops-pipeline'
     | '/guides/devsecops-tools'
@@ -406,6 +428,7 @@ export interface FileRouteTypes {
     | '/thank-you'
     | '/api/chat'
     | '/api/contact'
+    | '/api/resume'
     | '/blog/$slug'
     | '/dashboard/ai-chat'
     | '/dashboard/architectures'
@@ -422,6 +445,7 @@ export interface FileRouteTypes {
     | '/dashboard/projects'
     | '/dashboard/rate-limiting'
     | '/dashboard/reports'
+    | '/dashboard/resume'
     | '/dashboard/settings'
     | '/guides/devsecops-pipeline'
     | '/guides/devsecops-tools'
@@ -443,6 +467,7 @@ export interface RootRouteChildren {
   ThankYouRoute: typeof ThankYouRoute
   ApiChatRoute: typeof ApiChatRoute
   ApiContactRoute: typeof ApiContactRoute
+  ApiResumeRoute: typeof ApiResumeRoute
   BlogSlugRoute: typeof BlogSlugRoute
   GuidesDevsecopsPipelineRoute: typeof GuidesDevsecopsPipelineRoute
   GuidesDevsecopsToolsRoute: typeof GuidesDevsecopsToolsRoute
@@ -516,6 +541,13 @@ declare module '@tanstack/react-router' {
       path: '/api/contact'
       fullPath: '/api/contact'
       preLoaderRoute: typeof ApiContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/resume': {
+      id: '/api/resume'
+      path: '/api/resume'
+      fullPath: '/api/resume'
+      preLoaderRoute: typeof ApiResumeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blog/': {
@@ -644,6 +676,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardReportsRouteImport
       parentRoute: typeof DashboardRoute
     }
+    '/dashboard/resume': {
+      id: '/dashboard/resume'
+      path: '/resume'
+      fullPath: '/dashboard/resume'
+      preLoaderRoute: typeof DashboardResumeRouteImport
+      parentRoute: typeof DashboardRoute
+    }
     '/dashboard/settings': {
       id: '/dashboard/settings'
       path: '/settings'
@@ -712,6 +751,7 @@ interface DashboardRouteChildren {
   DashboardProjectsRoute: typeof DashboardProjectsRoute
   DashboardRateLimitingRoute: typeof DashboardRateLimitingRoute
   DashboardReportsRoute: typeof DashboardReportsRoute
+  DashboardResumeRoute: typeof DashboardResumeRoute
   DashboardSettingsRoute: typeof DashboardSettingsRoute
   DashboardIndexRoute: typeof DashboardIndexRoute
 }
@@ -732,6 +772,7 @@ const DashboardRouteChildren: DashboardRouteChildren = {
   DashboardProjectsRoute: DashboardProjectsRoute,
   DashboardRateLimitingRoute: DashboardRateLimitingRoute,
   DashboardReportsRoute: DashboardReportsRoute,
+  DashboardResumeRoute: DashboardResumeRoute,
   DashboardSettingsRoute: DashboardSettingsRoute,
   DashboardIndexRoute: DashboardIndexRoute,
 }
@@ -750,6 +791,7 @@ const rootRouteChildren: RootRouteChildren = {
   ThankYouRoute: ThankYouRoute,
   ApiChatRoute: ApiChatRoute,
   ApiContactRoute: ApiContactRoute,
+  ApiResumeRoute: ApiResumeRoute,
   BlogSlugRoute: BlogSlugRoute,
   GuidesDevsecopsPipelineRoute: GuidesDevsecopsPipelineRoute,
   GuidesDevsecopsToolsRoute: GuidesDevsecopsToolsRoute,

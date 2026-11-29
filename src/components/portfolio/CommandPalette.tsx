@@ -86,7 +86,7 @@ export function CommandPalette() {
 
   const triggerDownloadResume = () => {
     const link = document.createElement("a");
-    link.href = "/resume.pdf";
+    link.href = "/api/resume";
     link.download = "Piyush_Prasad_Resume.pdf";
     document.body.appendChild(link);
     link.click();

@@ -137,6 +137,15 @@ const DASHBOARD_NAV_MODULES: NavModule[] = [
     keywords: ["audit", "export", "pdf", "incident", "summary", "logs"],
   },
   {
+    to: "/dashboard/resume",
+    label: "Résumé",
+    icon: FileText,
+    category: "Data & Storage",
+    description: "Active portfolio résumé PDF, upload replacements & live visitor preview",
+    badge: "Live",
+    keywords: ["resume", "cv", "pdf", "upload", "document"],
+  },
+  {
     to: "/dashboard/database",
     label: "Database",
     icon: Database,
