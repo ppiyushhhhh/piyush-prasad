@@ -73,7 +73,7 @@ async function authenticateAdminSession(sessionToken?: string): Promise<{
  */
 export const getActiveResumeStatus = createServerFn({ method: "GET" }).handler(
   async (): Promise<ResumeMetadata> => {
-    return getResumeMetadata();
+    return await getResumeMetadata();
   },
 );
 
@@ -108,7 +108,7 @@ export const uploadReplacementResume = createServerFn({ method: "POST" })
     const fileBuffer = Buffer.from(cleanBase64, "base64");
 
     // 3. Validate and replace résumé atomically
-    const metadata = replaceActiveResume(fileBuffer, data.filename);
+    const metadata = await replaceActiveResume(fileBuffer, data.filename, data.sessionToken);
 
     return {
       success: true,

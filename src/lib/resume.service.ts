@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import os from "node:os";
 
 export interface ResumeMetadata {
   filename: string;
@@ -12,28 +13,94 @@ export interface ResumeMetadata {
 
 export const MAX_RESUME_SIZE_BYTES = 15 * 1024 * 1024; // 15 MB
 
+let resolvedStorageDir: string | null = null;
+let inMemoryResume: { buffer: Buffer; metadata: ResumeMetadata } | null = null;
+
+/**
+ * Resolves a guaranteed-writable filesystem directory for storing active résumé assets.
+ * Serverless platforms (AWS Lambda, Vercel) run code in read-only /var/task directories,
+ * so this dynamically verifies writability and falls back to os.tmpdir().
+ */
 export function getResumeStorageDir(): string {
-  const dir = path.resolve(process.cwd(), "data", "resume");
-  if (!fs.existsSync(dir)) {
+  if (resolvedStorageDir) return resolvedStorageDir;
+
+  // 1. Explicit override via environment variable
+  const customEnvDir = process.env["RESUME_STORAGE_DIR"];
+  if (customEnvDir) {
     try {
-      fs.mkdirSync(dir, { recursive: true });
-    } catch {
-      // Ignored if read-only or already exists
+      const resolved = path.resolve(customEnvDir);
+      fs.mkdirSync(resolved, { recursive: true });
+      const probe = path.join(resolved, `.probe-${Date.now()}`);
+      fs.writeFileSync(probe, "ok");
+      fs.unlinkSync(probe);
+      resolvedStorageDir = resolved;
+      return resolvedStorageDir;
+    } catch (err: any) {
+      console.warn("[ResumeService] Configured RESUME_STORAGE_DIR is not writable:", err?.message);
     }
   }
-  return dir;
+
+  // 2. Local workspace data/resume (ideal for local dev and stateful servers)
+  const localDir = path.resolve(process.cwd(), "data", "resume");
+  try {
+    fs.mkdirSync(localDir, { recursive: true });
+    const probe = path.join(localDir, `.probe-${Date.now()}`);
+    fs.writeFileSync(probe, "ok");
+    fs.unlinkSync(probe);
+    resolvedStorageDir = localDir;
+    return resolvedStorageDir;
+  } catch {
+    // Read-only filesystem (e.g. AWS Lambda / Vercel Serverless /var/task)
+  }
+
+  // 3. System temp directory (guaranteed writable across AWS Lambda & Vercel)
+  const tmpDir = path.join(os.tmpdir(), "piyush-portfolio-resume");
+  try {
+    fs.mkdirSync(tmpDir, { recursive: true });
+    resolvedStorageDir = tmpDir;
+    return resolvedStorageDir;
+  } catch {
+    resolvedStorageDir = os.tmpdir();
+    return resolvedStorageDir;
+  }
 }
 
 export function getActivePdfFilePath(): string {
-  return path.join(getResumeStorageDir(), "active-resume.pdf");
+  const primary = path.join(getResumeStorageDir(), "active-resume.pdf");
+  if (fs.existsSync(primary)) return primary;
+
+  const local = path.resolve(process.cwd(), "data", "resume", "active-resume.pdf");
+  if (fs.existsSync(local)) return local;
+
+  const tmp = path.join(os.tmpdir(), "piyush-portfolio-resume", "active-resume.pdf");
+  if (fs.existsSync(tmp)) return tmp;
+
+  return primary;
 }
 
 export function getMetadataFilePath(): string {
-  return path.join(getResumeStorageDir(), "resume-metadata.json");
+  const primary = path.join(getResumeStorageDir(), "resume-metadata.json");
+  if (fs.existsSync(primary)) return primary;
+
+  const local = path.resolve(process.cwd(), "data", "resume", "resume-metadata.json");
+  if (fs.existsSync(local)) return local;
+
+  const tmp = path.join(os.tmpdir(), "piyush-portfolio-resume", "resume-metadata.json");
+  if (fs.existsSync(tmp)) return tmp;
+
+  return primary;
 }
 
 export function getDefaultPdfFilePath(): string {
-  return path.resolve(process.cwd(), "public", "resume.pdf");
+  // 1. Direct workspace public directory (vite dev, local build)
+  const defaultPublic = path.resolve(process.cwd(), "public", "resume.pdf");
+  if (fs.existsSync(defaultPublic)) return defaultPublic;
+
+  // 2. Nitro / TanStack Start server build output directory
+  const nitroPublic = path.resolve(process.cwd(), ".output", "public", "resume.pdf");
+  if (fs.existsSync(nitroPublic)) return nitroPublic;
+
+  return defaultPublic;
 }
 
 /**
@@ -82,9 +149,43 @@ export function validateResumePdf(
 }
 
 /**
- * Returns current résumé metadata without reading the whole PDF buffer.
+ * Helper to obtain Supabase client for persistence queries if credentials exist.
  */
-export function getResumeMetadata(): ResumeMetadata {
+async function getSupabaseForResume(sessionToken?: string) {
+  try {
+    const url =
+      process.env["SUPABASE_URL"] ||
+      process.env["VITE_SUPABASE_URL"] ||
+      "https://xseiuzpzzfvtrkmohogn.supabase.co";
+    const key =
+      process.env["SUPABASE_SERVICE_ROLE_KEY"] ||
+      process.env["SUPABASE_PUBLISHABLE_KEY"] ||
+      process.env["VITE_SUPABASE_PUBLISHABLE_KEY"];
+
+    if (!url || !key) return null;
+
+    const { createClient } = await import("@supabase/supabase-js");
+    return createClient(url, key, {
+      global: sessionToken ? { headers: { Authorization: `Bearer ${sessionToken}` } } : undefined,
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Returns current résumé metadata.
+ * Checks in-memory cache, local writable disk, remote Supabase datastore,
+ * and falls back to default public/resume.pdf.
+ */
+export async function getResumeMetadata(): Promise<ResumeMetadata> {
+  // 1. In-memory cache
+  if (inMemoryResume?.metadata) {
+    return inMemoryResume.metadata;
+  }
+
+  // 2. Disk cache (local or temp)
   try {
     const metaFile = getMetadataFilePath();
     const activeFile = getActivePdfFilePath();
@@ -103,10 +204,52 @@ export function getResumeMetadata(): ResumeMetadata {
       }
     }
   } catch (err: any) {
-    console.warn("[ResumeService] Warning reading custom metadata:", err?.message);
+    console.warn("[ResumeService] Warning reading disk metadata:", err?.message);
   }
 
-  // Fallback to default public/resume.pdf
+  // 3. Remote Supabase persistent record (restores state across serverless redeployments / cold starts)
+  try {
+    const sb = await getSupabaseForResume();
+    if (sb) {
+      const { data, error } = await (sb as any)
+        .from("portfolio_resumes")
+        .select("filename, size_bytes, uploaded_at, file_base64")
+        .eq("is_active", true)
+        .order("updated_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+      if (!error && data && data.file_base64) {
+        const buffer = Buffer.from(data.file_base64, "base64");
+        const metadata: ResumeMetadata = {
+          filename: data.filename || "resume.pdf",
+          uploadedAt: data.uploaded_at || new Date().toISOString(),
+          sizeBytes: data.size_bytes || buffer.length,
+          isCustom: true,
+          previewUrl: "/api/resume",
+          mimeType: "application/pdf",
+        };
+
+        // Cache locally for subsequent zero-latency reads
+        try {
+          const dir = getResumeStorageDir();
+          fs.writeFileSync(path.join(dir, "active-resume.pdf"), buffer);
+          fs.writeFileSync(
+            path.join(dir, "resume-metadata.json"),
+            JSON.stringify(metadata, null, 2),
+            "utf8",
+          );
+        } catch {}
+
+        inMemoryResume = { buffer, metadata };
+        return metadata;
+      }
+    }
+  } catch {
+    // Graceful fallback if database table not yet populated or offline
+  }
+
+  // 4. Default public/resume.pdf fallback
   const defaultFile = getDefaultPdfFilePath();
   let defaultSize = 0;
   let defaultMtime = new Date().toISOString();
@@ -134,76 +277,149 @@ export function getResumeMetadata(): ResumeMetadata {
 /**
  * Retrieves the active PDF file buffer and associated metadata.
  */
-export function getActiveResume(): { buffer: Buffer; metadata: ResumeMetadata } {
-  const activeFile = getActivePdfFilePath();
+export async function getActiveResume(): Promise<{ buffer: Buffer; metadata: ResumeMetadata }> {
+  // 1. In-memory cache
+  if (inMemoryResume) {
+    return inMemoryResume;
+  }
 
+  // 2. Local disk file (data/resume or temp directory)
+  const activeFile = getActivePdfFilePath();
   if (fs.existsSync(activeFile)) {
     try {
       const buffer = fs.readFileSync(activeFile);
-      const metadata = getResumeMetadata();
-      return { buffer, metadata };
+      const metadata = await getResumeMetadata();
+      inMemoryResume = { buffer, metadata };
+      return inMemoryResume;
     } catch (err: any) {
-      console.warn("[ResumeService] Error reading active custom resume, falling back to default:", err?.message);
+      console.warn("[ResumeService] Error reading active file from disk, falling back:", err?.message);
     }
   }
 
-  const defaultFile = getDefaultPdfFilePath();
-  if (!fs.existsSync(defaultFile)) {
-    throw new Error("Active résumé file not found on server.");
+  // 3. Remote Supabase persistent record
+  try {
+    const sb = await getSupabaseForResume();
+    if (sb) {
+      const { data, error } = await (sb as any)
+        .from("portfolio_resumes")
+        .select("filename, size_bytes, uploaded_at, file_base64")
+        .eq("is_active", true)
+        .order("updated_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+      if (!error && data && data.file_base64) {
+        const buffer = Buffer.from(data.file_base64, "base64");
+        const metadata: ResumeMetadata = {
+          filename: data.filename || "resume.pdf",
+          uploadedAt: data.uploaded_at || new Date().toISOString(),
+          sizeBytes: data.size_bytes || buffer.length,
+          isCustom: true,
+          previewUrl: "/api/resume",
+          mimeType: "application/pdf",
+        };
+
+        try {
+          const dir = getResumeStorageDir();
+          fs.writeFileSync(path.join(dir, "active-resume.pdf"), buffer);
+          fs.writeFileSync(
+            path.join(dir, "resume-metadata.json"),
+            JSON.stringify(metadata, null, 2),
+            "utf8",
+          );
+        } catch {}
+
+        inMemoryResume = { buffer, metadata };
+        return inMemoryResume;
+      }
+    }
+  } catch {
+    // Graceful fallback
   }
 
-  const buffer = fs.readFileSync(defaultFile);
-  const metadata = getResumeMetadata();
-  return { buffer, metadata };
+  // 4. Default public/resume.pdf fallback
+  const defaultFile = getDefaultPdfFilePath();
+  if (fs.existsSync(defaultFile)) {
+    const buffer = fs.readFileSync(defaultFile);
+    const metadata = await getResumeMetadata();
+    return { buffer, metadata };
+  }
+
+  throw new Error("Active résumé file not found on server.");
 }
 
 /**
  * Replaces the active résumé with a newly uploaded PDF.
- * Validates before any disk modification to ensure previous résumé stays intact on failure.
+ * Validates before any disk or database modification to ensure previous résumé stays intact on failure.
  */
-export function replaceActiveResume(
+export async function replaceActiveResume(
   fileBuffer: Buffer,
   originalFilename: string,
-): ResumeMetadata {
+  sessionToken?: string,
+): Promise<ResumeMetadata> {
   // 1. Strict validation
   const validation = validateResumePdf(fileBuffer, originalFilename);
   if (!validation.valid) {
     throw new Error(validation.error || "File validation failed.");
   }
 
+  const cleanFilename = originalFilename.trim().replace(/[\r\n\t]/g, "") || "resume.pdf";
+  const metadata: ResumeMetadata = {
+    filename: cleanFilename,
+    uploadedAt: new Date().toISOString(),
+    sizeBytes: fileBuffer.length,
+    isCustom: true,
+    previewUrl: "/api/resume",
+    mimeType: "application/pdf",
+  };
+
+  // 2. Save locally in writable directory
   const dir = getResumeStorageDir();
-  const activeFile = getActivePdfFilePath();
-  const metaFile = getMetadataFilePath();
-  const tempFile = path.join(dir, `upload-${Date.now()}.tmp.pdf`);
+  const tempFile = path.join(
+    dir,
+    `upload-${Date.now()}-${Math.random().toString(36).slice(2, 7)}.tmp.pdf`,
+  );
+  const activeFile = path.join(dir, "active-resume.pdf");
+  const metaFile = path.join(dir, "resume-metadata.json");
 
   try {
-    // 2. Atomic write to temporary file first
     fs.writeFileSync(tempFile, fileBuffer);
-
-    // 3. Promote temp file to active-resume.pdf
     fs.renameSync(tempFile, activeFile);
-
-    // 4. Save metadata
-    const cleanFilename = originalFilename.trim().replace(/[\r\n\t]/g, "");
-    const metadata: ResumeMetadata = {
-      filename: cleanFilename,
-      uploadedAt: new Date().toISOString(),
-      sizeBytes: fileBuffer.length,
-      isCustom: true,
-      previewUrl: "/api/resume",
-      mimeType: "application/pdf",
-    };
-
     fs.writeFileSync(metaFile, JSON.stringify(metadata, null, 2), "utf8");
-
-    return metadata;
   } catch (err: any) {
-    // Clean up temporary file if leftover
     try {
       if (fs.existsSync(tempFile)) fs.unlinkSync(tempFile);
-    } catch {
-      // ignore
-    }
+    } catch {}
     throw new Error(`Failed to activate new résumé: ${err?.message || "Storage write error"}`);
   }
+
+  // 3. Update in-memory cache immediately
+  inMemoryResume = { buffer: fileBuffer, metadata };
+
+  // 4. Persist to Supabase if database table exists
+  try {
+    const sb = await getSupabaseForResume(sessionToken);
+    if (sb) {
+      await (sb as any)
+        .from("portfolio_resumes")
+        .update({ is_active: false })
+        .eq("is_active", true);
+
+      await (sb as any).from("portfolio_resumes").insert({
+        filename: cleanFilename,
+        file_base64: fileBuffer.toString("base64"),
+        size_bytes: fileBuffer.length,
+        mime_type: "application/pdf",
+        is_active: true,
+        uploaded_at: metadata.uploadedAt,
+      });
+    }
+  } catch (sbErr: any) {
+    console.warn(
+      "[ResumeService] Note: Remote database backup sync skipped or pending migration:",
+      sbErr?.message,
+    );
+  }
+
+  return metadata;
 }
