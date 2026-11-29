@@ -27,140 +27,141 @@ export function Hero() {
       className="relative overflow-hidden border-b border-border bg-[#FAF9F6] py-14 sm:py-16 md:py-20 lg:py-24 scroll-mt-20"
     >
       <div className="relative mx-auto max-w-7xl px-6 md:px-10">
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12 xl:gap-16 items-center">
-          {/* Desktop Left Third (lg:col-span-4): Portrait & Location
-              On mobile (<lg), this appears second (order-2) below actions */}
-          <div className="order-2 lg:order-1 lg:col-span-4 xl:col-span-4 flex flex-col items-start">
+        {/* Responsive Grid:
+            Desktop: Left third has Portrait & Location; Right two-thirds has Role, Name, Intro, Actions.
+            Mobile: 1) Name & Role first -> 2) Portrait & Location second -> 3) Intro & Actions third. */}
+        <div className="grid grid-cols-1 gap-y-8 lg:grid-cols-12 lg:gap-y-0 lg:gap-x-12 xl:gap-x-16 items-start">
+          {/* Block 1: Role & Main Heading
+              On mobile: 1st in visual order
+              On desktop: Column 5..12, Row 1 */}
+          <div className="lg:col-span-8 lg:col-start-5 lg:row-start-1 flex flex-col items-start">
             <motion.div
               variants={fadeIn}
               initial="hidden"
               animate="show"
-              transition={{ delay: 0.2 }}
-              className="w-full max-w-[320px] sm:max-w-[340px] lg:max-w-none"
+              transition={{ delay: 0.05 }}
+              className="w-full"
             >
-              {/* Clean near-square cropped portrait keeping hair and shoulders visible */}
-              <div className="relative w-full aspect-square overflow-hidden rounded-md border border-border bg-surface shadow-2xs">
+              {/* Role in blue above main heading */}
+              <div className="text-xs sm:text-sm font-semibold tracking-wider text-accent uppercase mb-2 sm:mb-2.5">
+                Cloud &amp; DevOps Engineer
+              </div>
+
+              {/* Piyush Prasad as the only H1, large serif heading */}
+              <h1 className="font-serif text-5xl sm:text-6xl md:text-7xl lg:text-[76px] xl:text-[84px] text-carbon leading-[1.04] tracking-tight font-normal">
+                Piyush Prasad
+              </h1>
+            </motion.div>
+          </div>
+
+          {/* Block 2: Full Portrait at Natural Aspect Ratio + Location
+              On mobile: 2nd in visual order (stacked between Name and Intro)
+              On desktop: Column 1..4, Row 1 (spanning rows 1 & 2 on the left) */}
+          <div className="lg:col-span-4 lg:col-start-1 lg:row-start-1 lg:row-span-2 flex flex-col items-start">
+            <motion.div
+              variants={fadeIn}
+              initial="hidden"
+              animate="show"
+              transition={{ delay: 0.15 }}
+              className="w-full max-w-[260px] sm:max-w-[280px] lg:max-w-[310px] xl:max-w-[320px]"
+            >
+              {/* Natural aspect ratio photo container with clean border, no fixed height or square crop */}
+              <div className="relative overflow-hidden rounded-md border border-border bg-surface shadow-2xs">
                 <img
                   src="/images/piyush-prasad-portrait.jpg"
                   alt="Piyush Prasad"
                   width={819}
                   height={1024}
-                  className="h-full w-full object-cover object-top"
+                  className="block w-full h-auto"
                   loading="eager"
                   fetchPriority="high"
                 />
               </div>
 
-              {/* Location readout under portrait */}
-              <div className="mt-3.5 flex items-center gap-1.5 text-xs text-text-muted font-medium">
+              {/* Location readout directly beneath portrait */}
+              <div className="mt-3 flex items-center gap-1.5 text-xs text-text-muted font-medium">
                 <MapPin className="h-3.5 w-3.5 text-accent shrink-0" />
                 <span>Navi Mumbai, India</span>
               </div>
             </motion.div>
           </div>
 
-          {/* Desktop Right Two-Thirds (lg:col-span-8): Role, H1 Name, Description, Actions
-              On mobile (<lg), this appears first (order-1) */}
-          <div className="order-1 lg:order-2 lg:col-span-8 xl:col-span-8 flex flex-col items-start">
-            {/* Role above name in small blue type */}
-            <motion.div
-              variants={fadeIn}
-              initial="hidden"
-              animate="show"
-              transition={{ delay: 0.05 }}
-              className="text-xs sm:text-sm font-semibold tracking-wider text-accent uppercase mb-2.5 sm:mb-3"
-            >
-              Cloud &amp; DevOps Engineer
-            </motion.div>
-
-            {/* Piyush Prasad as the only H1, large serif font */}
-            <motion.h1
-              variants={fadeIn}
-              initial="hidden"
-              animate="show"
-              transition={{ delay: 0.1 }}
-              className="font-serif text-5xl sm:text-6xl md:text-7xl lg:text-[76px] xl:text-[88px] text-carbon leading-[1.04] tracking-tight font-normal"
-            >
-              Piyush Prasad
-            </motion.h1>
-
-            {/* Description with comfortable two- to three-line measure */}
-            <motion.p
-              variants={fadeIn}
-              initial="hidden"
-              animate="show"
-              transition={{ delay: 0.15 }}
-              className="mt-4 sm:mt-5 max-w-xl text-base sm:text-lg md:text-xl text-text-muted leading-relaxed font-normal"
-            >
-              I build on AWS, automate deployments, and monitor the systems that keep applications running.
-            </motion.p>
-
-            {/* Actions: Solid blue View projects button + Download résumé link */}
+          {/* Block 3: Introduction & Actions
+              On mobile: 3rd in visual order (stacked after portrait & location)
+              On desktop: Column 5..12, Row 2 (flows naturally below Name) */}
+          <div className="lg:col-span-8 lg:col-start-5 lg:row-start-2 flex flex-col items-start lg:mt-5 xl:mt-6">
             <motion.div
               variants={fadeIn}
               initial="hidden"
               animate="show"
               transition={{ delay: 0.2 }}
-              className="mt-6 sm:mt-8 flex flex-wrap items-center gap-3.5 sm:gap-4"
+              className="w-full"
             >
-              <a
-                href="#projects"
-                className="inline-flex items-center gap-2 bg-accent px-5 py-3 text-sm font-semibold text-text-on-accent transition-all hover:bg-accent-hover shadow-xs rounded-sm active:scale-[0.98]"
-              >
-                <span>View projects</span>
-                <ArrowDown className="h-4 w-4" />
-              </a>
+              {/* Introduction in two paragraphs with readable line length of about 65 characters */}
+              <div className="space-y-4 max-w-[65ch] text-base sm:text-[17px] text-text-muted leading-relaxed font-normal">
+                <p>
+                  I like the part of software most people never see. What happens between a developer pushing code and an application going live? That’s where I work. I configure AWS environments, automate deployments, and build dashboards that show how an application is behaving.
+                </p>
+                <p>
+                  My projects explore that journey from different angles. Some start with Terraform and a network built from scratch. Others start with a Docker container and a simple question: how do I get the next version into users’ hands reliably?
+                </p>
+              </div>
 
-              <a
-                href="/resume.pdf"
-                target="_blank"
-                rel="noreferrer"
-                download="Piyush_Prasad_Resume.pdf"
-                className="inline-flex items-center gap-2 border border-border bg-surface px-5 py-3 text-sm font-semibold text-text transition-all hover:border-accent hover:text-accent shadow-2xs rounded-sm active:scale-[0.98]"
-              >
-                <Download className="h-4 w-4" />
-                <span>Download résumé</span>
-              </a>
-            </motion.div>
+              {/* Actions: View projects & Download résumé buttons */}
+              <div className="mt-6 sm:mt-8 flex flex-wrap items-center gap-3.5 sm:gap-4">
+                <a
+                  href="#projects"
+                  className="inline-flex items-center gap-2 bg-accent px-5 py-3 text-sm font-semibold text-text-on-accent transition-all hover:bg-accent-hover shadow-xs rounded-sm active:scale-[0.98]"
+                >
+                  <span>View projects</span>
+                  <ArrowDown className="h-4 w-4" />
+                </a>
 
-            {/* Compact GitHub and LinkedIn links */}
-            <motion.div
-              variants={fadeIn}
-              initial="hidden"
-              animate="show"
-              transition={{ delay: 0.25 }}
-              className="mt-6 flex flex-wrap items-center gap-4 text-xs text-text-muted font-medium"
-            >
-              <span className="mono text-[10px] uppercase tracking-wider text-text-muted/80">
-                Connect:
-              </span>
-              <a
-                href={GITHUB}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1.5 text-text/80 transition-colors hover:text-accent"
-              >
-                <Github className="h-3.5 w-3.5" />
-                <span>GitHub</span>
-              </a>
-              <span className="text-border">•</span>
-              <a
-                href={LINKEDIN}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1.5 text-text/80 transition-colors hover:text-accent"
-              >
-                <Linkedin className="h-3.5 w-3.5" />
-                <span>LinkedIn</span>
-              </a>
-              <span className="text-border">•</span>
-              <a
-                href={`mailto:${EMAIL}`}
-                className="inline-flex items-center gap-1.5 text-text/80 transition-colors hover:text-accent"
-              >
-                <Mail className="h-3.5 w-3.5" />
-                <span>{EMAIL}</span>
-              </a>
+                <a
+                  href="/resume.pdf"
+                  target="_blank"
+                  rel="noreferrer"
+                  download="Piyush_Prasad_Resume.pdf"
+                  className="inline-flex items-center gap-2 border border-border bg-surface px-5 py-3 text-sm font-semibold text-text transition-all hover:border-accent hover:text-accent shadow-2xs rounded-sm active:scale-[0.98]"
+                >
+                  <Download className="h-4 w-4" />
+                  <span>Download résumé</span>
+                </a>
+              </div>
+
+              {/* Compact GitHub and LinkedIn links */}
+              <div className="mt-6 flex flex-wrap items-center gap-4 text-xs text-text-muted font-medium">
+                <span className="mono text-[10px] uppercase tracking-wider text-text-muted/80">
+                  Connect:
+                </span>
+                <a
+                  href={GITHUB}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 text-text/80 transition-colors hover:text-accent"
+                >
+                  <Github className="h-3.5 w-3.5" />
+                  <span>GitHub</span>
+                </a>
+                <span className="text-border">•</span>
+                <a
+                  href={LINKEDIN}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 text-text/80 transition-colors hover:text-accent"
+                >
+                  <Linkedin className="h-3.5 w-3.5" />
+                  <span>LinkedIn</span>
+                </a>
+                <span className="text-border">•</span>
+                <a
+                  href={`mailto:${EMAIL}`}
+                  className="inline-flex items-center gap-1.5 text-text/80 transition-colors hover:text-accent"
+                >
+                  <Mail className="h-3.5 w-3.5" />
+                  <span>{EMAIL}</span>
+                </a>
+              </div>
             </motion.div>
           </div>
         </div>
