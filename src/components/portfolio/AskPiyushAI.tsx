@@ -61,17 +61,17 @@ export function AskPiyushAI() {
               whileHover={shouldReduceMotion ? {} : { scale: 1.05 }}
               whileTap={shouldReduceMotion ? {} : { scale: 0.95 }}
               transition={{ duration: 0.2 }}
-              className="group relative flex h-14 w-14 items-center justify-center rounded-full border border-accent bg-accent text-text-on-accent shadow-[0_8px_24px_-4px_rgba(15,118,110,0.4)] transition-colors hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+              className="group relative flex h-14 w-14 items-center justify-center rounded-full border border-[#111111] bg-[#111111] text-white shadow-[0_8px_24px_-4px_rgba(0,0,0,0.45)] transition-colors hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2"
             >
               {/* Online Pulse Indicator Badge */}
               <span className="absolute -top-0.5 -right-0.5 flex h-3.5 w-3.5">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success opacity-75" />
-                <span className="relative inline-flex h-3.5 w-3.5 rounded-full border-2 border-surface bg-success" />
+                <span className="relative inline-flex h-3.5 w-3.5 rounded-full border-2 border-[#111111] bg-success" />
               </span>
 
               {/* Terminal / Assistant Icon */}
               <div className="flex items-center justify-center">
-                <Terminal className="h-5 w-5 transition-transform duration-200 group-hover:scale-110" />
+                <Terminal className="h-5 w-5 text-white transition-transform duration-200 group-hover:scale-110" />
               </div>
             </motion.button>
           </div>

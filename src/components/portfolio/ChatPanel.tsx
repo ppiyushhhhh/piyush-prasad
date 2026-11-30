@@ -303,13 +303,13 @@ export default function ChatPanel({ onClose }: { onClose: () => void }) {
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, y: shouldReduceMotion ? 0 : 12, scale: 0.98 }}
       transition={{ duration: 0.22, ease: "easeOut" }}
-      className="fixed inset-3 sm:inset-auto sm:right-6 sm:bottom-6 z-[60] flex flex-col sm:w-[420px] md:w-[440px] sm:h-[640px] max-h-[calc(100dvh-24px)] sm:max-h-[calc(100vh-48px)] rounded-lg border border-border bg-surface shadow-[0_20px_50px_-12px_rgba(15,118,110,0.3)] overflow-hidden overscroll-contain"
+      className="fixed inset-3 sm:inset-auto sm:right-6 sm:bottom-6 z-[60] flex flex-col sm:w-[420px] md:w-[440px] sm:h-[640px] max-h-[calc(100dvh-24px)] sm:max-h-[calc(100vh-48px)] rounded-lg border border-border bg-surface shadow-[0_20px_50px_-12px_rgba(0,0,0,0.35)] overflow-hidden overscroll-contain"
     >
       {/* Editorial Engineering Header */}
-      <header className="flex items-center justify-between border-b border-border bg-surface-muted px-4 py-3.5 select-none">
+      <header className="flex items-center justify-between border-b border-[#222222] bg-[#111111] px-4 py-3.5 select-none text-white">
         <div className="flex items-center gap-3 min-w-0">
           {/* PP Monogram Badge */}
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center border border-border bg-surface shadow-2xs">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center border border-white/20 bg-black/40 shadow-2xs">
             <img
               src="/pp-logo.png"
               alt="PP"
@@ -319,7 +319,7 @@ export default function ChatPanel({ onClose }: { onClose: () => void }) {
                 target.style.display = "none";
                 if (target.parentElement) {
                   target.parentElement.innerHTML =
-                    '<span class="mono font-bold text-accent text-[10px]">PP</span>';
+                    '<span class="mono font-bold text-white text-[10px]">PP</span>';
                 }
               }}
             />
@@ -327,17 +327,17 @@ export default function ChatPanel({ onClose }: { onClose: () => void }) {
 
           <div className="min-w-0 flex flex-col">
             <div className="flex items-center gap-2">
-              <span className="text-sm font-bold text-text tracking-tight truncate">
+              <span className="text-sm font-bold text-white tracking-tight truncate">
                 Piyush AI
               </span>
-              <span className="mono text-[9px] text-accent font-semibold border border-accent/25 bg-accent/10 px-1.5 py-0.2">
+              <span className="mono text-[9px] text-white font-semibold border border-white/20 bg-white/10 px-1.5 py-0.2">
                 ASSISTANT
               </span>
             </div>
-            <div className="flex items-center gap-1.5 text-[11px] text-text-muted font-mono">
+            <div className="flex items-center gap-1.5 text-[11px] text-neutral-300 font-mono">
               <span className="relative flex h-1.5 w-1.5">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success opacity-75" />
-                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-success" />
+                <span className="relative inline-flex h-1.5 w-1.5 rounded-full border border-[#111111] bg-success" />
               </span>
               <span>Online &bull; Cloud &amp; DevOps</span>
             </div>
@@ -352,9 +352,9 @@ export default function ChatPanel({ onClose }: { onClose: () => void }) {
               onClick={clearConversation}
               title="Clear conversation"
               aria-label="Clear conversation"
-              className="flex h-7 w-7 items-center justify-center rounded border border-border bg-surface text-text/60 transition-colors hover:border-accent hover:text-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
+              className="flex h-7 w-7 items-center justify-center rounded border border-white/15 bg-white/10 text-white transition-colors hover:bg-white/20 hover:text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white"
             >
-              <RotateCcw className="h-3.5 w-3.5" />
+              <RotateCcw className="h-3.5 w-3.5 text-white" />
             </button>
           )}
 
@@ -362,9 +362,9 @@ export default function ChatPanel({ onClose }: { onClose: () => void }) {
             type="button"
             onClick={onClose}
             aria-label="Close AI Assistant"
-            className="flex h-7 w-7 items-center justify-center rounded border border-border bg-surface text-text/70 transition-colors hover:border-accent hover:text-accent focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
+            className="flex h-7 w-7 items-center justify-center rounded border border-white/15 bg-white/10 text-white transition-colors hover:bg-white/20 hover:text-white focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white"
           >
-            <X className="h-4 w-4" />
+            <X className="h-4 w-4 text-white" />
           </button>
         </div>
       </header>
@@ -513,9 +513,9 @@ export default function ChatPanel({ onClose }: { onClose: () => void }) {
             type="submit"
             disabled={loading || input.trim().length === 0}
             aria-label="Send message to Piyush AI"
-            className="inline-flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-sm bg-accent text-text-on-accent transition-all hover:bg-accent-hover focus-visible:ring-2 focus-visible:ring-accent focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
+            className="inline-flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-sm border border-[#111111] bg-[#111111] text-white transition-all hover:bg-black hover:border-black focus-visible:ring-2 focus-visible:ring-black focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-40"
           >
-            <Send className="h-4 w-4" />
+            <Send className="h-4 w-4 text-white" />
           </button>
         </div>
 
