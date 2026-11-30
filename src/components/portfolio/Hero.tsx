@@ -83,6 +83,16 @@ export function Hero() {
                 <MapPin className="h-3.5 w-3.5 text-accent shrink-0" />
                 <span>Navi Mumbai, India</span>
               </div>
+
+              {/* Focus areas readout directly beneath location */}
+              <div className="mt-3 text-xs text-text-muted">
+                <div className="mono text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-text-muted">
+                  FOCUS AREAS
+                </div>
+                <div className="mt-0.5 leading-relaxed">
+                  AWS infrastructure · CI/CD · Observability
+                </div>
+              </div>
             </motion.div>
           </div>
 
