@@ -65,8 +65,8 @@ export function Hero() {
               transition={{ delay: 0.15 }}
               className="w-full max-w-[260px] sm:max-w-[280px] lg:max-w-[310px] xl:max-w-[320px]"
             >
-              {/* Natural aspect ratio photo container with clean border, no fixed height or square crop */}
-              <div className="relative overflow-hidden rounded-md border border-border bg-surface shadow-2xs">
+              {/* Natural aspect ratio photo container with clean solid 2px black border */}
+              <div className="relative overflow-hidden rounded-md border-2 border-black bg-surface shadow-2xs">
                 <img
                   src="/images/piyush-prasad-portrait.jpg"
                   alt="Piyush Prasad"
