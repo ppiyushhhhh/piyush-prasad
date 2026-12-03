@@ -378,25 +378,80 @@ export function Footer() {
             RESERVED
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="rounded-xs border border-border bg-surface px-2.5 py-0.5 text-xs text-text-muted shadow-2xs">
-              AWS EC2
+          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+            {/* AWS Logo Tile */}
+            <span
+              className="inline-flex h-9 min-w-9 items-center justify-center rounded-xs border border-border bg-surface px-2 shadow-2xs"
+              title="Amazon Web Services"
+            >
+              <img
+                src="/tech-logos/aws.svg"
+                alt="Amazon Web Services"
+                width={36}
+                height={23}
+                className="h-[22px] sm:h-6 w-auto object-contain dark:hidden"
+                loading="lazy"
+              />
+              <img
+                src="/tech-logos/aws-dark.svg"
+                alt="Amazon Web Services"
+                width={36}
+                height={23}
+                className="hidden h-[22px] sm:h-6 w-auto object-contain dark:block"
+                loading="lazy"
+              />
             </span>
-            <span className="rounded-xs border border-border bg-surface px-2.5 py-0.5 text-xs text-text-muted shadow-2xs">
-              UBUNTU LINUX
+
+            {/* Ubuntu Logo Tile */}
+            <span
+              className="inline-flex h-9 min-w-9 items-center justify-center rounded-xs border border-border bg-surface px-2 shadow-2xs"
+              title="Ubuntu"
+            >
+              <img
+                src="/tech-logos/ubuntu.svg"
+                alt="Ubuntu"
+                width={24}
+                height={23}
+                className="h-[22px] sm:h-6 w-auto object-contain"
+                loading="lazy"
+              />
             </span>
-            <span className="rounded-xs border border-border bg-surface px-2.5 py-0.5 text-xs text-text-muted shadow-2xs">
-              DOCKER
+
+            {/* Docker Logo Tile */}
+            <span
+              className="inline-flex h-9 min-w-9 items-center justify-center rounded-xs border border-border bg-surface px-2 shadow-2xs"
+              title="Docker"
+            >
+              <img
+                src="/tech-logos/docker.svg"
+                alt="Docker"
+                width={33}
+                height={24}
+                className="h-[22px] sm:h-6 w-auto object-contain"
+                loading="lazy"
+              />
             </span>
-            <span className="rounded-xs border border-border bg-surface px-2.5 py-0.5 text-xs text-text-muted shadow-2xs">
-              NGINX
+
+            {/* NGINX Logo Tile */}
+            <span
+              className="inline-flex h-9 min-w-9 items-center justify-center rounded-xs border border-border bg-surface px-2 shadow-2xs"
+              title="NGINX"
+            >
+              <img
+                src="/tech-logos/nginx.svg"
+                alt="NGINX"
+                width={21}
+                height={24}
+                className="h-[22px] sm:h-6 w-auto object-contain"
+                loading="lazy"
+              />
             </span>
 
             {/* Smooth Scroll to Top Button */}
             <button
               type="button"
               onClick={scrollToTop}
-              className="ml-2 inline-flex items-center gap-1 border border-border bg-surface px-3 py-1.5 text-xs font-bold text-text transition-all hover:border-accent hover:text-accent shadow-2xs cursor-pointer"
+              className="ml-1 sm:ml-2 inline-flex items-center gap-1 border border-border bg-surface px-3 py-1.5 text-xs font-bold text-text transition-all hover:border-accent hover:text-accent shadow-2xs cursor-pointer"
               title="Back to Top"
               aria-label="Back to top"
             >
