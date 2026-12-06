@@ -29,7 +29,7 @@ import { CustomCursor } from "@/components/portfolio/CustomCursor";
 import { CommandPalette } from "@/components/portfolio/CommandPalette";
 import { AskPiyushAI } from "@/components/portfolio/AskPiyushAI";
 import { fetchBlogPostBySlug, fetchPublishedBlogPosts } from "@/lib/blog";
-import { DnsArchitectureDiagram } from "@/components/blog/DnsArchitectureDiagram";
+import { DnsPlayground } from "@/components/blog/DnsPlayground";
 import { AwsArchitectureDiagram } from "@/components/blog/AwsArchitectureDiagram";
 import { LinuxArchitectureDiagram } from "@/components/blog/LinuxArchitectureDiagram";
 import { SITE_URL } from "@/lib/site";
@@ -416,7 +416,10 @@ function ArticleToc({ prefix }: { prefix: string }) {
     { href: `#${prefix}-2`, title: "2. Why do we need it?" },
     { href: `#${prefix}-3`, title: "3. How does it work?" },
     { href: `#${prefix}-4`, title: "4. Real-world example" },
-    { href: `#${prefix}-5`, title: "5. Simple architecture diagram" },
+    {
+      href: `#${prefix}-5`,
+      title: prefix === "dns" ? "5. Try DNS Records" : "5. Simple architecture diagram",
+    },
     { href: `#${prefix}-6`, title: "6. Practical implementation" },
     { href: `#${prefix}-7`, title: "7. Common mistakes" },
     { href: `#${prefix}-8`, title: "8. Key takeaways" },
@@ -554,16 +557,16 @@ function DnsExplainedContent() {
         </div>
       </section>
 
-      {/* 5. Simple architecture diagram */}
+      {/* 5. Try DNS Records */}
       <section id="dns-5" className="space-y-3 scroll-mt-28">
         <h2 className="text-xl sm:text-2xl font-bold text-text border-b border-border pb-2">
-          5. Simple Architecture Diagram
+          5. Try DNS Records
         </h2>
         <p>
-          Press <strong>Play</strong> below to watch step-by-step how a visitor connects to the website:
+          Try adding, inspecting, and looking up DNS records below on a practice domain before opening a real DNS control panel:
         </p>
 
-        <DnsArchitectureDiagram />
+        <DnsPlayground />
       </section>
 
       {/* 6. Practical implementation */}
