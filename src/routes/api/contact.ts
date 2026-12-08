@@ -3,7 +3,9 @@ import { z } from "zod";
 
 import { checkRateLimit, getClientKey } from "@/lib/rate-limit.server";
 import {
+  DEFAULT_NOTIFICATION_EMAIL,
   getContactNotificationEmail,
+  getVisitorConfirmationSenderEmail,
   renderAdminNotificationEmail,
   renderVisitorConfirmationEmail,
   sanitizeEmailError,
@@ -210,8 +212,9 @@ export const Route = createFileRoute("/api/contact")({
         try {
           const visitorTemplate = renderVisitorConfirmationEmail(savedRecord);
           const visitorResult = await sendEmail({
+            from: getVisitorConfirmationSenderEmail(),
             to: savedRecord.email,
-            replyTo: adminEmailRecipient,
+            replyTo: DEFAULT_NOTIFICATION_EMAIL,
             subject: visitorTemplate.subject,
             html: visitorTemplate.html,
             text: visitorTemplate.text,
