@@ -308,18 +308,18 @@ export default function ChatPanel({ onClose }: { onClose: () => void }) {
       {/* Editorial Engineering Header */}
       <header className="flex items-center justify-between border-b border-[#222222] bg-[#111111] px-4 py-3.5 select-none text-white">
         <div className="flex items-center gap-3 min-w-0">
-          {/* PP Monogram Badge */}
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center border border-white/20 bg-black/40 shadow-2xs">
+          {/* Brand Logo Badge */}
+          <div className="flex h-8 shrink-0 items-center justify-center border border-white/25 bg-white px-2 shadow-2xs rounded-2xs">
             <img
               src="/pp-logo.png"
-              alt="PP"
+              alt="Piyush Prasad"
               className="h-5 w-auto object-contain"
               onError={(e) => {
                 const target = e.currentTarget;
                 target.style.display = "none";
                 if (target.parentElement) {
                   target.parentElement.innerHTML =
-                    '<span class="mono font-bold text-white text-[10px]">PP</span>';
+                    '<span class="mono font-bold text-[#111111] text-[10px]">PP</span>';
                 }
               }}
             />

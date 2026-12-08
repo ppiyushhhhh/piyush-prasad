@@ -215,11 +215,11 @@ export function Navigation() {
               className="group flex items-center gap-3 transition-opacity hover:opacity-90"
               aria-label="Piyush Prasad — Cloud & DevOps Engineer home"
             >
-              <div className="flex h-9 w-9 items-center justify-center border border-border bg-surface shadow-xs transition-colors group-hover:border-accent">
+              <div className="flex h-9 items-center justify-center border border-border bg-surface px-2.5 shadow-xs transition-colors group-hover:border-accent">
                 <img
                   src="/pp-logo.png"
-                  alt="PP"
-                  className="h-6 w-auto object-contain"
+                  alt="Piyush Prasad"
+                  className="h-5 sm:h-6 w-auto object-contain"
                   onError={(e) => {
                     const target = e.currentTarget;
                     target.style.display = "none";

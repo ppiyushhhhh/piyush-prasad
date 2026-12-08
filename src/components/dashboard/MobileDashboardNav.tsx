@@ -318,8 +318,12 @@ export function MobileDashboardNav({ currentPath, userEmail, onSignOut }: Mobile
             to="/dashboard"
             className="flex items-center gap-2 group transition-opacity hover:opacity-90"
           >
-            <div className="flex h-8 w-8 items-center justify-center border border-carbon/20 bg-white font-mono text-xs font-bold text-cobalt shadow-2xs group-hover:border-cobalt transition-colors">
-              PP
+            <div className="flex h-8 shrink-0 items-center justify-center border border-carbon/20 bg-white px-2 shadow-2xs group-hover:border-cobalt transition-colors">
+              <img
+                src="/pp-logo.png"
+                alt="Piyush Prasad"
+                className="h-5 w-auto object-contain"
+              />
             </div>
             <div className="flex flex-col">
               <div className="flex items-center gap-1.5">
