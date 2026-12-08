@@ -44,6 +44,7 @@ const {
   SMTP_USER,
   SMTP_PASS,
   REPORT_TO = "hello@piyushprasad.in",
+  REPORT_CC = "hello@piyushprasad.in",
   REPORT_FROM,
   ALERT_TO,
   SKIP_EMAIL,
@@ -882,15 +883,17 @@ export async function sendEmail(pdfPath, data) {
     });
   }
 
+  const ccList = REPORT_CC?.trim();
   await transporter.sendMail({
     from: REPORT_FROM || SMTP_USER,
     to: REPORT_TO,
+    ...(ccList ? { cc: ccList } : {}),
     subject,
     text,
     html,
     attachments,
   });
-  console.log(`Report emailed to ${REPORT_TO}`);
+  console.log(`Report emailed to ${REPORT_TO}${ccList ? ` (CC: ${ccList})` : ""}`);
 }
 
 async function sendFailureAlert(err) {
