@@ -28,7 +28,12 @@ import { fileURLToPath } from "node:url";
 import { spawn, spawnSync } from "node:child_process";
 import PDFDocument from "pdfkit";
 import nodemailer from "nodemailer";
-import { formatReportingDate, renderDailyReportEmail } from "./report-email.mjs";
+import {
+  formatReportingDate,
+  formatResponseTime,
+  formatSiteStatus,
+  renderDailyReportEmail,
+} from "./report-email.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -458,426 +463,369 @@ function buildRecommendations(d) {
 }
 
 // ============================================================
-// PDF rendering — strict 2-page executive dashboard
+// PDF rendering — strict 1-page invoice-style A4 report
 // ============================================================
 
 const PAGE = { w: 595.28, h: 841.89 };
 const MARGIN = 36;
-const REPORT_VERSION = "2.1";
 
-function statusColor(ok) {
-  return ok ? COLORS.good : COLORS.bad;
-}
-
-function scoreCatColor(v) {
-  if (v == null) return COLORS.muted;
-  if (v >= 90) return COLORS.good;
-  if (v >= 70) return COLORS.warn;
-  return COLORS.bad;
-}
-
-function truncate(str, max) {
-  if (str == null) return "—";
-  const s = String(str);
-  return s.length > max ? s.slice(0, max - 1) + "…" : s;
-}
+const PDF_COLORS = {
+  ink: "#111827",
+  body: "#1F2937",
+  muted: "#4B5563",
+  rule: "#D1D5DB",
+  subtleBg: "#F9FAFB",
+  good: "#166534",
+  warn: "#92400E",
+  bad: "#991B1B",
+};
 
 const LOGO_PATH = path.join(__dirname, "assets", "logo.png");
 const LOGO_EXISTS = fs.existsSync(LOGO_PATH);
 
-function drawHeader(doc, data) {
-  const x = MARGIN;
-  const y = MARGIN;
-  const w = PAGE.w - MARGIN * 2;
+export function buildFollowUpObservations(data) {
+  const obs = [];
 
-  // Logo sits inside a fixed 44x44 slot so it never pushes the header rule
-  // (at y+50) and cannot affect the 2-page layout regardless of source size.
-  const LOGO_SLOT = 44;
-  const LOGO_MAX = 36; // rendered size — leaves 4px top/left padding within the slot
-  const LOGO_PAD_X = 2;
-  const LOGO_PAD_Y = 4;
-  if (LOGO_EXISTS) {
-    doc.save();
-    doc.rect(x, y, LOGO_SLOT, LOGO_SLOT).clip();
-    doc.image(LOGO_PATH, x + LOGO_PAD_X, y + LOGO_PAD_Y, {
-      fit: [LOGO_MAX, LOGO_MAX], align: "center", valign: "center",
-    });
-    doc.restore();
-  } else {
-    doc.roundedRect(x + LOGO_PAD_X, y + LOGO_PAD_Y, LOGO_MAX, LOGO_MAX, 8).fill(COLORS.navy);
-    doc.fillColor("#FFFFFF").font("Helvetica-Bold").fontSize(14)
-      .text("PP", x + LOGO_PAD_X, y + LOGO_PAD_Y + 10, { width: LOGO_MAX, align: "center" });
+  if (!data.http?.ok) {
+    obs.push(
+      `Website outage or HTTP error detected (${formatSiteStatus(data.http)}) — inspect hosting, origin server, and DNS immediately.`,
+    );
   }
 
-  doc.fillColor(COLORS.ink).font("Helvetica-Bold").fontSize(12)
-    .text(BRAND, x + 52, y + 4);
-  doc.fillColor(COLORS.cobalt).font("Helvetica").fontSize(9)
-    .text(data.url, x + 52, y + 20, { link: data.url, underline: true, width: w - 200 });
-  doc.fillColor(COLORS.muted).font("Helvetica").fontSize(8)
-    .text(BRAND_TAGLINE, x + 52, y + 32);
+  if (!data.dns?.ok) {
+    obs.push("DNS resolution failed — verify authoritative nameservers and A/AAAA records.");
+  }
 
+  if (data.ssl?.state === "expired") {
+    obs.push("SSL certificate has expired — renew TLS certificate immediately to restore HTTPS trust.");
+  } else if (data.ssl?.state === "hostname_mismatch" || data.ssl?.state === "chain_error" || data.ssl?.state === "connection_error" || data.ssl?.state === "no_certificate") {
+    obs.push(`SSL check failed (${data.ssl.label || data.ssl.state}) — inspect TLS certificate chain and port 443 configuration.`);
+  } else if (data.ssl?.state === "expiring_soon") {
+    obs.push(`SSL certificate expires in ${data.ssl.daysRemaining} days — schedule certificate renewal soon.`);
+  }
 
-  doc.fillColor(COLORS.muted).font("Helvetica").fontSize(7.5)
-    .text("REPORT GENERATED", x, y + 4, { width: w, align: "right", characterSpacing: 0.6 });
-  doc.fillColor(COLORS.ink).font("Helvetica-Bold").fontSize(9.5)
-    .text(data.generatedAt.toUTCString(), x, y + 16, { width: w, align: "right" });
-  doc.fillColor(COLORS.muted).font("Helvetica").fontSize(8)
-    .text(`Version ${REPORT_VERSION}`, x, y + 30, { width: w, align: "right" });
+  const missingAssets = [];
+  if (data.assets?.robots && !data.assets.robots.ok) missingAssets.push("robots.txt");
+  if (data.assets?.sitemap && !data.assets.sitemap.ok) missingAssets.push("sitemap.xml");
+  if (data.assets?.favicon && !data.assets.favicon.ok) missingAssets.push("favicon.ico");
+  if (missingAssets.length > 0) {
+    obs.push(`Missing or unreachable site assets: ${missingAssets.join(", ")}.`);
+  }
 
-  doc.strokeColor(COLORS.line).lineWidth(0.7)
-    .moveTo(x, y + 50).lineTo(x + w, y + 50).stroke();
+  if (data.http?.ok && data.http?.responseTimeMs != null && data.http.responseTimeMs > 1500) {
+    obs.push(`HTTP response time is elevated at ${data.http.responseTimeMs} ms — review caching and server latency.`);
+  }
 
-  return y + 62;
+  if (!data.lighthouse?.ok) {
+    obs.push(`Lighthouse audit did not complete (${data.lighthouse?.error || "unavailable"}).`);
+  } else {
+    const s = data.lighthouse.scores || {};
+    const lowCats = [
+      ["Performance", s.performance, 90],
+      ["Accessibility", s.accessibility, 95],
+      ["Best Practices", s.bestPractices, 95],
+      ["SEO", s.seo, 95],
+    ].filter(([, val, threshold]) => val != null && val < threshold);
+
+    if (lowCats.length > 0) {
+      lowCats.sort((a, b) => a[1] - b[1]);
+      const [name, score] = lowCats[0];
+      obs.push(`Lowest Lighthouse category is ${name} at ${score}/100 — review diagnostics to improve.`);
+    }
+  }
+
+  if (obs.length === 0) {
+    obs.push("All uptime, TLS, DNS, asset, and Lighthouse checks passed with no issues.");
+    if (data.ssl?.daysRemaining != null) {
+      obs.push(`SSL certificate remains valid for ${data.ssl.daysRemaining} days.`);
+    }
+  }
+
+  return obs.slice(0, 2);
 }
 
-function drawFooter(doc, data, pageNum, total) {
-  const y = PAGE.h - 28;
+function drawHorizontalRule(doc, x, y, w, weight = 0.6) {
+  doc.strokeColor(PDF_COLORS.rule).lineWidth(weight).moveTo(x, y).lineTo(x + w, y).stroke();
+}
+
+function drawPdfHeader(doc, data, reportDate) {
+  const x = MARGIN;
   const w = PAGE.w - MARGIN * 2;
+  let y = MARGIN;
 
-  // Contact row (clickable) above the footer rule
-  const cy = y - 18;
-  doc.font("Helvetica").fontSize(7.5);
-  const items = [
-    { label: CONTACT.email, href: `mailto:${CONTACT.email}` },
-    { label: CONTACT.phone, href: `tel:${CONTACT.phone.replace(/\s/g, "")}` },
-    { label: CONTACT.linkedinLabel, href: CONTACT.linkedin },
-    { label: CONTACT.githubLabel, href: CONTACT.github },
-  ];
-  const sep = "  ·  ";
-  const sepW = doc.widthOfString(sep);
-  const totalW = items.reduce((s, it) => s + doc.widthOfString(it.label), 0)
-    + sepW * (items.length - 1);
-  let cx = MARGIN + (w - totalW) / 2;
-  items.forEach((it, i) => {
-    const tw = doc.widthOfString(it.label);
-    doc.fillColor(COLORS.cobalt)
-      .text(it.label, cx, cy, { link: it.href, underline: true, width: tw + 2, lineBreak: false });
-    cx += tw;
-    if (i < items.length - 1) {
-      doc.fillColor(COLORS.muted)
-        .text(sep, cx, cy, { width: sepW + 2, lineBreak: false, link: null, underline: false });
-      cx += sepW;
-    }
-  });
+  // Centered title at the top
+  doc.fillColor(PDF_COLORS.ink).font("Helvetica-Bold").fontSize(15)
+    .text("DAILY WEBSITE REPORT", x, y, { width: w, align: "center", characterSpacing: 1.0 });
+  y += 24;
 
+  drawHorizontalRule(doc, x, y, w, 0.75);
+  y += 12;
 
-  doc.strokeColor(COLORS.line).lineWidth(0.5)
-    .moveTo(MARGIN, y - 6).lineTo(PAGE.w - MARGIN, y - 6).stroke();
-  const repo = data.git?.repoUrl ? ` · ${data.git.repoUrl}` : "";
-  doc.font("Helvetica").fontSize(7.5).fillColor(COLORS.muted)
-    .text(
-      `Generated automatically by GitHub Actions · ${data.url}${repo} · ${data.generatedAt.toISOString()}`,
-      MARGIN, y, { width: w, align: "left", lineBreak: false, ellipsis: true },
-    );
-  doc.text(`Page ${pageNum} of ${total}`, MARGIN, y, {
-    width: w, align: "right", lineBreak: false,
-  });
+  // Logo on the left (proportions preserved), identity & date on the right
+  if (LOGO_EXISTS) {
+    doc.image(LOGO_PATH, x, y + 2, { fit: [96, 36] });
+  } else {
+    doc.fillColor(PDF_COLORS.ink).font("Helvetica-Bold").fontSize(14).text("piyush", x, y + 8);
+  }
+
+  const domain = data.domain || SITE_DOMAIN;
+  doc.fillColor(PDF_COLORS.ink).font("Helvetica-Bold").fontSize(10.5)
+    .text(BRAND, x, y, { width: w, align: "right" });
+  doc.fillColor(PDF_COLORS.body).font("Helvetica").fontSize(9)
+    .text(domain, x, y + 14, { width: w, align: "right" });
+  doc.fillColor(PDF_COLORS.muted).font("Helvetica").fontSize(8.5)
+    .text(`Report Date: ${reportDate}`, x, y + 27, { width: w, align: "right" });
+
+  y += 46;
+  drawHorizontalRule(doc, x, y, w, 0.75);
+  return y + 14;
 }
 
-function sectionTitle(doc, title, x, y, w) {
-  doc.font("Helvetica-Bold").fontSize(10.5).fillColor(COLORS.navy)
-    .text(title.toUpperCase(), x, y, { width: w, characterSpacing: 0.8 });
-  doc.strokeColor(COLORS.cobalt).lineWidth(1.4)
-    .moveTo(x, y + 14).lineTo(x + 26, y + 14).stroke();
-  return y + 22;
+function drawSectionHeading(doc, title, x, y, w) {
+  doc.fillColor(PDF_COLORS.ink).font("Helvetica-Bold").fontSize(9.5)
+    .text(title, x, y, { width: w, characterSpacing: 0.4 });
+  y += 13;
+  drawHorizontalRule(doc, x, y, w, 0.6);
+  return y + 7;
 }
 
-function drawInfoStrip(doc, items, x, y, w) {
-  const h = 26;
-  doc.roundedRect(x, y, w, h, 6).fill(COLORS.bg);
-  const cellW = w / items.length;
-  items.forEach((it, i) => {
-    const cx = x + i * cellW;
-    doc.fillColor(COLORS.muted).font("Helvetica").fontSize(7).text(
-      it.label.toUpperCase(), cx + 10, y + 5,
-      { width: cellW - 20, characterSpacing: 0.5 },
-    );
-    doc.fillColor(COLORS.ink).font("Helvetica-Bold").fontSize(9).text(
-      truncate(it.value, 34), cx + 10, y + 14,
-      { width: cellW - 20, ellipsis: true },
-    );
+function drawMetricStrip(doc, items, x, y, w) {
+  const colW = w / items.length;
+  const stripH = 34;
+
+  doc.rect(x, y, w, stripH).fill(PDF_COLORS.subtleBg);
+  drawHorizontalRule(doc, x, y + stripH, w, 0.5);
+
+  items.forEach(([label, value, color], i) => {
+    const cx = x + i * colW;
     if (i > 0) {
-      doc.strokeColor(COLORS.line).lineWidth(0.5)
-        .moveTo(cx, y + 5).lineTo(cx, y + h - 5).stroke();
+      doc.strokeColor(PDF_COLORS.rule).lineWidth(0.5)
+        .moveTo(cx, y + 5).lineTo(cx, y + stripH - 5).stroke();
     }
+    doc.fillColor(PDF_COLORS.muted).font("Helvetica").fontSize(7.5)
+      .text(label, cx + 6, y + 5, { width: colW - 12, align: "left", lineBreak: false, ellipsis: true });
+    doc.fillColor(color || PDF_COLORS.ink).font("Helvetica-Bold").fontSize(9.5)
+      .text(value, cx + 6, y + 17, { width: colW - 12, align: "left", lineBreak: false, ellipsis: true });
   });
-  return y + h;
+
+  return y + stripH + 12;
 }
 
-function drawScoreBadge(doc, data, x, y, w, h) {
-  const s = data.healthScore;
-  const scoreColor = s.value >= 90 ? COLORS.good : s.value >= 70 ? COLORS.warn : COLORS.bad;
-  doc.roundedRect(x, y, w, h, 8).fill(COLORS.bg);
-  doc.fillColor(COLORS.muted).font("Helvetica").fontSize(7.5)
-    .text("OVERALL HEALTH SCORE", x, y + 12,
-      { width: w, align: "center", characterSpacing: 0.6 });
-  const cx = x + w / 2;
-  const cy = y + h / 2 + 4;
-  doc.circle(cx, cy, 32).fill("#FFFFFF");
-  doc.circle(cx, cy, 32).lineWidth(2).strokeColor(scoreColor).stroke();
-  doc.fillColor(scoreColor).font("Helvetica-Bold").fontSize(24)
-    .text(`${s.value}`, x, cy - 13, { width: w, align: "center" });
-  doc.fillColor(COLORS.ink).font("Helvetica-Bold").fontSize(10)
-    .text(s.grade, x, y + h - 18, { width: w, align: "center" });
-}
+function drawCompactTwoColTable(doc, title, rows, x, y, w) {
+  if (title) {
+    doc.fillColor(PDF_COLORS.muted).font("Helvetica-Bold").fontSize(8)
+      .text(title.toUpperCase(), x, y, { width: w, characterSpacing: 0.4 });
+    y += 12;
+    drawHorizontalRule(doc, x, y, w, 0.5);
+  }
 
-function drawSummaryCard(doc, label, value, x, y, w, h, color) {
-  doc.roundedRect(x, y, w, h, 6).fill(COLORS.bg);
-  doc.fillColor(COLORS.muted).font("Helvetica").fontSize(7)
-    .text(label.toUpperCase(), x + 10, y + 8,
-      { width: w - 20, characterSpacing: 0.5 });
-  doc.fillColor(color || COLORS.ink).font("Helvetica-Bold").fontSize(11)
-    .text(truncate(value, 22), x + 10, y + 21,
-      { width: w - 20, ellipsis: true, height: h - 24 });
-}
-
-function drawLighthouseCard(doc, label, score, x, y, w, h) {
-  const color = scoreCatColor(score);
-  doc.roundedRect(x, y, w, h, 6).fill(COLORS.bg);
-  doc.fillColor(COLORS.muted).font("Helvetica").fontSize(7.5)
-    .text(label.toUpperCase(), x, y + 8,
-      { width: w, align: "center", characterSpacing: 0.5 });
-  doc.fillColor(color).font("Helvetica-Bold").fontSize(22)
-    .text(score == null ? "—" : `${score}`, x, y + 20,
-      { width: w, align: "center" });
-  doc.fillColor(COLORS.muted).font("Helvetica").fontSize(7)
-    .text("/ 100", x, y + 46, { width: w, align: "center" });
-}
-
-/** Compact 5-up grid of the category scores that make up the overall score. */
-function drawCategoryGrid(doc, categories, x, y, w) {
-  const items = [
-    ["Availability", categories.availability],
-    ["Performance", categories.performance],
-    ["Security", categories.security],
-    ["SEO", categories.seo],
-    ["Accessibility", categories.accessibility],
-  ];
-  const gap = 8;
-  const cardW = (w - gap * (items.length - 1)) / items.length;
-  const cardH = 48;
-  items.forEach(([label, score], i) => {
-    const cx = x + i * (cardW + gap);
-    const color = scoreCatColor(score);
-    doc.roundedRect(cx, y, cardW, cardH, 6).fill(COLORS.bg);
-    doc.fillColor(COLORS.muted).font("Helvetica").fontSize(7)
-      .text(label.toUpperCase(), cx, y + 7, { width: cardW, align: "center", characterSpacing: 0.5 });
-    doc.fillColor(color).font("Helvetica-Bold").fontSize(16)
-      .text(score == null ? "—" : `${score}`, cx, y + 20, { width: cardW, align: "center" });
-  });
-  return y + cardH;
-}
-
-function drawLighthouseGrid(doc, lh, x, y, w) {
-  const cols = 4;
-  const gap = 8;
-  const cardW = (w - gap * (cols - 1)) / cols;
-  const cardH = 62;
-  const items = [
-    ["Performance", lh.ok ? lh.scores.performance : null],
-    ["Accessibility", lh.ok ? lh.scores.accessibility : null],
-    ["Best Practices", lh.ok ? lh.scores.bestPractices : null],
-    ["SEO", lh.ok ? lh.scores.seo : null],
-  ];
-  items.forEach(([label, s], i) => {
-    drawLighthouseCard(doc, label, s, x + i * (cardW + gap), y, cardW, cardH);
-  });
-  return y + cardH;
-}
-
-function drawMetricsTable(doc, rows, x, y, w) {
-  const rowH = 20;
-  rows.forEach((r, i) => {
-    if (i % 2 === 0) doc.rect(x, y, w, rowH).fill(COLORS.bg);
-    doc.font("Helvetica").fontSize(9).fillColor(COLORS.muted)
-      .text(r[0], x + 12, y + 6, { width: w * 0.55 - 12 });
-    doc.font("Helvetica-Bold").fontSize(9).fillColor(r[2] || COLORS.ink)
-      .text(truncate(r[1], 40), x + w * 0.55, y + 6,
-        { width: w * 0.45 - 12, align: "right", ellipsis: true });
+  rows.forEach(([label, value, color], i) => {
+    const rowH = 16;
+    if (i % 2 === 1) {
+      doc.rect(x, y, w, rowH).fill(PDF_COLORS.subtleBg);
+    }
+    doc.fillColor(PDF_COLORS.muted).font("Helvetica").fontSize(8.5)
+      .text(label, x + 4, y + 4, { width: w * 0.6 - 6, lineBreak: false, ellipsis: true });
+    doc.fillColor(color || PDF_COLORS.ink).font("Helvetica-Bold").fontSize(8.5)
+      .text(value, x + w * 0.6, y + 4, { width: w * 0.4 - 4, align: "right", lineBreak: false, ellipsis: true });
     y += rowH;
+    drawHorizontalRule(doc, x, y, w, 0.4);
   });
+
   return y;
 }
 
-function drawInfoCard(doc, title, rows, x, y, w) {
-  const rowH = 18;
-  const headerH = 22;
-  const h = headerH + rows.length * rowH + 8;
-  doc.roundedRect(x, y, w, h, 6).fill(COLORS.bg);
-  doc.font("Helvetica-Bold").fontSize(8.5).fillColor(COLORS.navy)
-    .text(title.toUpperCase(), x + 12, y + 8,
-      { width: w - 24, characterSpacing: 0.6 });
-  doc.strokeColor(COLORS.line).lineWidth(0.5)
-    .moveTo(x + 12, y + headerH).lineTo(x + w - 12, y + headerH).stroke();
-  let ry = y + headerH + 4;
-  rows.forEach(([label, value, color]) => {
-    doc.font("Helvetica").fontSize(8.5).fillColor(COLORS.muted)
-      .text(label, x + 12, ry, { width: w * 0.4 - 12 });
-    doc.font("Helvetica-Bold").fontSize(8.5).fillColor(color || COLORS.ink)
-      .text(truncate(value, 38), x + w * 0.4, ry,
-        { width: w * 0.6 - 12, ellipsis: true });
-    ry += rowH;
+function drawStackedKeyValueTable(doc, title, rows, x, y, w) {
+  doc.fillColor(PDF_COLORS.muted).font("Helvetica-Bold").fontSize(8)
+    .text(title, x, y, { width: w, characterSpacing: 0.5 });
+  y += 11;
+  drawHorizontalRule(doc, x, y, w, 0.5);
+
+  const labelW = 105;
+  const valW = w - labelW - 12;
+
+  rows.forEach(([label, rawValue, color, options = {}], i) => {
+    const value = rawValue == null || rawValue === "" ? "Unavailable" : String(rawValue);
+    let rowH = 16;
+    let textHeight = 10;
+
+    if (options.maxLines === 2) {
+      doc.font("Helvetica").fontSize(8.5);
+      const measured = doc.heightOfString(value, { width: valW, lineGap: 1 });
+      if (measured > 13) {
+        rowH = 26;
+        textHeight = 22;
+      }
+    }
+
+    if (i % 2 === 1) {
+      doc.rect(x, y, w, rowH).fill(PDF_COLORS.subtleBg);
+    }
+
+    doc.fillColor(PDF_COLORS.muted).font("Helvetica").fontSize(8.5)
+      .text(`${label}:`, x + 6, y + 4, { width: labelW - 6, lineBreak: false });
+
+    doc.fillColor(color || PDF_COLORS.ink).font("Helvetica-Bold").fontSize(8.5)
+      .text(value, x + labelW + 4, y + 4, {
+        width: valW,
+        height: textHeight,
+        ellipsis: true,
+        lineBreak: options.maxLines === 2,
+        lineGap: 1,
+      });
+
+    y += rowH;
+    drawHorizontalRule(doc, x, y, w, 0.4);
   });
-  return y + h;
+
+  return y;
 }
 
-function generatePdf(data, outPath) {
+export function generatePdf(data, outPath) {
   return new Promise((resolve, reject) => {
-    // Page margins are set to 0 so absolutely-positioned text near page
-    // edges (footer at y ≈ 814) does not trigger PDFKit's auto-pagination.
-    // Our own MARGIN constant governs the visible layout.
     const doc = new PDFDocument({ size: "A4", margin: 0, bufferPages: true });
     const stream = fs.createWriteStream(outPath);
     doc.pipe(stream);
 
     const contentW = PAGE.w - MARGIN * 2;
-    const genDate = data.generatedAt.toISOString().slice(0, 10);
-    const genTime = data.generatedAt.toISOString().slice(11, 19) + " UTC";
+    const reportDate = formatReportingDate(data.generatedAt || new Date());
 
-    // ============ PAGE 1 — Overview ============
-    let y = drawHeader(doc, data);
+    let y = drawPdfHeader(doc, data, reportDate);
 
-    doc.fillColor(COLORS.ink).font("Helvetica-Bold").fontSize(19)
-      .text("Daily Website Health Report", MARGIN, y);
-    doc.fillColor(COLORS.muted).font("Helvetica").fontSize(10)
-      .text("Portfolio Monitoring Report", MARGIN, y + 24);
-    y += 46;
+    // 1. WEBSITE OVERVIEW
+    y = drawSectionHeading(doc, "1. WEBSITE OVERVIEW", MARGIN, y, contentW);
+    const score = data.healthScore?.value != null ? `${data.healthScore.value}/100 (${data.healthScore.grade || "Unknown"})` : "Unavailable";
+    const scoreColor = data.healthScore?.value == null
+      ? PDF_COLORS.muted
+      : data.healthScore.value >= 90
+        ? PDF_COLORS.good
+        : data.healthScore.value >= 70
+          ? PDF_COLORS.warn
+          : PDF_COLORS.bad;
+    const httpLabel = data.http
+      ? data.http.ok
+        ? `OK (${data.http.status})`
+        : data.http.status > 0
+          ? `Failed (${data.http.status})`
+          : "Offline (0)"
+      : "Unavailable";
+    const rtLabel = formatResponseTime(data.http?.responseTimeMs);
+    const sslLabel = data.ssl?.label || "Unavailable";
+    const sslDays = data.ssl?.daysRemaining != null ? `${data.ssl.daysRemaining} days` : "Unavailable";
 
-    y = drawInfoStrip(doc, [
-      { label: "URL", value: data.url.replace(/^https?:\/\//, "") },
-      { label: "Date", value: genDate },
-      { label: "Time", value: genTime },
-      { label: "Version", value: REPORT_VERSION },
-    ], MARGIN, y, contentW) + 16;
+    y = drawMetricStrip(
+      doc,
+      [
+        ["Overall Health", score, scoreColor],
+        ["HTTP Status", httpLabel, data.http?.ok ? PDF_COLORS.good : PDF_COLORS.bad],
+        ["Response Time", rtLabel, PDF_COLORS.ink],
+        ["SSL Validity", sslLabel, data.ssl?.ok ? PDF_COLORS.good : PDF_COLORS.bad],
+        ["Certificate Expiry", sslDays, data.ssl?.daysRemaining != null && data.ssl.daysRemaining < SSL_CRITICAL_DAYS ? PDF_COLORS.bad : PDF_COLORS.ink],
+      ],
+      MARGIN,
+      y,
+      contentW,
+    );
 
-    y = sectionTitle(doc, "Executive Summary", MARGIN, y, contentW);
+    // 2. AUDIT RESULTS
+    y = drawSectionHeading(doc, "2. AUDIT RESULTS", MARGIN, y, contentW);
+    const lh = data.lighthouse || {};
+    const formatScore = (val) => (val == null ? "Unavailable" : `${val}/100`);
+    const scoreColorFn = (val) => (val == null ? PDF_COLORS.muted : val >= 90 ? PDF_COLORS.good : val >= 70 ? PDF_COLORS.warn : PDF_COLORS.bad);
+    const perfScore = lh.ok ? lh.scores?.performance : null;
+    const a11yScore = lh.ok ? lh.scores?.accessibility : null;
+    const bpScore = lh.ok ? lh.scores?.bestPractices : null;
+    const seoScore = lh.ok ? lh.scores?.seo : null;
 
-    const badgeW = 160;
-    const badgeH = 130;
-    drawScoreBadge(doc, data, MARGIN, y, badgeW, badgeH);
+    y = drawMetricStrip(
+      doc,
+      [
+        ["Performance", formatScore(perfScore), scoreColorFn(perfScore)],
+        ["Accessibility", formatScore(a11yScore), scoreColorFn(a11yScore)],
+        ["Best Practices", formatScore(bpScore), scoreColorFn(bpScore)],
+        ["SEO", formatScore(seoScore), scoreColorFn(seoScore)],
+      ],
+      MARGIN,
+      y,
+      contentW,
+    );
 
-    const rightX = MARGIN + badgeW + 12;
-    const rightW = contentW - badgeW - 12;
-    const topCards = [
-      { label: "Website Status", value: data.http.ok ? "Online" : "Offline", color: statusColor(data.http.ok) },
-      { label: "HTTP Status", value: `${data.http.status || "—"}`, color: statusColor(data.http.ok) },
-      { label: "Response Time", value: `${data.http.responseTimeMs} ms`,
-        color: data.http.responseTimeMs > 2000 ? COLORS.bad : data.http.responseTimeMs > 1000 ? COLORS.warn : COLORS.good },
-      { label: "SSL Status", value: data.ssl.label || (data.ssl.ok ? "Valid" : "Invalid"),
-        color: data.ssl.state === "valid" ? COLORS.good : data.ssl.state === "expiring_soon" ? COLORS.warn : COLORS.bad },
-      { label: "SSL Expiry", value: data.ssl.daysRemaining != null ? `${data.ssl.daysRemaining} days` : "N/A",
-        color: data.ssl.daysRemaining == null ? COLORS.bad
-          : data.ssl.daysRemaining < SSL_CRITICAL_DAYS ? COLORS.bad
-          : data.ssl.daysRemaining < SSL_WARN_DAYS ? COLORS.warn : COLORS.good },
-      { label: "DNS Status", value: data.dns.ok ? "Resolved" : "Failed", color: statusColor(data.dns.ok) },
-    ];
-    const rCols = 3;
-    const rGap = 6;
-    const rCardW = (rightW - rGap * (rCols - 1)) / rCols;
-    const rCardH = (badgeH - rGap) / 2;
-    topCards.forEach((c, i) => {
-      const col = i % rCols;
-      const row = Math.floor(i / rCols);
-      drawSummaryCard(doc, c.label, c.value,
-        rightX + col * (rCardW + rGap),
-        y + row * (rCardH + rGap),
-        rCardW, rCardH, c.color);
-    });
-    y += badgeH + 18;
-
-    y = sectionTitle(doc, "Category Scores", MARGIN, y, contentW);
-    y = drawCategoryGrid(doc, data.healthScore.categories, MARGIN, y, contentW) + 14;
-
-    y = sectionTitle(doc, "Lighthouse Summary", MARGIN, y, contentW);
-    if (data.lighthouse.ok) {
-      y = drawLighthouseGrid(doc, data.lighthouse, MARGIN, y, contentW);
-    } else {
-      doc.font("Helvetica").fontSize(9).fillColor(COLORS.muted)
-        .text(`Lighthouse audit unavailable: ${data.lighthouse.error || "unknown"}`,
-          MARGIN, y, { width: contentW });
-    }
-
-    drawFooter(doc, data, 1, 2);
-
-    // ============ PAGE 2 — Diagnostics ============
-    doc.addPage();
-    y = drawHeader(doc, data);
-
-    y = sectionTitle(doc, "Performance Metrics", MARGIN, y, contentW);
-    const lh = data.lighthouse;
+    // 3. PERFORMANCE METRICS AND SITE CHECKS (side-by-side)
+    y = drawSectionHeading(doc, "3. PERFORMANCE METRICS AND SITE CHECKS", MARGIN, y, contentW);
+    const colGap = 16;
+    const halfW = (contentW - colGap) / 2;
+    const m = lh.ok ? lh.metrics || {} : {};
     const perfRows = [
-      ["First Contentful Paint", lh.ok ? (lh.metrics.fcp ?? "N/A") : "N/A"],
-      ["Largest Contentful Paint", lh.ok ? (lh.metrics.lcp ?? "N/A") : "N/A"],
-      ["Total Blocking Time", lh.ok ? (lh.metrics.tbt ?? "N/A") : "N/A"],
-      ["Cumulative Layout Shift", lh.ok ? (lh.metrics.cls ?? "N/A") : "N/A"],
-      ["Speed Index", lh.ok ? (lh.metrics.speedIndex ?? "N/A") : "N/A"],
+      ["First Contentful Paint", m.fcp ?? "Unavailable"],
+      ["Largest Contentful Paint", m.lcp ?? "Unavailable"],
+      ["Total Blocking Time", m.tbt ?? "Unavailable"],
+      ["Cumulative Layout Shift", m.cls ?? "Unavailable"],
+      ["Speed Index", m.speedIndex ?? "Unavailable"],
     ];
-    y = drawMetricsTable(doc, perfRows, MARGIN, y, contentW) + 16;
 
-    // GitHub + Deployment (side by side). Hide entirely if no data at all.
+    const dnsCount = (data.dns?.a?.length ?? 0) + (data.dns?.aaaa?.length ?? 0);
+    const assetStatus = (a) => (a ? (a.ok ? `OK (${a.status})` : `Failed (${a.status ?? 0})`) : "Unavailable");
+    const assetColor = (a) => (!a ? PDF_COLORS.muted : a.ok ? PDF_COLORS.good : PDF_COLORS.bad);
+    const siteRows = [
+      ["robots.txt", assetStatus(data.assets?.robots), assetColor(data.assets?.robots)],
+      ["sitemap.xml", assetStatus(data.assets?.sitemap), assetColor(data.assets?.sitemap)],
+      ["favicon.ico", assetStatus(data.assets?.favicon), assetColor(data.assets?.favicon)],
+      ["DNS Records", data.dns ? `${dnsCount} resolved` : "Unavailable", data.dns?.ok ? PDF_COLORS.good : PDF_COLORS.bad],
+    ];
+
+    const leftTableEnd = drawCompactTwoColTable(doc, "Performance Metrics", perfRows, MARGIN, y, halfW);
+    const rightTableEnd = drawCompactTwoColTable(doc, "Site Checks", siteRows, MARGIN + halfW + colGap, y, halfW);
+    y = Math.max(leftTableEnd, rightTableEnd) + 12;
+
+    // 4. GITHUB INFORMATION · DEPLOYMENT (two stacked full-width tables)
+    y = drawSectionHeading(doc, "4. GITHUB INFORMATION · DEPLOYMENT", MARGIN, y, contentW);
     const g = data.git || {};
-    const hasGit = !!(g.repository || g.commitHash || g.commitMessage);
-    const hasDeploy = !!(g.workflow || g.runId || g.actor);
-    if (hasGit || hasDeploy) {
-      const colGap = 12;
-      const colW = (contentW - colGap) / 2;
-      const titleY = y;
-      if (hasGit) sectionTitle(doc, "GitHub Information", MARGIN, titleY, colW);
-      if (hasDeploy) sectionTitle(doc, "Deployment", MARGIN + colW + colGap, titleY, colW);
-      y = titleY + 22;
+    const repoRows = [
+      ["Repository", g.repository || "Unavailable"],
+      ["Branch", g.branch || "Unavailable"],
+      ["Commit", g.commitHash || "Unavailable"],
+      ["Message", g.commitMessage || "Unavailable", PDF_COLORS.ink, { maxLines: 2 }],
+      ["Author", g.commitAuthor || g.actor || "Unavailable"],
+      ["Committed", g.commitDate || "Unavailable"],
+    ];
+    y = drawStackedKeyValueTable(doc, "REPOSITORY", repoRows, MARGIN, y, contentW) + 8;
 
-      let leftEnd = y;
-      let rightEnd = y;
-      if (hasGit) {
-        const gitRows = [
-          ["Repository", g.repository || "—"],
-          ["Branch", g.branch || "—"],
-          ["Commit", g.commitHash || "—"],
-          ["Message", g.commitMessage || "—"],
-          ["Author", g.commitAuthor || g.actor || "—"],
-          ["Committed", g.commitDate || "—"],
-        ];
-        leftEnd = drawInfoCard(doc, "Repository", gitRows, MARGIN, y, colW);
-      }
-      if (hasDeploy) {
-        const deployRows = [
-          ["Status", "Success", COLORS.good],
-          ["Workflow", g.workflow || "—"],
-          ["Event", g.event || "—"],
-          ["Run ID", g.runId || "—"],
-          ["Triggered By", g.actor || "—"],
-          ["Generated At", data.generatedAt.toISOString()],
-        ];
-        rightEnd = drawInfoCard(doc, "Pipeline", deployRows,
-          MARGIN + colW + colGap, y, colW);
-      }
-      y = Math.max(leftEnd, rightEnd) + 16;
-    }
+    const pipelineStatus = g.status || (data.http?.ok && data.dns?.ok ? "Success" : "Attention Required");
+    const pipelineStatusColor = pipelineStatus === "Success" ? PDF_COLORS.good : PDF_COLORS.bad;
+    const generatedAtIso = (data.generatedAt instanceof Date ? data.generatedAt : new Date(data.generatedAt)).toISOString();
 
-    if (data.recommendations && data.recommendations.length > 0) {
-      y = sectionTitle(doc, "Recommendations", MARGIN, y, contentW);
-      const maxRecY = PAGE.h - 60;
-      const recs = data.recommendations.slice(0, 8);
-      for (const r of recs) {
-        if (y + 14 > maxRecY) break;
-        doc.circle(MARGIN + 4, y + 5, 1.8).fill(COLORS.cobalt);
-        doc.font("Helvetica").fontSize(9).fillColor(COLORS.ink)
-          .text(truncate(r, 130), MARGIN + 14, y,
-            { width: contentW - 14, height: 12, ellipsis: true, lineBreak: false });
-        y += 14;
-      }
-    }
+    const pipelineRows = [
+      ["Status", pipelineStatus, pipelineStatusColor],
+      ["Workflow", g.workflow || "Unavailable"],
+      ["Event", g.event || "Unavailable"],
+      ["Run ID", g.runId || "Unavailable"],
+      ["Triggered By", g.actor || "Unavailable"],
+      ["Generated At", generatedAtIso],
+    ];
+    y = drawStackedKeyValueTable(doc, "PIPELINE", pipelineRows, MARGIN, y, contentW) + 12;
 
-    drawFooter(doc, data, 2, 2);
+    // 5. FOLLOW-UP
+    y = drawSectionHeading(doc, "5. FOLLOW-UP", MARGIN, y, contentW);
+    const observations = buildFollowUpObservations(data);
+    observations.forEach((obs) => {
+      doc.fillColor(PDF_COLORS.body).font("Helvetica").fontSize(8.5)
+        .text(`• ${obs}`, MARGIN + 2, y, { width: contentW - 4, lineGap: 1.5 });
+      y += doc.heightOfString(`• ${obs}`, { width: contentW - 4, lineGap: 1.5 }) + 4;
+    });
 
-    // Assert exactly 2 pages before finalising.
+    // Footer: Page 1 of 1
+    const footerY = PAGE.h - 32;
+    drawHorizontalRule(doc, MARGIN, footerY - 6, contentW, 0.5);
+    doc.fillColor(PDF_COLORS.muted).font("Helvetica").fontSize(8)
+      .text(data.url || SITE_URL, MARGIN, footerY, { width: contentW, align: "left", lineBreak: false });
+    doc.fillColor(PDF_COLORS.muted).font("Helvetica-Bold").fontSize(8)
+      .text("Page 1 of 1", MARGIN, footerY, { width: contentW, align: "right", lineBreak: false });
+
+    // Assert strictly 1 page before finalizing
     const range = doc.bufferedPageRange();
-    if (range.count !== 2) {
+    if (range.count !== 1) {
       doc.end();
-      reject(new Error(
-        `PDF layout assertion failed: expected exactly 2 pages, got ${range.count}. ` +
-        `A section overflowed page height or a blank page was added.`,
-      ));
+      reject(new Error(`PDF layout assertion failed: expected exactly 1 page, got ${range.count}.`));
       return;
     }
 
@@ -887,11 +835,8 @@ function generatePdf(data, outPath) {
         const buf = fs.readFileSync(outPath);
         const text = buf.toString("latin1");
         const pageMatches = text.match(/\/Type\s*\/Page(?![a-zA-Z])/g) || [];
-        if (pageMatches.length !== 2) {
-          reject(new Error(
-            `PDF post-write assertion failed: expected 2 pages in ${outPath}, ` +
-            `found ${pageMatches.length}.`,
-          ));
+        if (pageMatches.length !== 1) {
+          reject(new Error(`PDF post-write assertion failed: expected 1 page in ${outPath}, found ${pageMatches.length}.`));
           return;
         }
         resolve();
@@ -923,14 +868,27 @@ export async function sendEmail(pdfPath, data) {
     secure: port === 465,
     auth: { user: SMTP_USER, pass: SMTP_PASS },
   });
-  const { subject, html, text } = renderDailyReportEmail(data, SITE_DOMAIN);
+  const { subject, html, text, attachmentFilename } = renderDailyReportEmail(data, {
+    fallbackDomain: SITE_DOMAIN,
+    logoSrc: LOGO_EXISTS ? "cid:piyush-logo" : "",
+  });
+
+  const attachments = [{ filename: attachmentFilename || path.basename(pdfPath), path: pdfPath }];
+  if (LOGO_EXISTS) {
+    attachments.push({
+      filename: "piyush-logo.png",
+      path: LOGO_PATH,
+      cid: "piyush-logo",
+    });
+  }
+
   await transporter.sendMail({
     from: REPORT_FROM || SMTP_USER,
     to: REPORT_TO,
     subject,
     text,
     html,
-    attachments: [{ filename: path.basename(pdfPath), path: pdfPath }],
+    attachments,
   });
   console.log(`Report emailed to ${REPORT_TO}`);
 }
@@ -973,7 +931,7 @@ if (isDirectRun) {
       const reportsDir = path.join(__dirname, "reports");
       fs.mkdirSync(reportsDir, { recursive: true });
       const date = formatReportingDate(data.generatedAt);
-      const pdfPath = path.join(reportsDir, `Daily-Website-Report-${date}.pdf`);
+      const pdfPath = path.join(reportsDir, `website-report-${date}.pdf`);
       await generatePdf(data, pdfPath);
       console.log(`PDF written to ${pdfPath}`);
       await sendEmail(pdfPath, data);
