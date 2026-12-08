@@ -10,6 +10,25 @@ export function formatReportingDate(dateInput) {
   }).format(d);
 }
 
+export function formatIstTimestamp(dateInput) {
+  if (!dateInput) return "Unavailable";
+  const d = dateInput instanceof Date ? dateInput : new Date(dateInput);
+  if (Number.isNaN(d.getTime())) return String(dateInput);
+  const parts = new Intl.DateTimeFormat("en-CA", {
+    timeZone: REPORTING_TIMEZONE,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: false,
+  }).formatToParts(d);
+  const get = (type) => parts.find((p) => p.type === type)?.value || "";
+  const hour = get("hour") === "24" ? "00" : get("hour");
+  return `${get("year")}-${get("month")}-${get("day")} ${hour}:${get("minute")}:${get("second")} IST`;
+}
+
 function escapeHtml(input) {
   if (input == null) return "";
   return String(input)
@@ -38,13 +57,10 @@ export function formatSiteStatus(http) {
   return "Offline (Unreachable)";
 }
 
-export function renderDailyReportEmail(
-  data,
-  { fallbackDomain = "piyushprasad.in", logoSrc = "cid:piyush-logo" } = {},
-) {
+export function renderDailyReportEmail(data, { fallbackDomain = "piyushprasad.in" } = {}) {
   const reportingDate = formatReportingDate(data.generatedAt || new Date());
   const domain = data.domain || fallbackDomain;
-  const subject = `Daily website report · ${reportingDate}`;
+  const subject = `Daily website report · ${domain} · ${reportingDate}`;
   const attachmentFilename = `website-report-${reportingDate}.pdf`;
 
   const scoreValue =
@@ -59,14 +75,13 @@ export function renderDailyReportEmail(
 
   const text = `Hi Piyush,
 
-Here are your website report details for today.
+Here are today’s website report details for ${domain}.
 
-Site: ${domain}
+Site status: ${siteStatus}
 Overall health: ${overallHealthLine}
-Status: ${siteStatus}
 Response time: ${responseTime}
 
-The full report is attached.`;
+I’ve attached the one-page report with the audit results and anything that needs your attention.`;
 
   const html = `<!DOCTYPE html>
 <html lang="en">
@@ -77,20 +92,14 @@ The full report is attached.`;
 </head>
 <body style="margin: 0; padding: 20px 16px; background-color: #FFFFFF; color: #1F2937; font-family: Arial, Helvetica, sans-serif; -webkit-font-smoothing: antialiased;">
   <div style="max-width: 560px; width: 100%; text-align: left; font-size: 14px; line-height: 1.55; color: #1F2937;">
-    ${
-      logoSrc
-        ? `<div style="margin: 0 0 18px 0;"><img src="${escapeHtml(logoSrc)}" alt="Piyush Prasad" height="24" style="display: block; border: 0; height: 24px; width: auto;" /></div>`
-        : ""
-    }
     <p style="margin: 0 0 16px 0;">Hi Piyush,</p>
-    <p style="margin: 0 0 16px 0;">Here are your website report details for today.</p>
+    <p style="margin: 0 0 16px 0;">Here are today’s website report details for ${escapeHtml(domain)}.</p>
     <p style="margin: 0 0 16px 0;">
-      Site: ${escapeHtml(domain)}<br />
-      Overall health: ${escapeHtml(overallHealthLine)}<br />
-      Status: ${escapeHtml(siteStatus)}<br />
-      Response time: ${escapeHtml(responseTime)}
+      <strong>Site status:</strong> ${escapeHtml(siteStatus)}<br />
+      <strong>Overall health:</strong> ${escapeHtml(overallHealthLine)}<br />
+      <strong>Response time:</strong> ${escapeHtml(responseTime)}
     </p>
-    <p style="margin: 0;">The full report is attached.</p>
+    <p style="margin: 0;">I’ve attached the one-page report with the audit results and anything that needs your attention.</p>
   </div>
 </body>
 </html>`;
