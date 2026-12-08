@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { createFileRoute, Link, Outlet, useRouterState, useNavigate } from "@tanstack/react-router";
+import brandLogo from "@/assets/piyush-logo.png";
 import {
   Activity,
   Award,
@@ -129,7 +130,7 @@ function DashboardLayout() {
           <div className="h-0.5 w-full bg-accent -mt-8 -mx-8 mb-8" />
           <div className="flex h-14 w-fit items-center justify-center border border-border bg-surface px-4 shadow-xs mx-auto mb-4">
             <img
-              src="/pp-logo.png"
+              src={brandLogo}
               alt="Piyush Prasad"
               className="h-8 w-auto object-contain"
               onError={(e) => {
@@ -185,7 +186,7 @@ function DashboardLayout() {
             >
               <div className="flex h-9 shrink-0 items-center justify-center border border-border bg-surface px-2.5 shadow-2xs">
                 <img
-                  src="/pp-logo.png"
+                  src={brandLogo}
                   alt="Piyush Prasad"
                   className="h-5 w-auto object-contain"
                   onError={(e) => {

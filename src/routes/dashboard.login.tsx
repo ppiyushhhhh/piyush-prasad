@@ -4,6 +4,7 @@ import { Lock, Mail, Eye, EyeOff, ShieldCheck, ArrowLeft, Loader2, AlertCircle, 
 import { supabase } from "@/integrations/supabase/client";
 import { StatusTag } from "@/components/dashboard/primitives";
 import { SITE_URL } from "@/lib/site";
+import brandLogo from "@/assets/piyush-logo.png";
 
 export const Route = createFileRoute("/dashboard/login")({
   head: () => ({
@@ -97,7 +98,7 @@ function LoginPage() {
           >
             <div className="flex h-14 items-center justify-center border border-border bg-surface px-4 shadow-xs transition-colors group-hover:border-accent">
               <img
-                src="/pp-logo.png"
+                src={brandLogo}
                 alt="Piyush Prasad"
                 className="h-8 w-auto object-contain"
                 onError={(e) => {

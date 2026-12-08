@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useMemo } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
+import brandLogo from "@/assets/piyush-logo.png";
 import {
   Activity,
   Award,
@@ -320,7 +321,7 @@ export function MobileDashboardNav({ currentPath, userEmail, onSignOut }: Mobile
           >
             <div className="flex h-8 shrink-0 items-center justify-center border border-carbon/20 bg-white px-2 shadow-2xs group-hover:border-cobalt transition-colors">
               <img
-                src="/pp-logo.png"
+                src={brandLogo}
                 alt="Piyush Prasad"
                 className="h-5 w-auto object-contain"
               />

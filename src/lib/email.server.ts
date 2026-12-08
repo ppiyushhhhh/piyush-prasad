@@ -166,7 +166,7 @@ Email: hello@piyushprasad.in
                 <table role="presentation" cellpadding="0" cellspacing="0" border="0">
                   <tr>
                     <td valign="middle">
-                      <img src="${DEFAULT_SITE_URL}/pp-logo.png" height="28" alt="Piyush Prasad Logo" style="display: block; border: 0; height: 28px; width: auto;" />
+                      <img src="${DEFAULT_SITE_URL}/pp-logo.png?v=2" height="28" alt="Piyush Prasad Logo" style="display: block; border: 0; height: 28px; width: auto;" />
                     </td>
                     <td valign="middle" style="padding-left: 12px; text-align: left;">
                       <div style="font-size: 18px; font-weight: 700; color: #111827; line-height: 1.2;">
