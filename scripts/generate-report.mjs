@@ -28,6 +28,7 @@ import { fileURLToPath } from "node:url";
 import { spawn, spawnSync } from "node:child_process";
 import PDFDocument from "pdfkit";
 import nodemailer from "nodemailer";
+import { formatReportingDate, renderDailyReportEmail } from "./report-email.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -906,7 +907,7 @@ function generatePdf(data, outPath) {
 // Email
 // ============================================================
 
-async function sendEmail(pdfPath, data) {
+export async function sendEmail(pdfPath, data) {
   if (SKIP_EMAIL) {
     console.log("SKIP_EMAIL set — skipping email send.");
     return;
@@ -922,27 +923,13 @@ async function sendEmail(pdfPath, data) {
     secure: port === 465,
     auth: { user: SMTP_USER, pass: SMTP_PASS },
   });
-  const date = data.generatedAt.toISOString().slice(0, 10);
-  const body = `Hello Piyush,
-
-Please find attached today's Website Health Report for ${data.url}.
-
-This report contains uptime, response time, SSL status, DNS, asset availability, and Lighthouse audit scores.
-
-Overall Health Score: ${data.healthScore.value}/100 (${data.healthScore.grade})
-
-Category breakdown:
-${Object.entries(data.healthScore.categories)
-  .map(([k, v]) => `  - ${k.charAt(0).toUpperCase() + k.slice(1)}: ${v == null ? "n/a" : `${v}/100`}`)
-  .join("\n")}
-
-Regards,
-Automated Monitoring System`;
+  const { subject, html, text } = renderDailyReportEmail(data, SITE_DOMAIN);
   await transporter.sendMail({
     from: REPORT_FROM || SMTP_USER,
     to: REPORT_TO,
-    subject: `Daily Website Health Report - ${date}`,
-    text: body,
+    subject,
+    text,
+    html,
     attachments: [{ filename: path.basename(pdfPath), path: pdfPath }],
   });
   console.log(`Report emailed to ${REPORT_TO}`);
@@ -963,7 +950,7 @@ async function sendFailureAlert(err) {
     await transporter.sendMail({
       from: REPORT_FROM || SMTP_USER,
       to,
-      subject: `⚠️ Daily Website Health Report FAILED - ${SITE_DOMAIN}`,
+      subject: `Daily Website Health Report FAILED - ${SITE_DOMAIN}`,
       text: `The daily health report pipeline failed at ${new Date().toISOString()}.\n\n${err?.stack || err?.message || String(err)}`,
     });
   } catch (e) {
@@ -975,19 +962,25 @@ async function sendFailureAlert(err) {
 // Main
 // ============================================================
 
-(async () => {
-  try {
-    const data = await collectData();
-    const reportsDir = path.join(__dirname, "reports");
-    fs.mkdirSync(reportsDir, { recursive: true });
-    const date = data.generatedAt.toISOString().slice(0, 10);
-    const pdfPath = path.join(reportsDir, `Daily-Website-Report-${date}.pdf`);
-    await generatePdf(data, pdfPath);
-    console.log(`PDF written to ${pdfPath}`);
-    await sendEmail(pdfPath, data);
-  } catch (err) {
-    console.error(err);
-    await sendFailureAlert(err);
-    process.exit(1);
-  }
-})();
+const isDirectRun =
+  Boolean(process.argv[1]) &&
+  path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+
+if (isDirectRun) {
+  (async () => {
+    try {
+      const data = await collectData();
+      const reportsDir = path.join(__dirname, "reports");
+      fs.mkdirSync(reportsDir, { recursive: true });
+      const date = formatReportingDate(data.generatedAt);
+      const pdfPath = path.join(reportsDir, `Daily-Website-Report-${date}.pdf`);
+      await generatePdf(data, pdfPath);
+      console.log(`PDF written to ${pdfPath}`);
+      await sendEmail(pdfPath, data);
+    } catch (err) {
+      console.error(err);
+      await sendFailureAlert(err);
+      process.exit(1);
+    }
+  })();
+}
