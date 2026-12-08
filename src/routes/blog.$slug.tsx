@@ -292,8 +292,12 @@ function BlogArticlePage() {
 
             {/* Author Byline */}
             <div className="mt-6 flex items-center gap-3 pt-6 border-t border-border">
-              <div className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-surface font-mono text-xs font-bold text-accent">
-                PP
+              <div className="flex h-10 items-center justify-center rounded-sm border border-border bg-surface px-2.5 shadow-2xs">
+                <img
+                  src="/pp-logo.png"
+                  alt="Piyush Prasad"
+                  className="h-5 w-auto object-contain"
+                />
               </div>
               <div>
                 <div className="text-xs font-bold text-text">{post.author}</div>
@@ -369,8 +373,12 @@ function BlogArticlePage() {
                     About the Author
                   </span>
                   <div className="flex items-center gap-3">
-                    <div className="h-10 w-10 rounded-full border border-border bg-surface-muted flex items-center justify-center font-mono text-xs font-bold text-accent">
-                      PP
+                    <div className="h-10 rounded-sm border border-border bg-surface px-2.5 flex items-center justify-center shrink-0 shadow-2xs">
+                      <img
+                        src="/pp-logo.png"
+                        alt="Piyush Prasad"
+                        className="h-5 w-auto object-contain"
+                      />
                     </div>
                     <div>
                       <div className="text-xs font-bold text-text">Piyush Prasad</div>

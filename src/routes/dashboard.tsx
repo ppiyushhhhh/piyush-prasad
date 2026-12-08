@@ -127,11 +127,11 @@ function DashboardLayout() {
       <div className="min-h-screen bg-background flex flex-col items-center justify-center p-4 text-text">
         <div className="max-w-md w-full rounded-sm border border-border bg-surface p-8 text-center shadow-sm overflow-hidden">
           <div className="h-0.5 w-full bg-accent -mt-8 -mx-8 mb-8" />
-          <div className="flex h-14 w-14 items-center justify-center border border-border bg-surface shadow-xs mx-auto mb-4">
+          <div className="flex h-14 w-fit items-center justify-center border border-border bg-surface px-4 shadow-xs mx-auto mb-4">
             <img
               src="/pp-logo.png"
               alt="Piyush Prasad"
-              className="h-9 w-auto object-contain"
+              className="h-8 w-auto object-contain"
               onError={(e) => {
                 const target = e.currentTarget;
                 target.style.display = "none";
@@ -183,11 +183,11 @@ function DashboardLayout() {
               to="/"
               className="mb-8 flex items-center gap-3 px-2 transition-opacity hover:opacity-90"
             >
-              <div className="flex h-9 w-9 items-center justify-center border border-border bg-surface shadow-2xs">
+              <div className="flex h-9 shrink-0 items-center justify-center border border-border bg-surface px-2.5 shadow-2xs">
                 <img
                   src="/pp-logo.png"
-                  alt="PP"
-                  className="h-6 w-auto object-contain"
+                  alt="Piyush Prasad"
+                  className="h-5 w-auto object-contain"
                   onError={(e) => {
                     const target = e.currentTarget;
                     target.style.display = "none";

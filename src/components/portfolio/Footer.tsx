@@ -105,11 +105,11 @@ export function Footer() {
             <div>
               {/* Monogram Brand Header */}
               <div className="flex items-center gap-3">
-                <div className="flex h-9 w-9 items-center justify-center border border-border bg-surface shadow-2xs">
+                <div className="flex h-9 items-center justify-center border border-border bg-surface px-2.5 shadow-2xs">
                   <img
                     src="/pp-logo.png"
-                    alt="PP"
-                    className="h-6 w-auto object-contain"
+                    alt="Piyush Prasad"
+                    className="h-5 sm:h-6 w-auto object-contain"
                     onError={(e) => {
                       const target = e.currentTarget;
                       target.style.display = "none";

@@ -95,11 +95,11 @@ function LoginPage() {
             className="group inline-flex flex-col items-center gap-3 transition-opacity hover:opacity-90"
             title="Return to public portfolio"
           >
-            <div className="flex h-14 w-14 items-center justify-center border border-border bg-surface shadow-xs transition-colors group-hover:border-accent">
+            <div className="flex h-14 items-center justify-center border border-border bg-surface px-4 shadow-xs transition-colors group-hover:border-accent">
               <img
                 src="/pp-logo.png"
                 alt="Piyush Prasad"
-                className="h-9 w-auto object-contain"
+                className="h-8 w-auto object-contain"
                 onError={(e) => {
                   const target = e.currentTarget;
                   target.style.display = "none";
