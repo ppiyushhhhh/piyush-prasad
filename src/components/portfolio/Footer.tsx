@@ -17,6 +17,7 @@ import {
   Cpu,
 } from "lucide-react";
 import { toast } from "sonner";
+import brandLogo from "@/assets/piyush-logo.png";
 
 interface SectionLink {
   num: string;
@@ -107,7 +108,7 @@ export function Footer() {
               <div className="flex items-center gap-3">
                 <div className="flex h-9 items-center justify-center border border-border bg-surface px-2.5 shadow-2xs">
                   <img
-                    src="/pp-logo.png"
+                    src={brandLogo}
                     alt="Piyush Prasad"
                     className="h-5 sm:h-6 w-auto object-contain"
                     onError={(e) => {

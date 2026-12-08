@@ -33,6 +33,7 @@ import { DnsPlayground } from "@/components/blog/DnsPlayground";
 import { AwsArchitectureDiagram } from "@/components/blog/AwsArchitectureDiagram";
 import { LinuxArchitectureDiagram } from "@/components/blog/LinuxArchitectureDiagram";
 import { SITE_URL } from "@/lib/site";
+import brandLogo from "@/assets/piyush-logo.png";
 
 export const Route = createFileRoute("/blog/$slug")({
   head: ({ params }) => {
@@ -294,7 +295,7 @@ function BlogArticlePage() {
             <div className="mt-6 flex items-center gap-3 pt-6 border-t border-border">
               <div className="flex h-10 items-center justify-center rounded-sm border border-border bg-surface px-2.5 shadow-2xs">
                 <img
-                  src="/pp-logo.png"
+                  src={brandLogo}
                   alt="Piyush Prasad"
                   className="h-5 w-auto object-contain"
                 />

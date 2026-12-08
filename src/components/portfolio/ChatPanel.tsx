@@ -11,6 +11,7 @@ import {
   AlertCircle,
 } from "lucide-react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import brandLogo from "@/assets/piyush-logo.png";
 
 type Msg = { role: "user" | "assistant"; content: string };
 
@@ -311,7 +312,7 @@ export default function ChatPanel({ onClose }: { onClose: () => void }) {
           {/* Brand Logo Badge */}
           <div className="flex h-8 shrink-0 items-center justify-center border border-white/25 bg-white px-2 shadow-2xs rounded-2xs">
             <img
-              src="/pp-logo.png"
+              src={brandLogo}
               alt="Piyush Prasad"
               className="h-5 w-auto object-contain"
               onError={(e) => {

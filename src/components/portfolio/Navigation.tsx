@@ -3,6 +3,7 @@ import { useRouterState } from "@tanstack/react-router";
 import { GITHUB } from "@/lib/site";
 import { Github, FileText, Menu, X, Search } from "lucide-react";
 import { isStaging } from "@/lib/staging.guard";
+import brandLogo from "@/assets/piyush-logo.png";
 
 interface NavItem {
   id: string;
@@ -217,7 +218,7 @@ export function Navigation() {
             >
               <div className="flex h-9 items-center justify-center border border-border bg-surface px-2.5 shadow-xs transition-colors group-hover:border-accent">
                 <img
-                  src="/pp-logo.png"
+                  src={brandLogo}
                   alt="Piyush Prasad"
                   className="h-5 sm:h-6 w-auto object-contain"
                   onError={(e) => {
