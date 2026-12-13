@@ -703,7 +703,7 @@ function DashboardProjectsPage() {
 
       {/* Create / Edit Project Dialog */}
       <Dialog open={isFormOpen} onOpenChange={setIsFormOpen}>
-        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-w-4xl max-h-[min(90dvh,calc(100dvh-32px))] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="text-lg font-bold text-carbon dark:text-white">
               {editingProject ? "Edit Engineering Project" : "Create New Engineering Project"}

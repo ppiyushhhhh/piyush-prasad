@@ -450,7 +450,7 @@ function DashboardBlogPage() {
 
       {/* Create / Edit Dialog Modal */}
       <Dialog open={isFormOpen} onOpenChange={setIsFormOpen}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-w-2xl max-h-[min(90dvh,calc(100dvh-32px))] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>
               {editingPost ? "Edit Technical Article" : "Create Technical Article"}

@@ -1,4 +1,4 @@
-import { useState, useMemo, useRef } from "react";
+import { useState, useMemo, useRef, useEffect } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
 import { SectionHeader } from "./SectionHeader";
@@ -14,11 +14,13 @@ import {
   AlertCircle,
   RefreshCw,
   Building2,
+  X,
 } from "lucide-react";
 import { fetchPublishedBadges, type CredlyBadge } from "@/lib/credly-badges";
 import { CREDLY_PROFILE } from "@/lib/site";
 import {
   Dialog,
+  DialogClose,
   DialogContent,
   DialogHeader,
   DialogTitle,
@@ -86,23 +88,25 @@ function BadgeArtwork({
   src,
   alt,
   size = "md",
+  className = "",
 }: {
   src?: string;
   alt: string;
   size?: "sm" | "md" | "lg";
+  className?: string;
 }) {
   const [hasError, setHasError] = useState(false);
 
   const containerSizes = {
     sm: "h-14 w-14",
     md: "h-20 w-20 sm:h-24 sm:w-24",
-    lg: "h-28 w-28 sm:h-36 sm:w-36",
+    lg: "cert-modal-badge",
   }[size];
 
   if (hasError || !src) {
     return (
       <div
-        className={`relative flex ${containerSizes} shrink-0 items-center justify-center border border-border bg-surface-muted p-2.5 shadow-2xs`}
+        className={`relative flex ${containerSizes} ${className} shrink-0 items-center justify-center border border-border bg-surface-muted p-2.5 shadow-2xs`}
         aria-hidden="true"
       >
         <Award className="h-8 w-8 text-cobalt/60" />
@@ -113,7 +117,7 @@ function BadgeArtwork({
   return (
     <div
       data-allow-light-tile="true"
-      className={`relative flex ${containerSizes} shrink-0 items-center justify-center rounded-lg border border-border bg-white p-2.5 shadow-2xs transition-all duration-300 group-hover:scale-105 group-hover:border-cobalt`}
+      className={`relative flex ${containerSizes} ${className} shrink-0 items-center justify-center rounded-lg border border-border bg-white p-2.5 shadow-2xs transition-all duration-300 group-hover:scale-105 group-hover:border-cobalt`}
     >
       <img
         src={src}
@@ -132,6 +136,14 @@ export function Certifications() {
 
   // Selected badge for detail modal interaction
   const [selectedBadge, setSelectedBadge] = useState<CredlyBadge | null>(null);
+  const modalBodyRef = useRef<HTMLDivElement | null>(null);
+
+  // Reset modal scroll position whenever a new credential is opened
+  useEffect(() => {
+    if (selectedBadge && modalBodyRef.current) {
+      modalBodyRef.current.scrollTop = 0;
+    }
+  }, [selectedBadge]);
 
   const {
     data: credlyBadges = [],
@@ -627,99 +639,120 @@ export function Certifications() {
       {/* 5. Detail Modal Interaction (Radix Dialog) */}
       {/* ------------------------------------------------------------- */}
       <Dialog open={!!selectedBadge} onOpenChange={(open) => !open && setSelectedBadge(null)}>
-        <DialogContent className="max-w-2xl bg-surface p-6 sm:p-8 border border-border sm:rounded-none shadow-xl">
+        <DialogContent
+          showCloseButton={false}
+          className="cert-modal flex flex-col gap-0 overflow-hidden max-w-2xl w-[calc(100vw-16px)] sm:w-[calc(100vw-32px)] max-h-[calc(100dvh-16px)] sm:max-h-[calc(100dvh-32px)] bg-surface p-0 border border-border rounded-none sm:rounded-none shadow-xl"
+        >
           {selectedBadge && (
             <>
-              {/* Centered Large Badge Artwork */}
-              <div className="flex justify-center pt-2 pb-2">
-                <BadgeArtwork
-                  src={selectedBadge.badge_image_url}
-                  alt={selectedBadge.name}
-                  size="lg"
-                />
-              </div>
-
-              <DialogHeader className="text-center sm:text-left space-y-1 mt-2">
-                <div className="flex items-center justify-center sm:justify-start gap-2 mono text-xs font-bold text-cobalt uppercase tracking-wider">
-                  <Building2 className="h-3.5 w-3.5 text-cobalt shrink-0" />
-                  <span>{selectedBadge.issuer}</span>
-                </div>
-                <DialogTitle className="text-xl sm:text-2xl font-bold text-carbon leading-snug">
-                  {selectedBadge.name}
-                </DialogTitle>
-                <DialogDescription className="mono text-xs text-muted-foreground uppercase">
-                  Verified Credly Digital Credential
-                </DialogDescription>
-              </DialogHeader>
-
-              {/* Modal Description */}
-              <div className="mt-3 border-t border-border pt-4">
-                <h4 className="mono text-xs font-bold uppercase tracking-wider text-muted-foreground mb-1.5">
-                  Credential Overview
-                </h4>
-                <p className="text-sm text-carbon/85 leading-relaxed whitespace-pre-line break-words max-h-52 overflow-y-auto pr-2">
-                  {selectedBadge.description || "Description not provided."}
-                </p>
-              </div>
-
-              {/* Modal Metadata Grid */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 border-t border-border pt-4 mt-3 text-xs sm:text-sm font-mono">
-                <div className="flex items-center gap-2.5 border border-border bg-surface-muted p-2.5">
-                  <Calendar className="h-4 w-4 text-cobalt shrink-0" />
-                  <div>
-                    <div className="text-xs text-muted-foreground uppercase">Issue Date</div>
-                    <div className="font-semibold text-carbon">
-                      {formatBadgeDate(selectedBadge.issue_date)}
+              {/* Sticky Header with always-visible accessible Close button */}
+              <div className="cert-modal-header shrink-0 border-b border-border bg-surface">
+                <div className="flex items-start justify-between gap-3">
+                  <DialogHeader className="min-w-0 flex-1 text-left space-y-1">
+                    <div className="flex items-center gap-2 mono text-xs font-bold text-cobalt uppercase tracking-wider min-w-0">
+                      <Building2 className="h-3.5 w-3.5 text-cobalt shrink-0" />
+                      <span className="truncate">{selectedBadge.issuer}</span>
                     </div>
-                  </div>
-                </div>
-                <div className="flex items-center gap-2.5 border border-border bg-surface-muted p-2.5">
-                  <ShieldCheck className="h-4 w-4 text-cobalt shrink-0" />
-                  <div>
-                    <div className="text-xs text-muted-foreground uppercase">
-                      Validity Period
-                    </div>
-                    <div className="font-semibold text-carbon">
-                      {selectedBadge.expiry_date
-                        ? formatBadgeDate(selectedBadge.expiry_date)
-                        : "Valid Indefinitely"}
-                    </div>
-                  </div>
+                    <DialogTitle className="cert-modal-title font-bold text-carbon leading-snug break-words">
+                      {selectedBadge.name}
+                    </DialogTitle>
+                    <DialogDescription className="mono text-xs text-muted-foreground uppercase">
+                      Verified Credly Digital Credential
+                    </DialogDescription>
+                  </DialogHeader>
+
+                  <DialogClose
+                    aria-label="Close credential details"
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-sm border border-border bg-surface-muted/70 text-carbon opacity-85 ring-offset-background cursor-pointer transition-colors hover:bg-surface-muted hover:opacity-100 hover:border-cobalt focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+                  >
+                    <X className="h-4 w-4" />
+                    <span className="sr-only">Close</span>
+                  </DialogClose>
                 </div>
               </div>
 
-              {/* Modal Associated Skills */}
-              {selectedBadge.skills && selectedBadge.skills.length > 0 && (
-                <div className="border-t border-border pt-4 mt-3">
-                  <h4 className="mono text-xs font-bold uppercase tracking-wider text-muted-foreground mb-2">
-                    Verified Competencies & Skills ({selectedBadge.skills.length})
+              {/* Single Scrollable Body (no nested scrollbars) */}
+              <div
+                ref={modalBodyRef}
+                data-testid="cert-modal-body"
+                className="cert-modal-body flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain"
+              >
+                {/* Centered Badge Artwork */}
+                <div className="flex justify-center">
+                  <BadgeArtwork
+                    src={selectedBadge.badge_image_url}
+                    alt={selectedBadge.name}
+                    size="lg"
+                  />
+                </div>
+
+                {/* Modal Description */}
+                <div className="cert-modal-section border-t border-border">
+                  <h4 className="mono text-xs font-bold uppercase tracking-wider text-muted-foreground mb-1.5">
+                    Credential Overview
                   </h4>
-                  <div className="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto pr-1">
-                    {selectedBadge.skills.map((skill) => (
-                      <span
-                        key={skill}
-                        className="mono inline-flex items-center gap-1 border border-border bg-surface-muted px-2.5 py-1 text-xs font-medium text-carbon"
-                      >
-                        <Tag className="h-2.5 w-2.5 text-cobalt/70 shrink-0" />
-                        <span>{skill}</span>
-                      </span>
-                    ))}
+                  <p className="text-sm sm:text-base text-carbon/85 leading-relaxed whitespace-pre-line break-words">
+                    {selectedBadge.description || "Description not provided."}
+                  </p>
+                </div>
+
+                {/* Modal Metadata Grid */}
+                <div className="cert-modal-section grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3 border-t border-border text-xs sm:text-sm font-mono">
+                  <div className="flex items-center gap-2.5 border border-border bg-surface-muted p-2.5 min-w-0">
+                    <Calendar className="h-4 w-4 text-cobalt shrink-0" />
+                    <div className="min-w-0">
+                      <div className="text-xs text-muted-foreground uppercase">Issue Date</div>
+                      <div className="font-semibold text-carbon break-words">
+                        {formatBadgeDate(selectedBadge.issue_date)}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2.5 border border-border bg-surface-muted p-2.5 min-w-0">
+                    <ShieldCheck className="h-4 w-4 text-cobalt shrink-0" />
+                    <div className="min-w-0">
+                      <div className="text-xs text-muted-foreground uppercase">Validity Period</div>
+                      <div className="font-semibold text-carbon break-words">
+                        {selectedBadge.expiry_date
+                          ? formatBadgeDate(selectedBadge.expiry_date)
+                          : "Valid Indefinitely"}
+                      </div>
+                    </div>
                   </div>
                 </div>
-              )}
 
-              {/* Modal Footer with Verify on Credly Action */}
-              <div className="border-t border-border pt-5 mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div className="flex items-center gap-2 text-xs mono text-muted-foreground">
+                {/* Modal Associated Skills */}
+                {selectedBadge.skills && selectedBadge.skills.length > 0 && (
+                  <div className="cert-modal-section border-t border-border">
+                    <h4 className="mono text-xs font-bold uppercase tracking-wider text-muted-foreground mb-2">
+                      Verified Competencies & Skills ({selectedBadge.skills.length})
+                    </h4>
+                    <div className="flex flex-wrap gap-1.5">
+                      {selectedBadge.skills.map((skill) => (
+                        <span
+                          key={skill}
+                          className="mono inline-flex items-center gap-1 border border-border bg-surface-muted px-2.5 py-1 text-xs font-medium text-carbon max-w-full break-words"
+                        >
+                          <Tag className="h-2.5 w-2.5 text-cobalt/70 shrink-0" />
+                          <span>{skill}</span>
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Sticky Footer with Verify on Credly Action */}
+              <div className="cert-modal-footer shrink-0 border-t border-border bg-surface flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4">
+                <div className="flex items-center gap-2 text-xs mono text-muted-foreground min-w-0">
                   <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
-                  <span>Cryptographically Verified Badge</span>
+                  <span className="truncate">Cryptographically Verified Badge</span>
                 </div>
 
                 <a
                   href={selectedBadge.credly_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mono inline-flex items-center justify-center gap-2 border border-cobalt bg-cobalt px-5 py-2.5 text-xs sm:text-sm font-bold text-white transition-all hover:bg-cobalt/90 hover:shadow-xs active:scale-[0.99] cursor-pointer"
+                  className="mono inline-flex w-full sm:w-auto items-center justify-center gap-2 border border-cobalt bg-cobalt px-5 py-2.5 text-xs sm:text-sm font-bold text-white transition-all hover:bg-cobalt/90 hover:shadow-xs active:scale-[0.99] cursor-pointer shrink-0"
                 >
                   <span>Verify on Credly</span>
                   <ExternalLink className="h-3.5 w-3.5" />
