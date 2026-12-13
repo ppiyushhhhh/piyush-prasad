@@ -804,7 +804,7 @@ function CredlyBadgesPage() {
 
       {/* Add / Edit Badge Dialog */}
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-        <DialogContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto border-[#E5E5DF] bg-white p-6">
+        <DialogContent className="sm:max-w-2xl max-h-[min(90dvh,calc(100dvh-32px))] overflow-y-auto border-[#E5E5DF] bg-white p-6">
           <DialogHeader>
             <div className="flex items-center gap-2 text-cobalt">
               <Award className="h-5 w-5" />

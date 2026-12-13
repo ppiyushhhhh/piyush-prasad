@@ -954,7 +954,7 @@ function DashboardArchitecturesPage() {
       {/* MODAL: CREATE / EDIT NODE                                             */}
       {/* --------------------------------------------------------------------- */}
       <Dialog open={isNodeModalOpen} onOpenChange={setIsNodeModalOpen}>
-        <DialogContent className="max-w-xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-w-xl max-h-[min(90dvh,calc(100dvh-32px))] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>{editingNode ? "Edit Component Node" : "Add Component Node"}</DialogTitle>
             <DialogDescription>

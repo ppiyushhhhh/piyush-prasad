@@ -35,7 +35,7 @@ export function RecordDetailsDialog({
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-2xl max-h-[85vh] flex flex-col bg-white border-[#E5E5DF] text-carbon p-0 overflow-hidden shadow-xl rounded-sm">
+      <DialogContent className="max-w-2xl max-h-[min(85dvh,calc(100dvh-32px))] flex flex-col bg-white border-[#E5E5DF] text-carbon p-0 overflow-hidden shadow-xl rounded-sm">
         <DialogHeader className="px-6 pt-6 pb-4 border-b border-[#E5E5DF] shrink-0 bg-surface-muted">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
