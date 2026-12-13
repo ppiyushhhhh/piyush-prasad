@@ -28,6 +28,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 import { CERTS_DATA, EDUCATION_DATA } from "@/data/portfolio-data";
 import mibLogo from "@/assets/mib-logo.svg";
+import openaiLogo from "@/assets/openai-logo.png";
 
 /**
  * Extracts a 4-digit year from issue_date or falls back to "Other Achievements"
@@ -250,7 +251,9 @@ export function Certifications() {
                         src={cert.logo}
                         alt={cert.issuer}
                         className={`h-full w-full transition-transform duration-300 ease-out group-hover:scale-105 hover:scale-115 ${
-                          cert.logo === mibLogo ? "object-contain p-0.5" : "object-cover"
+                          cert.logo === mibLogo || cert.logo === openaiLogo
+                            ? "object-contain p-0.5"
+                            : "object-cover"
                         }`}
                       />
                     ) : (
