@@ -36,6 +36,8 @@ const SECTION_LINKS: SectionLink[] = [
   { num: "07", label: "Get In Touch", href: "/#contact" },
 ];
 
+const OPEN_FOR_ROLES_EMAIL = "piyush@piyushprasad.in";
+
 export function Footer() {
   const [copied, setCopied] = useState(false);
   const [copiedSupport, setCopiedSupport] = useState(false);
@@ -61,9 +63,9 @@ export function Footer() {
 
   const handleCopyEmail = async () => {
     try {
-      await navigator.clipboard.writeText(EMAIL);
+      await navigator.clipboard.writeText(OPEN_FOR_ROLES_EMAIL);
       setCopied(true);
-      toast.success("Email copied to clipboard!", { description: EMAIL });
+      toast.success("Email copied to clipboard!", { description: OPEN_FOR_ROLES_EMAIL });
       setTimeout(() => setCopied(false), 2000);
     } catch {
       toast.error("Failed to copy email");
@@ -160,7 +162,7 @@ export function Footer() {
                   ) : (
                     <>
                       <Copy className="h-3.5 w-3.5 text-accent" />
-                      <span>{EMAIL}</span>
+                      <span>{OPEN_FOR_ROLES_EMAIL}</span>
                     </>
                   )}
                 </button>
