@@ -13,6 +13,7 @@ import runtimeLogo from "@/assets/runtime-logo.png";
 import packtLogo from "@/assets/packt-logo.jpg";
 import googleLogo from "@/assets/google-logo.jpg";
 import mibLogo from "@/assets/mib-logo.svg";
+import openaiLogo from "@/assets/openai-logo.png";
 import canonicalLogo from "@/assets/canonical-logo.jpg";
 import dockerLogo from "@/assets/docker-logo.jpg";
 import githubLogo from "@/assets/github-logo.jpg";
@@ -356,6 +357,12 @@ export interface CertItem {
 }
 
 export const CERTS_DATA: CertItem[] = [
+  {
+    name: "Apply AI at Work Pathway Completion",
+    issuer: "OpenAI",
+    logo: openaiLogo,
+    url: "https://oaiacademy.credential.net/b8e85536-4047-4be0-b20c-349ffd3aea95#acc.Vfke2FPg",
+  },
   {
     name: "Foundation Course on AI Readiness — Google & YouTube",
     issuer: "Ministry of Information and Broadcasting",
