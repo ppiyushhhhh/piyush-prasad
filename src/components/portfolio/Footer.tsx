@@ -373,8 +373,8 @@ export function Footer() {
           </div>
         </div>
 
-        {/* Bottom Technical Bar */}
-        <div className="mt-8 flex flex-col items-center justify-between gap-4 text-xs font-mono text-muted-foreground sm:flex-row">
+        {/* Bottom Technical Bar (right & bottom clearance prevents floating AI launcher overlap) */}
+        <div className="mt-8 flex flex-col items-center justify-between gap-4 pb-16 sm:pb-0 sm:pr-20 text-xs font-mono text-muted-foreground sm:flex-row">
           <div>
             &copy; {new Date().getFullYear()}{" "}
             <span className="font-semibold text-text">PIYUSH PRASAD</span> &mdash; ALL RIGHTS

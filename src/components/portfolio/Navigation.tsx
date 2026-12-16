@@ -208,15 +208,15 @@ export function Navigation() {
             : "border-b border-transparent bg-transparent"
         }`}
       >
-        <div className="mx-auto flex max-w-[1400px] items-center justify-between px-6 py-4 md:px-10">
+        <div className="mx-auto flex max-w-[1400px] items-center justify-between gap-2 px-4 py-3.5 sm:px-6 sm:py-4 md:px-10">
           {/* Identity: PP Monogram + Name + Optional Staging Badge */}
-          <div className="flex items-center gap-3">
+          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
             <a
               href={isHome ? "#hero" : "/#hero"}
-              className="group flex items-center gap-3 transition-opacity hover:opacity-90"
+              className="group flex min-w-0 items-center gap-2 sm:gap-3 transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 rounded-xs"
               aria-label="Piyush Prasad — Cloud & DevOps Engineer home"
             >
-              <div className="flex h-9 items-center justify-center border border-border bg-surface px-2.5 shadow-xs transition-colors group-hover:border-accent">
+              <div className="flex h-9 shrink-0 items-center justify-center border border-border bg-surface px-2 sm:px-2.5 shadow-xs transition-colors group-hover:border-accent">
                 <img
                   src={brandLogo}
                   alt="Piyush Prasad"
@@ -231,11 +231,11 @@ export function Navigation() {
                   }}
                 />
               </div>
-              <div className="flex flex-col">
-                <span className="text-sm font-bold tracking-tight text-text">
+              <div className="hidden min-[360px]:flex flex-col min-w-0">
+                <span className="text-sm font-bold tracking-tight text-text truncate">
                   Piyush Prasad
                 </span>
-                <span className="mono text-xs text-text-muted tracking-widest">
+                <span className="mono text-[11px] sm:text-xs text-text-muted tracking-widest truncate">
                   Cloud & DevOps
                 </span>
               </div>
@@ -320,12 +320,12 @@ export function Navigation() {
             </a>
           </nav>
 
-          {/* Mobile Menu Actions */}
-          <div className="flex items-center gap-2 lg:hidden">
+          {/* Mobile Menu Actions (minimum 44x44 CSS px touch targets + clear focus styles) */}
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2 lg:hidden">
             <button
               type="button"
               onClick={() => window.dispatchEvent(new CustomEvent("open-command-palette"))}
-              className="inline-flex h-9 w-9 items-center justify-center border border-border bg-surface text-text transition-colors hover:border-accent hover:text-accent cursor-pointer"
+              className="inline-flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center border border-border bg-surface text-text transition-colors hover:border-accent hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 cursor-pointer"
               title="Quick Search (⌘K)"
               aria-label="Open search palette"
             >
@@ -336,7 +336,7 @@ export function Navigation() {
               href="/api/resume"
               target="_blank"
               rel="noreferrer"
-              className="mono inline-flex items-center gap-1 border border-border bg-surface px-3 py-2 text-xs font-semibold text-text hover:border-accent hover:text-accent"
+              className="mono inline-flex min-h-[44px] items-center gap-1 border border-border bg-surface px-2.5 sm:px-3 py-2 text-xs font-semibold text-text hover:border-accent hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
             >
               RÉSUMÉ
             </a>
@@ -344,7 +344,7 @@ export function Navigation() {
             <button
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="inline-flex h-9 w-9 items-center justify-center border border-border bg-surface text-text transition-colors hover:border-accent hover:text-accent"
+              className="inline-flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center border border-border bg-surface text-text transition-colors hover:border-accent hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 cursor-pointer"
               aria-expanded={mobileMenuOpen}
               aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
             >

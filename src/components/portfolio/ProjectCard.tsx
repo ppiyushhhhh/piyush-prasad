@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Github, ArrowUpRight } from "lucide-react";
 import type { PortfolioProject } from "@/lib/portfolio-projects";
@@ -23,6 +24,7 @@ interface ProjectCardProps {
  * uniform tech chips with hover/tap tooltip, and anchored bottom footer.
  */
 export function ProjectCard({ project, className = "" }: ProjectCardProps) {
+  const [tooltipOpen, setTooltipOpen] = useState(false);
   const statusConfig = STATUS_STYLES[project.status] || STATUS_STYLES["Personal Project"];
 
   // Resolve top 4 technology logos for the branded fallback banner
@@ -124,14 +126,14 @@ export function ProjectCard({ project, className = "" }: ProjectCardProps) {
             </p>
           </div>
 
-          {/* Tech Chips with Tiny Logos (Single row, uniform height, hover/tap popover for +N) */}
-          <div className="mt-4 flex items-center gap-1.5 flex-nowrap overflow-hidden h-[28px]">
+          {/* Tech Chips with Tiny Logos (Wraps cleanly so neither badges nor +N ever clip) */}
+          <div className="mt-4 flex flex-wrap items-center gap-1.5">
             {displayTechs.map((tech) => {
               const logo = resolveLogo(tech);
               return (
                 <span
                   key={tech}
-                  className="mono inline-flex items-center gap-1.5 rounded-md border border-border bg-surface-muted px-2.5 h-[28px] text-xs font-medium text-text/80 shrink-0"
+                  className="mono inline-flex items-center gap-1.5 rounded-md border border-border bg-surface-muted px-2.5 py-1 text-xs font-medium text-text/80 max-w-full"
                 >
                   {logo && (
                     <img
@@ -141,17 +143,19 @@ export function ProjectCard({ project, className = "" }: ProjectCardProps) {
                       loading="lazy"
                     />
                   )}
-                  <span>{tech}</span>
+                  <span className="truncate">{tech}</span>
                 </span>
               );
             })}
             {remainingTechs.length > 0 && (
               <TooltipProvider delayDuration={100}>
-                <Tooltip>
+                <Tooltip open={tooltipOpen} onOpenChange={setTooltipOpen}>
                   <TooltipTrigger asChild>
                     <button
                       type="button"
-                      className="mono inline-flex items-center justify-center rounded-md border border-border bg-surface-muted px-2.5 h-[28px] text-xs font-semibold text-muted-foreground hover:bg-surface cursor-pointer transition-colors shrink-0"
+                      onClick={() => setTooltipOpen((prev) => !prev)}
+                      aria-expanded={tooltipOpen}
+                      className="mono inline-flex items-center justify-center rounded-md border border-border bg-surface-muted px-2.5 py-1 text-xs font-semibold text-muted-foreground hover:border-accent hover:bg-surface hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-1 cursor-pointer transition-colors shrink-0"
                       aria-label={`View ${remainingTechs.length} more technologies`}
                     >
                       +{remainingTechs.length}

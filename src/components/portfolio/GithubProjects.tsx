@@ -117,10 +117,10 @@ export function GithubProjects() {
           ))}
         </div>
 
-        {/* "View All Projects" Prominent CTA Bar */}
-        <div className="mt-8 pt-6 border-t border-border/80 dark:border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4">
+        {/* "View All Projects" Prominent CTA Bar (with right/bottom clearance for floating AI launcher) */}
+        <div className="mt-8 pt-6 border-t border-border/80 dark:border-white/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 sm:pr-20">
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
-            <FolderGit2 className="h-4 w-4 text-cobalt" />
+            <FolderGit2 className="h-4 w-4 text-cobalt shrink-0" />
             <span>
               Showing <strong className="text-carbon dark:text-white font-semibold">{featuredProjects.length}</strong> featured case studies from{" "}
               <strong className="text-carbon dark:text-white font-semibold">{projects.length}</strong> production implementations.
@@ -129,10 +129,10 @@ export function GithubProjects() {
 
           <a
             href={PROJECTS_URL}
-            className="mono inline-flex items-center gap-2 border border-carbon bg-carbon px-6 py-3 text-xs font-semibold text-white transition-all hover:bg-cobalt hover:border-cobalt shadow-2xs dark:bg-white dark:text-carbon dark:hover:bg-cobalt dark:hover:text-white cursor-pointer"
+            className="mono inline-flex w-full sm:w-auto items-center justify-center gap-2 border border-carbon bg-carbon px-5 sm:px-6 py-3 text-xs font-semibold text-white transition-all hover:bg-cobalt hover:border-cobalt shadow-2xs dark:bg-white dark:text-carbon dark:hover:bg-cobalt dark:hover:text-white cursor-pointer"
           >
             <span>VIEW ALL ENGINEERING PROJECTS &amp; CASE STUDIES</span>
-            <ArrowUpRight className="h-4 w-4" />
+            <ArrowUpRight className="h-4 w-4 shrink-0" />
           </a>
         </div>
       </div>
