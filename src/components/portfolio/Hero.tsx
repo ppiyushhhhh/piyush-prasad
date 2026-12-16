@@ -1,4 +1,3 @@
-import { motion, useReducedMotion, type Variants } from "framer-motion";
 import { EMAIL, GITHUB, LINKEDIN } from "@/lib/site";
 import {
   ArrowDown,
@@ -9,18 +8,31 @@ import {
   MapPin,
 } from "lucide-react";
 
+function HeroActionButtons() {
+  return (
+    <div className="flex flex-wrap items-center gap-3.5 sm:gap-4">
+      <a
+        href="#projects"
+        className="inline-flex items-center gap-2 bg-accent px-5 py-3 text-sm font-semibold text-text-on-accent transition-all hover:bg-accent-hover shadow-xs rounded-sm active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+      >
+        <span>View projects</span>
+        <ArrowDown className="h-4 w-4" />
+      </a>
+
+      <a
+        href="/api/resume"
+        target="_blank"
+        rel="noreferrer"
+        className="inline-flex items-center gap-2 border border-border bg-surface px-5 py-3 text-sm font-semibold text-text transition-all hover:border-accent hover:text-accent shadow-2xs rounded-sm active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+      >
+        <FileText className="h-4 w-4" />
+        <span>View résumé</span>
+      </a>
+    </div>
+  );
+}
+
 export function Hero() {
-  const shouldReduceMotion = useReducedMotion();
-
-  const fadeIn: Variants = {
-    hidden: { opacity: 0, y: shouldReduceMotion ? 0 : 16 },
-    show: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: 0.45, ease: "easeOut" },
-    },
-  };
-
   return (
     <section
       id="hero"
@@ -29,19 +41,13 @@ export function Hero() {
       <div className="relative mx-auto max-w-7xl px-6 md:px-10">
         {/* Responsive Grid:
             Desktop: Left third has Portrait & Location; Right two-thirds has Role, Name, Intro, Actions.
-            Mobile: 1) Name & Role first -> 2) Portrait & Location second -> 3) Intro & Actions third. */}
+            Mobile: 1) Role, Name, short value statement & primary CTAs -> 2) Portrait & Location -> 3) Full Bio & Connect links. */}
         <div className="grid grid-cols-1 gap-y-8 lg:grid-cols-12 lg:gap-y-0 lg:gap-x-12 xl:gap-x-16 items-start">
-          {/* Block 1: Role & Main Heading
+          {/* Block 1: Role & Main Heading (+ mobile value statement & primary CTAs rendered immediately)
               On mobile: 1st in visual order
               On desktop: Column 5..12, Row 1 */}
           <div className="lg:col-span-8 lg:col-start-5 lg:row-start-1 flex flex-col items-start">
-            <motion.div
-              variants={fadeIn}
-              initial="hidden"
-              animate="show"
-              transition={{ delay: 0.05 }}
-              className="w-full"
-            >
+            <div className="w-full">
               {/* Role in blue above main heading */}
               <div className="text-xs sm:text-sm font-semibold tracking-wider text-accent uppercase mb-2 sm:mb-2.5">
                 Cloud &amp; DevOps Engineer
@@ -51,20 +57,23 @@ export function Hero() {
               <h1 className="font-serif heading-hero text-carbon tracking-tight font-normal">
                 Piyush Prasad
               </h1>
-            </motion.div>
+
+              {/* Short value statement & primary actions on narrow screens before portrait/bio */}
+              <p className="mt-3 text-base text-text-muted leading-relaxed max-w-[65ch] lg:hidden">
+                I configure AWS environments, automate deployments, and build observability dashboards that keep applications reliable in production.
+              </p>
+
+              <div className="mt-5 lg:hidden">
+                <HeroActionButtons />
+              </div>
+            </div>
           </div>
 
           {/* Block 2: Full Portrait at Natural Aspect Ratio + Location
-              On mobile: 2nd in visual order (stacked between Name and Intro)
+              On mobile: 2nd in visual order (stacked after primary actions)
               On desktop: Column 1..4, Row 1 (spanning rows 1 & 2 on the left) */}
           <div className="lg:col-span-4 lg:col-start-1 lg:row-start-1 lg:row-span-2 flex flex-col items-start">
-            <motion.div
-              variants={fadeIn}
-              initial="hidden"
-              animate="show"
-              transition={{ delay: 0.15 }}
-              className="w-full max-w-[260px] sm:max-w-[280px] lg:max-w-[310px] xl:max-w-[320px]"
-            >
+            <div className="w-full max-w-[260px] sm:max-w-[280px] lg:max-w-[310px] xl:max-w-[320px]">
               {/* Natural aspect ratio photo container with clean solid 2px black border */}
               <div className="relative overflow-hidden rounded-md border-2 border-black bg-surface shadow-2xs">
                 <img
@@ -93,20 +102,14 @@ export function Hero() {
                   AWS infrastructure · CI/CD · Observability
                 </div>
               </div>
-            </motion.div>
+            </div>
           </div>
 
           {/* Block 3: Introduction & Actions
               On mobile: 3rd in visual order (stacked after portrait & location)
               On desktop: Column 5..12, Row 2 (flows naturally below Name) */}
           <div className="lg:col-span-8 lg:col-start-5 lg:row-start-2 flex flex-col items-start lg:mt-5 xl:mt-6">
-            <motion.div
-              variants={fadeIn}
-              initial="hidden"
-              animate="show"
-              transition={{ delay: 0.2 }}
-              className="w-full"
-            >
+            <div className="w-full">
               {/* Introduction in two paragraphs with readable line length of about 65 characters */}
               <div className="space-y-4 max-w-[65ch] text-base sm:text-[17px] text-text-muted leading-relaxed font-normal">
                 <p>
@@ -117,25 +120,9 @@ export function Hero() {
                 </p>
               </div>
 
-              {/* Actions: View projects & Download résumé buttons */}
-              <div className="mt-6 sm:mt-8 flex flex-wrap items-center gap-3.5 sm:gap-4">
-                <a
-                  href="#projects"
-                  className="inline-flex items-center gap-2 bg-accent px-5 py-3 text-sm font-semibold text-text-on-accent transition-all hover:bg-accent-hover shadow-xs rounded-sm active:scale-[0.98]"
-                >
-                  <span>View projects</span>
-                  <ArrowDown className="h-4 w-4" />
-                </a>
-
-                <a
-                  href="/api/resume"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-2 border border-border bg-surface px-5 py-3 text-sm font-semibold text-text transition-all hover:border-accent hover:text-accent shadow-2xs rounded-sm active:scale-[0.98]"
-                >
-                  <FileText className="h-4 w-4" />
-                  <span>View résumé</span>
-                </a>
+              {/* Desktop Actions: View projects & View résumé buttons */}
+              <div className="hidden lg:block lg:mt-8">
+                <HeroActionButtons />
               </div>
 
               {/* Compact GitHub and LinkedIn links */}
@@ -147,7 +134,7 @@ export function Hero() {
                   href={GITHUB}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 text-text/80 transition-colors hover:text-accent"
+                  className="inline-flex items-center gap-1.5 text-text/80 transition-colors hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-2xs"
                 >
                   <Github className="h-3.5 w-3.5" />
                   <span>GitHub</span>
@@ -157,7 +144,7 @@ export function Hero() {
                   href={LINKEDIN}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 text-text/80 transition-colors hover:text-accent"
+                  className="inline-flex items-center gap-1.5 text-text/80 transition-colors hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-2xs"
                 >
                   <Linkedin className="h-3.5 w-3.5" />
                   <span>LinkedIn</span>
@@ -165,13 +152,13 @@ export function Hero() {
                 <span className="text-border">•</span>
                 <a
                   href={`mailto:${EMAIL}`}
-                  className="inline-flex items-center gap-1.5 text-text/80 transition-colors hover:text-accent"
+                  className="inline-flex items-center gap-1.5 text-text/80 transition-colors hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-2xs"
                 >
                   <Mail className="h-3.5 w-3.5" />
                   <span>{EMAIL}</span>
                 </a>
               </div>
-            </motion.div>
+            </div>
           </div>
         </div>
       </div>

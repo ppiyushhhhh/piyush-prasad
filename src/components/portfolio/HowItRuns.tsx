@@ -410,8 +410,10 @@ export default function HowItRuns() {
   const [reduced, setReduced] = useState(false);
   const [tabHidden, setTabHidden] = useState(false);
   const [deployProgress, setDeployProgress] = useState(0);
+  const [phasePulse, setPhasePulse] = useState(false);
 
   const rootRef = useRef<HTMLDivElement>(null);
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   // Check reduced motion preference
   useEffect(() => {
@@ -492,10 +494,48 @@ export default function HowItRuns() {
     return () => cancelAnimationFrame(rafId);
   }, [step, reduced]);
 
+  // Briefly animate the active path when a phase changes, then leave it highlighted
+  useEffect(() => {
+    if (reduced) {
+      setPhasePulse(false);
+      return;
+    }
+
+    setPhasePulse(true);
+    const timer = setTimeout(() => {
+      setPhasePulse(false);
+    }, 1400);
+
+    return () => clearTimeout(timer);
+  }, [step, reduced]);
+
   // Manual jump to a phase continues playback smoothly from there
   const jump = useCallback((i: number) => {
     setStep(i);
   }, []);
+
+  // Arrow keys move focus and selection together across workflow tabs
+  const handleTabKeyDown = useCallback(
+    (e: React.KeyboardEvent<HTMLButtonElement>, index: number) => {
+      let nextIndex: number | null = null;
+      if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+        nextIndex = (index + 1) % STEPS.length;
+      } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+        nextIndex = (index - 1 + STEPS.length) % STEPS.length;
+      } else if (e.key === "Home") {
+        nextIndex = 0;
+      } else if (e.key === "End") {
+        nextIndex = STEPS.length - 1;
+      }
+
+      if (nextIndex !== null) {
+        e.preventDefault();
+        jump(nextIndex);
+        tabRefs.current[nextIndex]?.focus();
+      }
+    },
+    [jump],
+  );
 
   const s = step;
   const isOn = (steps: number[]) => steps.includes(s);
@@ -525,12 +565,19 @@ export default function HowItRuns() {
         {STEPS.map((st, i) => (
           <button
             key={st.title}
+            ref={(el) => {
+              tabRefs.current[i] = el;
+            }}
+            id={`hir-tab-${i}`}
             type="button"
             role="tab"
+            tabIndex={i === s ? 0 : -1}
             aria-selected={i === s}
+            aria-controls="hir-tabpanel"
             aria-label={`Phase ${i + 1}: ${st.title}`}
             className={`hir-seg ${i < s ? "hir-seg-done" : ""} ${i === s ? "hir-seg-on" : ""}`}
             onClick={() => jump(i)}
+            onKeyDown={(e) => handleTabKeyDown(e, i)}
           >
             <span className="hir-seg-label">
               <b>{String(i + 1).padStart(2, "0")}</b> {st.title}
@@ -539,30 +586,32 @@ export default function HowItRuns() {
         ))}
       </div>
 
-      {/* Compact Status Line beneath the phase tabs: Derived from the same timeline */}
-      <div className="hir-status-line" aria-live="polite">
-        <span className={`hir-status-dot ${s === 3 ? "hir-status-dot-running" : ""}`} aria-hidden="true" />
-        <span className="hir-status-label">STATUS:</span>
-        <span className="hir-status-text">{PHASE_STATUSES[s]}</span>
-      </div>
+      {/* Synchronized Phase Panel (status, caption, and topology) */}
+      <div id="hir-tabpanel" role="tabpanel" aria-labelledby={`hir-tab-${s}`}>
+        {/* Compact Status Line beneath the phase tabs: Derived from the same timeline */}
+        <div className="hir-status-line" aria-live="polite">
+          <span className={`hir-status-dot ${s === 3 ? "hir-status-dot-running" : ""}`} aria-hidden="true" />
+          <span className="hir-status-label">STATUS:</span>
+          <span className="hir-status-text">{PHASE_STATUSES[s]}</span>
+        </div>
 
-      {/* Explanatory Caption */}
-      <p className="hir-caption" aria-live="polite">
-        {STEPS[s].text}
-      </p>
+        {/* Explanatory Caption */}
+        <p className="hir-caption" aria-live="polite">
+          {STEPS[s].text}
+        </p>
 
-      {/* Horizontal Scroll Hint for narrow screens */}
-      <div className="hir-scroll-hint" aria-hidden="true">
-        <span>↔ Scroll horizontally to explore full architecture</span>
-      </div>
+        {/* Horizontal Scroll Hint for narrow screens */}
+        <div className="hir-scroll-hint" aria-hidden="true">
+          <span>↔ Scroll horizontally to explore full architecture</span>
+        </div>
 
-      {/* Responsive Architecture Canvas: Full container width on desktop, horizontal scroll on narrow screens */}
-      <div
-        className="hir-svg-container"
-        tabIndex={0}
-        role="region"
-        aria-label="Interactive architecture topology diagram"
-      >
+        {/* Responsive Architecture Canvas: Full container width on desktop, horizontal scroll on narrow screens */}
+        <div
+          className="hir-svg-container"
+          tabIndex={0}
+          role="region"
+          aria-label="Interactive architecture topology diagram"
+        >
         <svg
           className="hir-svg"
           viewBox="0 0 1040 820"
@@ -811,6 +860,7 @@ export default function HowItRuns() {
           {/* ============================================================= */}
           {EDGES.map((e) => {
             const isStepActive = s === e.step;
+            const shouldAnimatePath = isStepActive && phasePulse && !reduced;
             const edgeColor = `var(--hir-edge-${e.n})`;
 
             return (
@@ -820,11 +870,11 @@ export default function HowItRuns() {
               >
                 <path
                   d={e.d}
-                  className={`hir-line hir-line-dash ${isStepActive ? "hir-line-dash-active" : ""}`}
+                  className={`hir-line ${shouldAnimatePath ? "hir-line-dash hir-line-dash-pulse" : ""}`}
                   style={{
                     stroke: edgeColor,
                     strokeWidth: isStepActive ? 2.75 : 2,
-                    opacity: isStepActive ? 1.0 : 0.75,
+                    opacity: isStepActive ? 1.0 : 0.55,
                   }}
                   markerEnd={`url(#hir-ah-${e.n})`}
                 >
@@ -943,6 +993,7 @@ export default function HowItRuns() {
             );
           })()}
         </svg>
+        </div>
       </div>
     </section>
   );
@@ -1011,7 +1062,8 @@ const CSS = `
 
 /* Steps bar */
 .hir-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0 6px}
-.hir-seg{border:0;padding:0;background:none;cursor:pointer;text-align:left;color:var(--hir-muted);transition:opacity .2s ease}
+.hir-seg{border:0;padding:2px 0;background:none;cursor:pointer;text-align:left;color:var(--hir-muted);border-radius:4px;transition:opacity .2s ease}
+.hir-seg:focus-visible{outline:2px solid var(--hir-acc);outline-offset:3px}
 .hir-seg::before{content:"";display:block;height:4px;border-radius:2px;background:var(--hir-border);margin-bottom:6px;transition:background .2s ease, opacity .2s ease}
 .hir-seg-done::before{background:var(--hir-acc);opacity:.45}
 .hir-seg-on::before{background:var(--hir-acc);opacity:1}
@@ -1107,15 +1159,19 @@ const CSS = `
 .hir-tile{fill:var(--hir-surf);stroke:var(--hir-border);stroke-width:1}
 .hir-tile-img{fill:var(--hir-bg)}
 
-/* Connector Lines & Continuous Dash Animation: 8-unit dash, 6-unit gap, moving 14 units every 0.7s */
-.hir-line-dash{
+/* Connector Lines: Brief pulse on active path when phase changes, then static highlight */
+.hir-line{
   fill:none;
   stroke-linecap:round;
   stroke-linejoin:round;
+  transition:stroke-width .3s ease, opacity .3s ease;
+}
+.hir-line-dash{
   stroke-dasharray:8 6;
   stroke-dashoffset:0;
-  animation:hir-dash-flow 0.7s linear infinite;
-  transition:stroke-width .3s ease, opacity .3s ease;
+}
+.hir-line-dash-pulse{
+  animation:hir-dash-flow 0.7s linear 2;
 }
 
 /* Moving dashes: Decreasing dashoffset moves dashes forward from source to destination */

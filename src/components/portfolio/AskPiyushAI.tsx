@@ -26,7 +26,7 @@ export function AskPiyushAI() {
     <>
       <AnimatePresence>
         {!open && (
-          <div className="fixed right-5 bottom-5 z-50 sm:right-7 sm:bottom-7">
+          <div className="fixed right-[max(1rem,env(safe-area-inset-right))] bottom-[max(1rem,env(safe-area-inset-bottom))] sm:right-[max(1.5rem,env(safe-area-inset-right))] sm:bottom-[max(1.5rem,env(safe-area-inset-bottom))] z-50">
             {/* Tooltip on Desktop */}
             <AnimatePresence>
               {hovered && (

@@ -1,4 +1,4 @@
-import { Github, ExternalLink, Share2, Check } from "lucide-react";
+import { Github, ExternalLink, Share2, Check, CheckCircle2, Wrench } from "lucide-react";
 import type { PortfolioProject } from "@/lib/portfolio-projects";
 import { STATUS_STYLES } from "@/lib/portfolio-projects";
 import { resolveLogo } from "@/lib/tech-logo-registry";
@@ -12,7 +12,11 @@ interface ProjectHeroProps {
 export function ProjectHero({ project, copiedLink, onCopyLink }: ProjectHeroProps) {
   const statusConfig = STATUS_STYLES[project.status] || STATUS_STYLES["Personal Project"];
 
-  // Exact same technologies list as Technologies section
+  // OnixMall opening summary: bring contribution & one verifiable result above stack badges
+  const isOnixMall = project.slug.toLowerCase() === "onixmall";
+  const firstVerifiedResult = project.results
+    ? project.results.split(/(?<=\.)\s+/)[0]?.trim() || project.results
+    : null;
   const heroLogos = project.technologies.map((tech) => ({
     tech,
     logo: resolveLogo(tech),
@@ -48,6 +52,39 @@ export function ProjectHero({ project, copiedLink, onCopyLink }: ProjectHeroProp
       <p className="mt-4 text-base md:text-lg text-muted-foreground max-w-4xl leading-relaxed measure-readable">
         {project.short_description}
       </p>
+
+      {/* Opening Contribution & Verifiable Result Summary (above stack badges for OnixMall) */}
+      {isOnixMall && (
+        <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4 max-w-4xl">
+          <div className="rounded-lg border border-border bg-surface p-4 shadow-2xs">
+            <div className="flex items-center gap-2 text-accent mb-1.5">
+              <Wrench className="h-3.5 w-3.5 shrink-0" />
+              <span className="mono text-xs font-bold uppercase tracking-wider">
+                My Contribution
+              </span>
+            </div>
+            <p className="text-sm text-text/90 leading-relaxed">
+              Designed and deployed the production-hardened AWS EC2 Linux cloud infrastructure,
+              Prometheus &amp; Grafana telemetry stack, automated daily Trivy CVE scanning, and
+              strict UFW firewall isolation.
+            </p>
+          </div>
+
+          {firstVerifiedResult && (
+            <div className="rounded-lg border border-emerald-200/80 bg-emerald-50/40 p-4 shadow-2xs">
+              <div className="flex items-center gap-2 text-emerald-700 mb-1.5">
+                <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
+                <span className="mono text-xs font-bold uppercase tracking-wider">
+                  Verified Result
+                </span>
+              </div>
+              <p className="text-sm text-text/90 leading-relaxed">
+                {firstVerifiedResult}
+              </p>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Hero Technology Logos & Action Links */}
       <div className="mt-8 flex flex-wrap items-center justify-between gap-6 pt-6 border-t border-[#E5E5DF]/70 dark:border-white/5">

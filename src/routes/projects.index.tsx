@@ -16,6 +16,7 @@ import {
   Github,
   X,
   RefreshCw,
+  AlertTriangle,
 } from "lucide-react";
 
 import { Navigation } from "@/components/portfolio/Navigation";
@@ -25,7 +26,7 @@ import { CustomCursor } from "@/components/portfolio/CustomCursor";
 import { AskPiyushAI } from "@/components/portfolio/AskPiyushAI";
 import { ProjectCard } from "@/components/portfolio/ProjectCard";
 import {
-  fetchPublishedProjects,
+  fetchPublishedProjectsStrict,
   PROJECT_CATEGORIES,
   type PortfolioProject,
   type ProjectStatus,
@@ -79,15 +80,21 @@ function ProjectsIndexPage() {
   const [sortBy, setSortBy] = useState<"featured" | "order" | "title">("featured");
 
   const {
-    data: projects = [],
+    data,
     isLoading,
+    isError,
     isFetching,
     refetch,
   } = useQuery({
     queryKey: ["portfolio-projects-public"],
-    queryFn: fetchPublishedProjects,
+    queryFn: fetchPublishedProjectsStrict,
     staleTime: 10 * 60_000,
+    retry: 1,
   });
+
+  const projects = data ?? [];
+  const hasLoadedData = data !== undefined;
+  const showInitialSkeleton = isLoading && !hasLoadedData;
 
   // Extract all unique technology tags across projects
   const allTechnologies = useMemo(() => {
@@ -175,24 +182,34 @@ function ProjectsIndexPage() {
 
             {/* Quick Metrics Bar */}
             <div className="mt-6 flex flex-wrap items-center gap-4 text-xs">
-              <div className="flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-1.5 shadow-2xs">
-                <CheckCircle2 className="h-4 w-4 text-success" />
-                <span className="font-semibold text-text">
-                  {projects.filter((p) => p.status === "Production").length} Production Deployments
-                </span>
-              </div>
-              <div className="flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-1.5 shadow-2xs">
-                <FolderGit2 className="h-4 w-4 text-accent" />
-                <span className="font-semibold text-text">
-                  {projects.length} Documented Systems
-                </span>
-              </div>
-              <div className="flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-1.5 shadow-2xs">
-                <Shield className="h-4 w-4 text-warning" />
-                <span className="font-semibold text-text">
-                  100% Real Repositories
-                </span>
-              </div>
+              {showInitialSkeleton ? (
+                <>
+                  <div className="h-8 w-44 animate-pulse rounded-md border border-border bg-surface" />
+                  <div className="h-8 w-40 animate-pulse rounded-md border border-border bg-surface" />
+                  <div className="h-8 w-40 animate-pulse rounded-md border border-border bg-surface" />
+                </>
+              ) : isError && !hasLoadedData ? null : (
+                <>
+                  <div className="flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-1.5 shadow-2xs">
+                    <CheckCircle2 className="h-4 w-4 text-success" />
+                    <span className="font-semibold text-text">
+                      {projects.filter((p) => p.status === "Production").length} Production Deployments
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-1.5 shadow-2xs">
+                    <FolderGit2 className="h-4 w-4 text-accent" />
+                    <span className="font-semibold text-text">
+                      {projects.length} Documented Systems
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-1.5 shadow-2xs">
+                    <Shield className="h-4 w-4 text-warning" />
+                    <span className="font-semibold text-text">
+                      100% Real Repositories
+                    </span>
+                  </div>
+                </>
+              )}
             </div>
           </div>
 
@@ -278,11 +295,10 @@ function ProjectsIndexPage() {
               <button
                 type="button"
                 onClick={() => setSelectedCategory("all")}
-                className={`mono rounded-full px-3 py-1 text-[10px] font-medium transition-colors cursor-pointer ${
-                  selectedCategory === "all"
-                    ? "bg-accent text-text-on-accent font-bold"
-                    : "border border-border bg-surface-muted text-text/80 hover:border-accent"
-                }`}
+                className={`mono rounded-full px-3 py-1 text-[10px] font-medium transition-colors cursor-pointer ${selectedCategory === "all"
+                  ? "bg-accent text-text-on-accent font-bold"
+                  : "border border-border bg-surface-muted text-text/80 hover:border-accent"
+                  }`}
               >
                 All ({projects.length})
               </button>
@@ -295,11 +311,10 @@ function ProjectsIndexPage() {
                     key={cat}
                     type="button"
                     onClick={() => setSelectedCategory(isSelected ? "all" : cat)}
-                    className={`mono rounded-full px-3 py-1 text-[10px] font-medium transition-colors cursor-pointer ${
-                      isSelected
-                        ? "bg-accent text-text-on-accent font-bold"
-                        : "border border-border bg-surface-muted text-text/80 hover:border-accent"
-                    }`}
+                    className={`mono rounded-full px-3 py-1 text-[10px] font-medium transition-colors cursor-pointer ${isSelected
+                      ? "bg-accent text-text-on-accent font-bold"
+                      : "border border-border bg-surface-muted text-text/80 hover:border-accent"
+                      }`}
                   >
                     {cat} ({count})
                   </button>
@@ -311,9 +326,14 @@ function ProjectsIndexPage() {
           {/* Results Summary & Refresh Button */}
           <div className="mt-8 flex items-center justify-between text-xs text-muted-foreground">
             <span>
-              Showing{" "}
-              <strong className="text-text">{filteredProjects.length}</strong> of{" "}
-              {projects.length} projects
+              {showInitialSkeleton ? (
+                <span className="inline-block h-4 w-36 animate-pulse rounded bg-surface-muted align-middle" />
+              ) : (
+                <>
+                  Showing <strong className="text-text">{filteredProjects.length}</strong> of{" "}
+                  {projects.length} projects
+                </>
+              )}
             </span>
             <button
               type="button"
@@ -322,12 +342,88 @@ function ProjectsIndexPage() {
               className="mono inline-flex items-center gap-1.5 text-xs text-accent hover:underline disabled:opacity-50 cursor-pointer"
             >
               <RefreshCw className={`h-3 w-3 ${isFetching ? "animate-spin" : ""}`} />
-              <span>Refresh Projects</span>
+              <span>{isFetching ? "Refreshing..." : "Refresh Projects"}</span>
             </button>
           </div>
 
-          {/* Projects Grid */}
-          {filteredProjects.length > 0 ? (
+          {/* Inline Error Banner during background refresh when cards already exist */}
+          {isError && hasLoadedData && (
+            <div
+              role="alert"
+              className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-danger/30 bg-danger/10 px-4 py-3 text-xs text-danger"
+            >
+              <div className="flex items-center gap-2 font-medium">
+                <AlertTriangle className="h-4 w-4 shrink-0" />
+                <span>Could not refresh projects. Showing previously loaded deployments.</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => refetch()}
+                className="mono inline-flex items-center gap-1.5 rounded border border-danger/40 bg-surface px-3 py-1 text-xs font-semibold text-danger hover:bg-danger/10 cursor-pointer"
+              >
+                <RefreshCw className="h-3 w-3" />
+                <span>Retry</span>
+              </button>
+            </div>
+          )}
+
+          {/* Projects Grid / Loading / Error / Empty States */}
+          {showInitialSkeleton ? (
+            <div
+              aria-busy="true"
+              aria-label="Loading engineering projects"
+              className="mt-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+            >
+              {[1, 2, 3, 4, 5, 6].map((idx) => (
+                <div
+                  key={idx}
+                  className="flex flex-col justify-between rounded-xl border border-border bg-surface overflow-hidden shadow-2xs animate-pulse"
+                >
+                  <div>
+                    <div className="h-[120px] w-full border-b border-border bg-surface-muted" />
+                    <div className="p-5 space-y-3">
+                      <div className="h-3 w-24 rounded bg-surface-muted" />
+                      <div className="h-5 w-4/5 rounded bg-surface-muted" />
+                      <div className="space-y-1.5 pt-1">
+                        <div className="h-3.5 w-full rounded bg-surface-muted" />
+                        <div className="h-3.5 w-5/6 rounded bg-surface-muted" />
+                      </div>
+                      <div className="flex gap-1.5 pt-2">
+                        <div className="h-7 w-20 rounded-md bg-surface-muted" />
+                        <div className="h-7 w-24 rounded-md bg-surface-muted" />
+                        <div className="h-7 w-10 rounded-md bg-surface-muted" />
+                      </div>
+                    </div>
+                  </div>
+                  <div className="border-t border-border bg-surface-muted/40 px-5 py-3 flex justify-between">
+                    <div className="h-4 w-24 rounded bg-surface-muted" />
+                    <div className="h-4 w-20 rounded bg-surface-muted" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : isError && !hasLoadedData ? (
+            <div
+              role="alert"
+              className="mt-12 rounded-xl border border-danger/30 bg-surface p-12 text-center shadow-2xs"
+            >
+              <AlertTriangle className="mx-auto h-10 w-10 text-danger mb-3" />
+              <h3 className="text-base font-bold text-text">
+                Unable to load engineering projects
+              </h3>
+              <p className="mt-1 text-xs text-muted-foreground">
+                There was a problem fetching the project catalog. Please check your connection and try again.
+              </p>
+              <button
+                type="button"
+                onClick={() => refetch()}
+                className="mono mt-4 inline-flex items-center gap-2 rounded-md bg-accent px-4 py-2 text-xs font-semibold text-text-on-accent hover:bg-accent-hover transition-colors cursor-pointer"
+              >
+                <RefreshCw className="h-3.5 w-3.5" />
+                <span>Retry</span>
+              </button>
+            </div>
+          ) : filteredProjects.length > 0 ? (
             <div className="mt-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {filteredProjects.map((project) => (
                 <ProjectCard key={project.id} project={project} />

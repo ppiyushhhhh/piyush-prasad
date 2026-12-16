@@ -11,7 +11,7 @@ export interface ArchitectureComponent {
   id: string;
   name: string;
   type:
-    "edge" | "compute" | "network" | "security" | "storage" | "database" | "observability" | "cicd";
+  "edge" | "compute" | "network" | "security" | "storage" | "database" | "observability" | "cicd";
   description: string;
   tech: string;
   details?: string;
@@ -961,6 +961,29 @@ export async function fetchPublishedProjects(): Promise<PortfolioProject[]> {
       (a, b) => a.display_order - b.display_order,
     );
   }
+}
+
+/**
+ * Strict version for the /projects index page: throws on Supabase/network failure
+ * and preserves empty arrays so loading, empty, and error/retry states are accurate.
+ */
+export async function fetchPublishedProjectsStrict(): Promise<PortfolioProject[]> {
+  const { data, error } = await supabase
+    .from("portfolio_projects")
+    .select("*")
+    .eq("is_published", true)
+    .order("display_order", { ascending: true })
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    throw new Error(error.message || "Failed to load projects");
+  }
+
+  if (!data || data.length === 0) {
+    return [];
+  }
+
+  return (data as unknown[]).map(formatDbProject);
 }
 
 /**
