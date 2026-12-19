@@ -410,7 +410,6 @@ export default function HowItRuns() {
   const [reduced, setReduced] = useState(false);
   const [tabHidden, setTabHidden] = useState(false);
   const [deployProgress, setDeployProgress] = useState(0);
-  const [phasePulse, setPhasePulse] = useState(false);
 
   const rootRef = useRef<HTMLDivElement>(null);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -492,21 +491,6 @@ export default function HowItRuns() {
 
     rafId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafId);
-  }, [step, reduced]);
-
-  // Briefly animate the active path when a phase changes, then leave it highlighted
-  useEffect(() => {
-    if (reduced) {
-      setPhasePulse(false);
-      return;
-    }
-
-    setPhasePulse(true);
-    const timer = setTimeout(() => {
-      setPhasePulse(false);
-    }, 1400);
-
-    return () => clearTimeout(timer);
   }, [step, reduced]);
 
   // Manual jump to a phase continues playback smoothly from there
@@ -860,7 +844,6 @@ export default function HowItRuns() {
           {/* ============================================================= */}
           {EDGES.map((e) => {
             const isStepActive = s === e.step;
-            const shouldAnimatePath = isStepActive && phasePulse && !reduced;
             const edgeColor = `var(--hir-edge-${e.n})`;
 
             return (
@@ -870,11 +853,11 @@ export default function HowItRuns() {
               >
                 <path
                   d={e.d}
-                  className={`hir-line ${shouldAnimatePath ? "hir-line-dash hir-line-dash-pulse" : ""}`}
+                  className="hir-line"
                   style={{
                     stroke: edgeColor,
-                    strokeWidth: isStepActive ? 2.75 : 2,
-                    opacity: isStepActive ? 1.0 : 0.55,
+                    strokeWidth: isStepActive ? 2.75 : 1.75,
+                    opacity: isStepActive ? 1.0 : 0.42,
                   }}
                   markerEnd={`url(#hir-ah-${e.n})`}
                 >
@@ -883,6 +866,50 @@ export default function HowItRuns() {
               </g>
             );
           })}
+
+          {/* Active-phase traveling pulse (unmounts immediately on phase switch, pauses offscreen, hidden for reduced motion) */}
+          {!reduced && (
+            <g key={`hir-pulses-${s}`} aria-hidden="true" style={{ pointerEvents: "none" }}>
+              {EDGES.filter((e) => e.step === s).map((e) => {
+                const edgeColor = `var(--hir-edge-${e.n})`;
+                const delayMap: Record<number, number> = {
+                  1: 0,
+                  2: 0.35,
+                  3: 0.7,
+                  4: 0,
+                  5: 0.45, // Branch from Terraform
+                  6: 0.45, // Branch from Terraform
+                  7: 0,
+                  8: 0.55,
+                  9: 0,
+                  10: 0.55,
+                  11: 0.85,
+                  12: 0.15,
+                  13: 0.5,
+                  14: 0.2,
+                  15: 0.55, // Branch from PDF Report Generator
+                  16: 0.35,
+                  17: 0.55, // Branch from PDF Report Generator
+                };
+                const delay = delayMap[e.n] ?? 0;
+                const playState = visible && !tabHidden ? "running" : "paused";
+
+                return (
+                  <path
+                    key={`pulse-${s}-${e.n}`}
+                    d={e.d}
+                    pathLength={100}
+                    className="hir-pulse-seg"
+                    style={{
+                      stroke: edgeColor,
+                      animationDelay: `${delay}s`,
+                      animationPlayState: playState,
+                    }}
+                  />
+                );
+              })}
+            </g>
+          )}
 
           {/* ============================================================= */}
           {/* 4. CONNECTOR LABELS (With background pill to prevent line bleed) */}
@@ -1007,24 +1034,30 @@ const CSS = `
   --hir-border:var(--border,#E5E5DF); --hir-acc:var(--accent-teal,#0F766E); --hir-acc-soft:#E4F2F0;
   --hir-ok:#16A34A; --hir-on:#FFFFFF; --hir-line-inactive:#64748B;
 
-  /* Distinct stable colors for each edge connection (1-17) */
+  /* Semantic color-coding by data/flow type:
+     Blue (#2563EB)   - Git push, CI build, security scan (1-3)
+     Teal (#0F766E)   - Terraform AWS Network & IAM, EC2 (4-6)
+     Purple (#7C3AED) - Deployment triggers & Ansible SSH (7-8)
+     Orange (#B45309) - HTTPS traffic, reverse proxy, DB queries (9-11)
+     Green (#15803D)  - Metrics, Grafana dashboards, CloudWatch telemetry (12, 13, 16)
+     Rose (#BE185D)   - Scheduled PDF reports, S3 archives, email alerts (14, 15, 17) */
   --hir-edge-1: #2563EB;
-  --hir-edge-2: #7C3AED;
-  --hir-edge-3: #059669;
-  --hir-edge-4: #D97706;
-  --hir-edge-5: #0D9488;
-  --hir-edge-6: #DC2626;
-  --hir-edge-7: #9333EA;
-  --hir-edge-8: #0284C7;
-  --hir-edge-9: #4F46E5;
-  --hir-edge-10: #0891B2;
-  --hir-edge-11: #16A34A;
-  --hir-edge-12: #EA580C;
-  --hir-edge-13: #C026D3;
-  --hir-edge-14: #B45309;
-  --hir-edge-15: #3B82F6;
-  --hir-edge-16: #14B8A6;
-  --hir-edge-17: #E11D48;
+  --hir-edge-2: #2563EB;
+  --hir-edge-3: #2563EB;
+  --hir-edge-4: #0F766E;
+  --hir-edge-5: #0F766E;
+  --hir-edge-6: #0F766E;
+  --hir-edge-7: #7C3AED;
+  --hir-edge-8: #7C3AED;
+  --hir-edge-9: #B45309;
+  --hir-edge-10: #B45309;
+  --hir-edge-11: #B45309;
+  --hir-edge-12: #15803D;
+  --hir-edge-13: #15803D;
+  --hir-edge-14: #BE185D;
+  --hir-edge-15: #BE185D;
+  --hir-edge-16: #15803D;
+  --hir-edge-17: #BE185D;
 
   background:var(--hir-bg); border:1px solid var(--hir-border); border-radius:14px; padding:22px 22px 18px;
   color:var(--hir-text); width:100%; box-sizing:border-box; overflow:hidden;
@@ -1159,25 +1192,29 @@ const CSS = `
 .hir-tile{fill:var(--hir-surf);stroke:var(--hir-border);stroke-width:1}
 .hir-tile-img{fill:var(--hir-bg)}
 
-/* Connector Lines: Brief pulse on active path when phase changes, then static highlight */
+/* Connector Lines: Semantic colors always visible; active phase strengthened, others gently dimmed */
 .hir-line{
   fill:none;
   stroke-linecap:round;
   stroke-linejoin:round;
-  transition:stroke-width .3s ease, opacity .3s ease;
+  transition:stroke-width .25s ease, opacity .25s ease;
 }
-.hir-line-dash{
-  stroke-dasharray:8 6;
-  stroke-dashoffset:0;
+.hir-pulse-seg{
+  fill:none;
+  stroke-width:4.5;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  stroke-dasharray:22 178;
+  stroke-dashoffset:22;
+  opacity:0;
+  animation:hir-pulse-travel 2.3s cubic-bezier(0.35, 0, 0.25, 1) infinite;
 }
-.hir-line-dash-pulse{
-  animation:hir-dash-flow 0.7s linear 2;
-}
-
-/* Moving dashes: Decreasing dashoffset moves dashes forward from source to destination */
-@keyframes hir-dash-flow{
-  from{stroke-dashoffset:0}
-  to{stroke-dashoffset:-14}
+@keyframes hir-pulse-travel{
+  0%{stroke-dashoffset:22;opacity:0}
+  8%{opacity:1}
+  58%{stroke-dashoffset:-102;opacity:1}
+  65%{stroke-dashoffset:-102;opacity:0}
+  100%{stroke-dashoffset:-102;opacity:0}
 }
 
 .hir-arrow{
@@ -1261,7 +1298,8 @@ const CSS = `
 @media (prefers-reduced-motion:reduce){
   .hir-dim{opacity:1}
   .hir-off{opacity:1}
-  .hir-line-dash{
+  .hir-pulse-seg{
+    display:none !important;
     animation:none !important;
   }
   .hir-pulse-ring{

@@ -381,10 +381,10 @@ export function Footer() {
             RESERVED
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+          <div className="flex flex-wrap items-center justify-center sm:justify-end gap-2.5 sm:gap-3">
             {/* AWS Logo Tile */}
             <span
-              className="inline-flex h-9 min-w-9 items-center justify-center rounded-xs border border-border bg-surface px-2 shadow-2xs"
+              className="inline-flex h-9 w-12 items-center justify-center rounded-xs border border-border bg-surface px-2 shadow-2xs"
               title="Amazon Web Services"
             >
               <img
@@ -392,7 +392,7 @@ export function Footer() {
                 alt="Amazon Web Services"
                 width={36}
                 height={23}
-                className="h-[22px] sm:h-6 w-auto object-contain dark:hidden"
+                className="h-auto w-auto max-h-[22px] sm:max-h-6 max-w-full object-contain dark:hidden"
                 loading="lazy"
               />
               <img
@@ -400,52 +400,52 @@ export function Footer() {
                 alt="Amazon Web Services"
                 width={36}
                 height={23}
-                className="hidden h-[22px] sm:h-6 w-auto object-contain dark:block"
+                className="hidden h-auto w-auto max-h-[22px] sm:max-h-6 max-w-full object-contain dark:block"
                 loading="lazy"
               />
             </span>
 
-            {/* Ubuntu Logo Tile */}
+            {/* Microsoft Azure Logo Tile */}
             <span
-              className="inline-flex h-9 min-w-9 items-center justify-center rounded-xs border border-border bg-surface px-2 shadow-2xs"
-              title="Ubuntu"
+              className="inline-flex h-9 w-12 items-center justify-center rounded-xs border border-border bg-surface px-2 shadow-2xs"
+              title="Microsoft Azure"
             >
               <img
-                src="/tech-logos/ubuntu.svg"
-                alt="Ubuntu"
+                src="/tech-logos/azure.svg"
+                alt="Microsoft Azure"
                 width={24}
-                height={23}
-                className="h-[22px] sm:h-6 w-auto object-contain"
+                height={24}
+                className="h-auto w-auto max-h-[22px] sm:max-h-6 max-w-full object-contain"
                 loading="lazy"
               />
             </span>
 
-            {/* Docker Logo Tile */}
+            {/* Google Cloud Logo Tile */}
             <span
-              className="inline-flex h-9 min-w-9 items-center justify-center rounded-xs border border-border bg-surface px-2 shadow-2xs"
-              title="Docker"
+              className="inline-flex h-9 w-12 items-center justify-center rounded-xs border border-border bg-surface px-2 shadow-2xs"
+              title="Google Cloud"
             >
               <img
-                src="/tech-logos/docker.svg"
-                alt="Docker"
-                width={33}
+                src="/tech-logos/google-cloud.svg"
+                alt="Google Cloud"
+                width={24}
                 height={24}
-                className="h-[22px] sm:h-6 w-auto object-contain"
+                className="h-auto w-auto max-h-[22px] sm:max-h-6 max-w-full object-contain"
                 loading="lazy"
               />
             </span>
 
-            {/* NGINX Logo Tile */}
+            {/* DigitalOcean Logo Tile */}
             <span
-              className="inline-flex h-9 min-w-9 items-center justify-center rounded-xs border border-border bg-surface px-2 shadow-2xs"
-              title="NGINX"
+              className="inline-flex h-9 w-12 items-center justify-center rounded-xs border border-border bg-surface px-2 shadow-2xs"
+              title="DigitalOcean"
             >
               <img
-                src="/tech-logos/nginx.svg"
-                alt="NGINX"
-                width={21}
+                src="/tech-logos/digitalocean.svg"
+                alt="DigitalOcean"
+                width={24}
                 height={24}
-                className="h-[22px] sm:h-6 w-auto object-contain"
+                className="h-auto w-auto max-h-[22px] sm:max-h-6 max-w-full object-contain"
                 loading="lazy"
               />
             </span>
