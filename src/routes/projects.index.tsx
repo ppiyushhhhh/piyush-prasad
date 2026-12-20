@@ -26,7 +26,7 @@ import { CustomCursor } from "@/components/portfolio/CustomCursor";
 import { AskPiyushAI } from "@/components/portfolio/AskPiyushAI";
 import { ProjectCard } from "@/components/portfolio/ProjectCard";
 import {
-  fetchPublishedProjectsStrict,
+  fetchPublishedProjects,
   PROJECT_CATEGORIES,
   type PortfolioProject,
   type ProjectStatus,
@@ -87,7 +87,7 @@ function ProjectsIndexPage() {
     refetch,
   } = useQuery({
     queryKey: ["portfolio-projects-public"],
-    queryFn: fetchPublishedProjectsStrict,
+    queryFn: fetchPublishedProjects,
     staleTime: 10 * 60_000,
     retry: 1,
   });

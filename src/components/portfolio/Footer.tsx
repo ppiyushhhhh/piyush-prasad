@@ -381,15 +381,15 @@ export function Footer() {
             RESERVED
           </div>
 
-          <div className="flex flex-wrap items-center justify-center sm:justify-end gap-2.5 sm:gap-3">
+          <div className="flex flex-wrap sm:flex-nowrap items-center justify-center sm:justify-end gap-2.5 sm:gap-3">
             {/* AWS Logo Tile */}
             <span
-              className="inline-flex h-9 w-12 items-center justify-center rounded-xs border border-border bg-surface px-2 shadow-2xs"
+              className="inline-flex h-9 w-12 shrink-0 items-center justify-center rounded-xs border border-border bg-surface px-2 shadow-2xs"
               title="Amazon Web Services"
             >
               <img
                 src="/tech-logos/aws.svg"
-                alt="Amazon Web Services"
+                alt="Amazon Web Services logo"
                 width={36}
                 height={23}
                 className="h-auto w-auto max-h-[22px] sm:max-h-6 max-w-full object-contain dark:hidden"
@@ -397,7 +397,7 @@ export function Footer() {
               />
               <img
                 src="/tech-logos/aws-dark.svg"
-                alt="Amazon Web Services"
+                alt="Amazon Web Services logo"
                 width={36}
                 height={23}
                 className="hidden h-auto w-auto max-h-[22px] sm:max-h-6 max-w-full object-contain dark:block"
@@ -407,12 +407,12 @@ export function Footer() {
 
             {/* Microsoft Azure Logo Tile */}
             <span
-              className="inline-flex h-9 w-12 items-center justify-center rounded-xs border border-border bg-surface px-2 shadow-2xs"
+              className="inline-flex h-9 w-12 shrink-0 items-center justify-center rounded-xs border border-border bg-surface px-2 shadow-2xs"
               title="Microsoft Azure"
             >
               <img
                 src="/tech-logos/azure.svg"
-                alt="Microsoft Azure"
+                alt="Microsoft Azure logo"
                 width={24}
                 height={24}
                 className="h-auto w-auto max-h-[22px] sm:max-h-6 max-w-full object-contain"
@@ -420,31 +420,46 @@ export function Footer() {
               />
             </span>
 
-            {/* Google Cloud Logo Tile */}
+            {/* Linux (Tux) Logo Tile */}
             <span
-              className="inline-flex h-9 w-12 items-center justify-center rounded-xs border border-border bg-surface px-2 shadow-2xs"
-              title="Google Cloud"
+              className="inline-flex h-9 w-12 shrink-0 items-center justify-center rounded-xs border border-border bg-surface px-2 shadow-2xs"
+              title="Linux"
             >
               <img
-                src="/tech-logos/google-cloud.svg"
-                alt="Google Cloud"
-                width={24}
+                src="/tech-logos/linux.svg"
+                alt="Linux Tux penguin logo"
+                width={21}
                 height={24}
                 className="h-auto w-auto max-h-[22px] sm:max-h-6 max-w-full object-contain"
                 loading="lazy"
               />
             </span>
 
-            {/* DigitalOcean Logo Tile */}
+            {/* Terraform Logo Tile */}
             <span
-              className="inline-flex h-9 w-12 items-center justify-center rounded-xs border border-border bg-surface px-2 shadow-2xs"
-              title="DigitalOcean"
+              className="inline-flex h-9 w-12 shrink-0 items-center justify-center rounded-xs border border-border bg-surface px-2 shadow-2xs"
+              title="Terraform"
             >
               <img
-                src="/tech-logos/digitalocean.svg"
-                alt="DigitalOcean"
-                width={24}
+                src="/tech-logos/terraform.svg"
+                alt="Terraform logo"
+                width={21}
                 height={24}
+                className="h-auto w-auto max-h-[22px] sm:max-h-6 max-w-full object-contain"
+                loading="lazy"
+              />
+            </span>
+
+            {/* GitHub Octocat Logo Tile */}
+            <span
+              className="inline-flex h-9 w-12 shrink-0 items-center justify-center rounded-xs border border-border bg-surface px-2 shadow-2xs"
+              title="GitHub"
+            >
+              <img
+                src="/tech-logos/github.svg"
+                alt="GitHub Octocat logo"
+                width={24}
+                height={23}
                 className="h-auto w-auto max-h-[22px] sm:max-h-6 max-w-full object-contain"
                 loading="lazy"
               />
@@ -454,7 +469,7 @@ export function Footer() {
             <button
               type="button"
               onClick={scrollToTop}
-              className="ml-1 sm:ml-2 inline-flex items-center gap-1 border border-border bg-surface px-3 py-1.5 text-xs font-bold text-text transition-all hover:border-accent hover:text-accent shadow-2xs cursor-pointer"
+              className="ml-1 sm:ml-2 inline-flex shrink-0 items-center gap-1 border border-border bg-surface px-3 py-1.5 text-xs font-bold text-text transition-all hover:border-accent hover:text-accent shadow-2xs cursor-pointer"
               title="Back to Top"
               aria-label="Back to top"
             >
