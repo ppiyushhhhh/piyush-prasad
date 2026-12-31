@@ -59,28 +59,39 @@ export function AskPiyushAI() {
               initial={{ scale: 0.8, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               whileHover={shouldReduceMotion ? {} : { scale: 1.05 }}
-              whileTap={shouldReduceMotion ? {} : { scale: 0.95 }}
+              whileTap={shouldReduceMotion ? {} : { scale: 0.96 }}
               transition={{ duration: 0.2 }}
-              className="group relative flex h-14 w-14 items-center justify-center rounded-full border border-[#111111] bg-[#111111] text-white shadow-[0_8px_24px_-4px_rgba(0,0,0,0.45)] transition-colors hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2"
+              className="group relative flex h-14 w-14 items-center justify-center rounded-full border border-[#141414] bg-[#141414] text-white shadow-md transition-colors hover:bg-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2 cursor-pointer"
             >
-              {/* Online Pulse Indicator Badge */}
-              <span className="absolute -top-0.5 -right-0.5 flex h-3.5 w-3.5">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success opacity-75" />
-                <span className="relative inline-flex h-3.5 w-3.5 rounded-full border-2 border-[#111111] bg-success" />
-              </span>
+              {/* Subtle Static Online Status Indicator */}
+              <span
+                aria-hidden="true"
+                className="absolute top-0 right-0 h-3 w-3 rounded-full border-2 border-[#141414] bg-success"
+              />
 
               {/* Terminal / Assistant Icon */}
               <div className="flex items-center justify-center">
-                <Terminal className="h-5 w-5 text-white transition-transform duration-200 group-hover:scale-110" />
+                <Terminal className="h-5 w-5 text-white transition-transform duration-200 group-hover:scale-105" />
               </div>
             </motion.button>
           </div>
         )}
       </AnimatePresence>
 
-      {/* Floating Chat Panel */}
+      {/* Floating Chat Panel with clean loading indicator */}
       {open && (
-        <Suspense fallback={null}>
+        <Suspense
+          fallback={
+            <div
+              role="status"
+              aria-label="Loading AI assistant"
+              className="fixed right-4 bottom-4 sm:right-6 sm:bottom-6 z-[60] flex items-center gap-2.5 rounded-[10px] border border-border bg-surface px-4 py-3 text-xs font-medium text-text shadow-lg"
+            >
+              <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-accent border-t-transparent" />
+              <span>Opening Piyush AI…</span>
+            </div>
+          }
+        >
           <ChatPanel onClose={() => setOpen(false)} />
         </Suspense>
       )}

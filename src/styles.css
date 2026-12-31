@@ -104,23 +104,23 @@
 
 :root {
   color-scheme: light;
-  --radius: 0.25rem;
+  --radius: 0.5rem;
 
-  /* Restored Original Warm Off-White Page Background & Cobalt Blue Accent */
+  /* Editorial Light Theme Design Tokens */
   --background: #FAF9F6;
-  --foreground: #121316;
+  --foreground: #141414;
   --surface: #FFFFFF;
-  --surface-muted: #F3F3ED;
-  --text: #121316;
-  --text-muted: #5A5C66;
-  --border: #E5E5DF;
-  --accent: #1A4BFF;
-  --accent-hover: #1439CC;
+  --surface-muted: #F3F3EE;
+  --text: #141414;
+  --text-muted: #575D68;
+  --border: #E4E4DF;
+  --accent: #2454FF;
+  --accent-hover: #1C43D6;
   --accent-soft: #EEF2FF;
   --text-on-accent: #FFFFFF;
   --highlight: #F59E0B;
 
-  --success: #16A34A;
+  --success: #15803D;
   --warning: #D97706;
   --danger: #DC2626;
   --info: #0284C7;

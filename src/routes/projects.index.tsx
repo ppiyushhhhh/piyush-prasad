@@ -22,7 +22,6 @@ import {
 import { Navigation } from "@/components/portfolio/Navigation";
 import { Footer } from "@/components/portfolio/Footer";
 import { CommandPalette } from "@/components/portfolio/CommandPalette";
-import { CustomCursor } from "@/components/portfolio/CustomCursor";
 import { AskPiyushAI } from "@/components/portfolio/AskPiyushAI";
 import { ProjectCard } from "@/components/portfolio/ProjectCard";
 import {
@@ -79,20 +78,14 @@ function ProjectsIndexPage() {
   const [selectedStatus, setSelectedStatus] = useState<string>("all");
   const [sortBy, setSortBy] = useState<"featured" | "order" | "title">("featured");
 
-  const {
-    data,
-    isLoading,
-    isError,
-    isFetching,
-    refetch,
-  } = useQuery({
+  const { data, isLoading, isError, isFetching, refetch } = useQuery({
     queryKey: ["portfolio-projects-public"],
     queryFn: fetchPublishedProjects,
     staleTime: 10 * 60_000,
     retry: 1,
   });
 
-  const projects = data ?? [];
+  const projects = useMemo(() => data ?? [], [data]);
   const hasLoadedData = data !== undefined;
   const showInitialSkeleton = isLoading && !hasLoadedData;
 
@@ -153,7 +146,6 @@ function ProjectsIndexPage() {
 
   return (
     <div className="relative min-h-screen bg-background text-text selection:bg-accent selection:text-text-on-accent">
-      <CustomCursor />
       <Navigation />
 
       <main className="relative z-10 pt-28 pb-24">
@@ -193,7 +185,8 @@ function ProjectsIndexPage() {
                   <div className="flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-1.5 shadow-2xs">
                     <CheckCircle2 className="h-4 w-4 text-success" />
                     <span className="font-semibold text-text">
-                      {projects.filter((p) => p.status === "Production").length} Production Deployments
+                      {projects.filter((p) => p.status === "Production").length} Production
+                      Deployments
                     </span>
                   </div>
                   <div className="flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-1.5 shadow-2xs">
@@ -204,9 +197,7 @@ function ProjectsIndexPage() {
                   </div>
                   <div className="flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-1.5 shadow-2xs">
                     <Shield className="h-4 w-4 text-warning" />
-                    <span className="font-semibold text-text">
-                      100% Real Repositories
-                    </span>
+                    <span className="font-semibold text-text">100% Real Repositories</span>
                   </div>
                 </>
               )}
@@ -295,10 +286,11 @@ function ProjectsIndexPage() {
               <button
                 type="button"
                 onClick={() => setSelectedCategory("all")}
-                className={`mono rounded-full px-3 py-1 text-[10px] font-medium transition-colors cursor-pointer ${selectedCategory === "all"
-                  ? "bg-accent text-text-on-accent font-bold"
-                  : "border border-border bg-surface-muted text-text/80 hover:border-accent"
-                  }`}
+                className={`mono rounded-full px-3 py-1 text-[10px] font-medium transition-colors cursor-pointer ${
+                  selectedCategory === "all"
+                    ? "bg-accent text-text-on-accent font-bold"
+                    : "border border-border bg-surface-muted text-text/80 hover:border-accent"
+                }`}
               >
                 All ({projects.length})
               </button>
@@ -311,10 +303,11 @@ function ProjectsIndexPage() {
                     key={cat}
                     type="button"
                     onClick={() => setSelectedCategory(isSelected ? "all" : cat)}
-                    className={`mono rounded-full px-3 py-1 text-[10px] font-medium transition-colors cursor-pointer ${isSelected
-                      ? "bg-accent text-text-on-accent font-bold"
-                      : "border border-border bg-surface-muted text-text/80 hover:border-accent"
-                      }`}
+                    className={`mono rounded-full px-3 py-1 text-[10px] font-medium transition-colors cursor-pointer ${
+                      isSelected
+                        ? "bg-accent text-text-on-accent font-bold"
+                        : "border border-border bg-surface-muted text-text/80 hover:border-accent"
+                    }`}
                   >
                     {cat} ({count})
                   </button>
@@ -408,11 +401,10 @@ function ProjectsIndexPage() {
               className="mt-12 rounded-xl border border-danger/30 bg-surface p-12 text-center shadow-2xs"
             >
               <AlertTriangle className="mx-auto h-10 w-10 text-danger mb-3" />
-              <h3 className="text-base font-bold text-text">
-                Unable to load engineering projects
-              </h3>
+              <h3 className="text-base font-bold text-text">Unable to load engineering projects</h3>
               <p className="mt-1 text-xs text-muted-foreground">
-                There was a problem fetching the project catalog. Please check your connection and try again.
+                There was a problem fetching the project catalog. Please check your connection and
+                try again.
               </p>
               <button
                 type="button"
@@ -432,9 +424,7 @@ function ProjectsIndexPage() {
           ) : (
             <div className="mt-12 rounded-xl border border-dashed border-border bg-surface p-12 text-center">
               <FolderGit2 className="mx-auto h-10 w-10 text-muted-foreground/60 mb-3" />
-              <h3 className="text-base font-bold text-text">
-                No matching engineering projects
-              </h3>
+              <h3 className="text-base font-bold text-text">No matching engineering projects</h3>
               <p className="mt-1 text-xs text-muted-foreground">
                 Try adjusting your search query, clearing filters, or switching categories.
               </p>

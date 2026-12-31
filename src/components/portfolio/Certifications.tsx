@@ -219,19 +219,42 @@ export function Certifications() {
     }
   }
 
-  const displayedCerts = showAllCerts ? CERTS_DATA : CERTS_DATA.slice(0, 5);
+  // Prioritize: 1. AWS & cloud credentials -> 2. DevOps & technical -> 3. Additional learning
+  const prioritizedCerts = useMemo(() => {
+    const getPriority = (cert: (typeof CERTS_DATA)[number]) => {
+      const text = `${cert.name} ${cert.issuer}`.toLowerCase();
+      if (text.includes("aws") || text.includes("amazon web services")) return 0;
+      if (
+        text.includes("devops") ||
+        text.includes("docker") ||
+        text.includes("ubuntu") ||
+        text.includes("linux") ||
+        text.includes("github") ||
+        text.includes("dns")
+      ) {
+        return 1;
+      }
+      return 2;
+    };
+    return [...CERTS_DATA].sort((a, b) => getPriority(a) - getPriority(b));
+  }, []);
+
+  const INITIAL_CERT_LIMIT = 4;
+  const displayedCerts = showAllCerts
+    ? prioritizedCerts
+    : prioritizedCerts.slice(0, INITIAL_CERT_LIMIT);
 
   return (
     <section
       id="certifications"
-      className="relative border-b border-border bg-surface-muted py-12 md:py-16 scroll-mt-24"
+      className="relative border-b border-border bg-surface-muted/60 py-12 md:py-16 scroll-mt-24"
     >
-      <div className="mx-auto max-w-[1400px] px-6 md:px-10">
+      <div className="mx-auto max-w-[1280px] px-4 sm:px-6 md:px-10">
         <SectionHeader
-          n="04"
+          n="05"
           label="CREDENTIALS & EDUCATION"
           title="Certifications & Education"
-          description="Verified professional certifications in cloud architecture, containerization, Linux systems, and foundational academic background."
+          description="Verified professional certifications in AWS cloud, Linux, containerization, and academic background."
         />
 
         {/* 2-Column Editorial Grid on Desktop */}
@@ -292,25 +315,23 @@ export function Certifications() {
                         {cert.name}
                       </div>
                     )}
-                    <div className="mono mt-1 text-xs text-cobalt font-medium">
-                      {cert.issuer}
-                    </div>
+                    <div className="mono mt-1 text-xs text-cobalt font-medium">{cert.issuer}</div>
                   </div>
                 </div>
               ))}
             </div>
 
-            {CERTS_DATA.length > 5 && (
+            {prioritizedCerts.length > INITIAL_CERT_LIMIT && (
               <button
                 type="button"
                 onClick={() => setShowAllCerts(!showAllCerts)}
                 aria-expanded={showAllCerts}
-                className="mono mt-5 inline-flex items-center gap-2 border border-border bg-surface px-4 py-2.5 text-xs sm:text-sm font-semibold text-cobalt transition-all hover:border-cobalt hover:bg-surface-muted cursor-pointer shadow-2xs"
+                className="mt-5 inline-flex min-h-[44px] items-center gap-2 rounded-[6px] border border-border bg-surface px-4 py-2 text-xs sm:text-sm font-semibold text-accent transition-colors hover:border-accent hover:bg-surface-muted cursor-pointer shadow-2xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
               >
                 <span>
                   {showAllCerts
-                    ? "SHOW FEWER CREDENTIALS"
-                    : `VIEW ALL (${CERTS_DATA.length}) CREDENTIALS`}
+                    ? "Show Fewer Certifications"
+                    : `View All Certifications (${prioritizedCerts.length})`}
                 </span>
                 <span className="text-carbon/40">{showAllCerts ? "↑" : "↓"}</span>
               </button>
@@ -641,7 +662,7 @@ export function Certifications() {
       <Dialog open={!!selectedBadge} onOpenChange={(open) => !open && setSelectedBadge(null)}>
         <DialogContent
           showCloseButton={false}
-          className="cert-modal flex flex-col gap-0 overflow-hidden max-w-2xl w-[calc(100vw-16px)] sm:w-[calc(100vw-32px)] max-h-[calc(100dvh-16px)] sm:max-h-[calc(100dvh-32px)] bg-surface p-0 border border-border rounded-none sm:rounded-none shadow-xl"
+          className="cert-modal flex flex-col gap-0 overflow-hidden max-w-2xl w-[calc(100vw-16px)] sm:w-[calc(100vw-32px)] max-h-[min(90dvh,calc(100dvh-16px))] sm:max-h-[min(90dvh,calc(100dvh-32px))] bg-surface p-0 border border-border rounded-[10px] shadow-xl"
         >
           {selectedBadge && (
             <>

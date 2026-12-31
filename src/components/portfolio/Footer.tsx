@@ -100,7 +100,7 @@ export function Footer() {
         }}
       />
 
-      <div className="relative mx-auto max-w-[1400px] px-6 md:px-10">
+      <div className="relative mx-auto max-w-[1280px] px-4 sm:px-6 md:px-10">
         {/* Main Footer Grid */}
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-8 pb-10 border-b border-border/80">
           {/* Identity & Bio Column */}

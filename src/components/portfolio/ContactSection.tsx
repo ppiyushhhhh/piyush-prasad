@@ -27,12 +27,15 @@ export function ContactSection() {
   };
 
   return (
-    <section id="contact" className="relative border-b border-border bg-background py-12 md:py-16 scroll-mt-20">
-      <div className="mx-auto max-w-[1240px] px-6 md:px-10">
+    <section
+      id="contact"
+      className="relative border-b border-border bg-background py-12 md:py-16 scroll-mt-20"
+    >
+      <div className="mx-auto max-w-[1280px] px-4 sm:px-6 md:px-10">
         {/* Section Heading Bar */}
         <div className="mb-8 md:mb-10 border-b border-border pb-6">
           <div className="mono mb-3 flex items-center gap-3 text-xs font-medium text-text-muted">
-            <span className="font-bold text-accent">05</span>
+            <span className="font-bold text-accent">06</span>
             <span className="text-text-muted/40">/</span>
             <span className="tracking-[0.16em] text-text uppercase">GET IN TOUCH</span>
             <span className="ml-3 h-px flex-1 bg-border" />
@@ -40,34 +43,35 @@ export function ContactSection() {
 
           <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-xl">
-              <h2 className="display heading-section text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-text uppercase leading-tight">
-                LET&apos;S BUILD SOMETHING GREAT
+              <h2 className="heading-section font-bold tracking-tight text-text leading-tight">
+                Let&apos;s work together.
               </h2>
             </div>
-            <p className="max-w-md lg:max-w-lg text-sm sm:text-base leading-relaxed text-text-muted measure-readable">
-              Available for Cloud, DevOps, and DevSecOps engineering roles. Open to discussing infrastructure projects, automated deployment pipelines, and observability systems.
+            <p className="max-w-md lg:max-w-lg text-base leading-relaxed text-text-muted measure-readable">
+              Available for Cloud Engineering, DevOps and infrastructure automation opportunities.
             </p>
           </div>
         </div>
 
-        {/* Balanced Two-Column Layout: Left (55%) Form, Right (45%) Information */}
+        {/* Two-Column Layout: Mobile shows direct contact options before the form; Desktop shows Form (left) + Direct Contact (right) */}
         <div className="grid grid-cols-1 lg:grid-cols-[55%_1fr] gap-6 lg:gap-8 items-start">
-          {/* Left Column (55%): Contact Form Card */}
-          <div className="border border-border bg-surface p-5 sm:p-6 shadow-2xs rounded-xs">
+          {/* Contact Form Card (2nd on mobile, 1st on desktop) */}
+          <div className="order-2 lg:order-1 rounded-[10px] border border-border bg-surface p-5 sm:p-6 shadow-2xs">
             <div className="border-b border-border pb-4">
               <h3 className="heading-card text-xl sm:text-2xl font-bold text-text tracking-tight">
                 Start a Conversation
               </h3>
               <p className="mt-1 text-xs sm:text-sm text-text-muted leading-relaxed">
-                Fill out the form below to connect directly with Piyush. Messages are delivered to the primary inbox.
+                Fill out the form below to connect directly with Piyush. Messages are delivered to
+                the primary inbox.
               </p>
             </div>
 
             <ContactForm />
           </div>
 
-          {/* Right Column (45%): Aligned Contact Information Cards */}
-          <div className="space-y-3.5">
+          {/* Direct Contact Cards (1st on mobile, 2nd on desktop) */}
+          <div className="order-1 lg:order-2 space-y-3.5">
             {/* Card 1 — Primary Email */}
             <div className="border border-border bg-surface p-4 sm:p-5 shadow-2xs rounded-xs">
               <div className="mono flex items-center justify-between text-xs text-text-muted uppercase tracking-wider mb-2">

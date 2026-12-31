@@ -4,12 +4,7 @@ import { Github, ArrowUpRight } from "lucide-react";
 import type { PortfolioProject } from "@/lib/portfolio-projects";
 import { STATUS_STYLES } from "@/lib/portfolio-projects";
 import { resolveLogo } from "@/lib/tech-logo-registry";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 interface ProjectCardProps {
   project: PortfolioProject;
@@ -30,17 +25,19 @@ export function ProjectCard({ project, className = "" }: ProjectCardProps) {
   // Resolve top 4 technology logos for the branded fallback banner
   const bannerLogos = project.technologies
     .map((tech) => ({ tech, logo: resolveLogo(tech) }))
-    .filter((item): item is { tech: string; logo: NonNullable<typeof item.logo> } => item.logo !== null)
+    .filter(
+      (item): item is { tech: string; logo: NonNullable<typeof item.logo> } => item.logo !== null,
+    )
     .slice(0, 4);
 
-  // Maximum of 3 chips in primary row so they never wrap into multiple rows, with +N displaying remainder
-  const maxPrimaryChips = 3;
+  // Maximum of 4 visible technology badges, with +N expanding/showing remainder
+  const maxPrimaryChips = 4;
   const displayTechs = project.technologies.slice(0, maxPrimaryChips);
   const remainingTechs = project.technologies.slice(maxPrimaryChips);
 
   return (
     <article
-      className={`group relative flex flex-col justify-between h-full overflow-hidden rounded-xl border border-border bg-surface shadow-2xs hover:border-accent/60 hover:shadow-md transition-all duration-200 ${className}`}
+      className={`group relative flex flex-col justify-between h-full overflow-hidden rounded-[10px] border border-border bg-surface shadow-2xs hover:-translate-y-0.5 hover:border-accent/60 hover:shadow-md transition-all duration-200 ${className}`}
     >
       <div className="flex flex-col flex-1">
         {/* Top Media / Logo Area (Fixed 120px height) */}
@@ -108,20 +105,19 @@ export function ProjectCard({ project, className = "" }: ProjectCardProps) {
         {/* Card Body */}
         <div className="p-5 flex-1 flex flex-col justify-between">
           <div>
-            {/* Category Subtitle */}
-            <span className="mono text-xs font-bold uppercase tracking-wider text-accent block mb-1.5">
-              {project.category}
-            </span>
-
-            {/* Title (Fluid Card Heading: 18-24px, wrapped cleanly, line-clamp-2 prevents overflowing) */}
-            <h3 className="heading-card font-bold text-text line-clamp-2 leading-snug group-hover:text-accent transition-colors min-h-[2.5rem]">
-              <Link to="/projects/$slug" params={{ slug: project.slug }}>
+            {/* Title (Fluid Card Heading, clickable, wraps cleanly without clipping) */}
+            <h3 className="heading-card font-bold text-text leading-snug group-hover:text-accent transition-colors">
+              <Link
+                to="/projects/$slug"
+                params={{ slug: project.slug }}
+                className="hover:underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-[4px]"
+              >
                 {project.title}
               </Link>
             </h3>
 
             {/* Three-line Description */}
-            <p className="mt-2 text-sm text-muted-foreground leading-relaxed line-clamp-3 min-h-[4rem]">
+            <p className="mt-2.5 text-sm text-muted-foreground leading-relaxed line-clamp-3">
               {project.short_description}
             </p>
           </div>
@@ -205,23 +201,24 @@ export function ProjectCard({ project, className = "" }: ProjectCardProps) {
             href={project.repository_url}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center justify-center h-8 w-8 rounded-md border border-border bg-surface text-text-muted hover:text-accent hover:border-accent transition-colors shadow-2xs"
+            className="inline-flex items-center gap-1.5 rounded-[6px] border border-border bg-surface px-2.5 py-1.5 text-xs font-medium text-text-muted hover:text-accent hover:border-accent transition-colors shadow-2xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             title={`View ${project.title} on GitHub`}
             aria-label={`View ${project.title} on GitHub`}
           >
-            <Github className="h-4 w-4" />
+            <Github className="h-3.5 w-3.5" />
+            <span>Code</span>
           </a>
         ) : (
-          <div className="h-8 w-8" />
+          <div className="h-8" />
         )}
 
         {/* View Case Study CTA */}
         <Link
           to="/projects/$slug"
           params={{ slug: project.slug }}
-          className="mono inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-accent hover:text-accent-hover transition-colors uppercase tracking-wider group/link"
+          className="inline-flex items-center gap-1.5 rounded-[6px] px-2.5 py-1.5 text-xs sm:text-sm font-semibold text-accent hover:bg-accent-soft transition-colors group/link focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
         >
-          <span>VIEW CASE STUDY</span>
+          <span>View Case Study</span>
           <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5" />
         </Link>
       </div>

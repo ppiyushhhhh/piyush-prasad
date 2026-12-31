@@ -72,21 +72,151 @@ type Node = {
 
 const NODES: Node[] = [
   // Tier 1: CI/CD Pipeline (y: 24)
-  { id: "dev", x: 30, y: 24, w: 180, h: 56, name: "Developer", sub: "git push feature/infra", fb: "DEV", step: 0, tip: "Developer writes code and pushes commits to GitHub" },
-  { id: "gh", x: 270, y: 24, w: 180, h: 56, name: "GitHub", sub: "repository · PR branch", logo: "github", fb: "GH", step: 0, tip: "Source repository and pull request automation" },
-  { id: "ci", x: 520, y: 24, w: 220, h: 56, name: "GitHub Actions", sub: "CI/CD workflow runner", logo: "githubactions", fb: "CI", step: 0, tip: "Orchestrates automated build, scan, provisioning, and deployment stages" },
-  { id: "trivy", x: 820, y: 24, w: 190, h: 56, name: "Trivy", sub: "security & CVE scan", logo: "trivy", fb: "TR", step: 0, tip: "Scans repository dependencies and container images for vulnerabilities" },
+  {
+    id: "dev",
+    x: 30,
+    y: 24,
+    w: 180,
+    h: 56,
+    name: "Developer",
+    sub: "git push feature/infra",
+    fb: "DEV",
+    step: 0,
+    tip: "Developer writes code and pushes commits to GitHub",
+  },
+  {
+    id: "gh",
+    x: 270,
+    y: 24,
+    w: 180,
+    h: 56,
+    name: "GitHub",
+    sub: "repository · PR branch",
+    logo: "github",
+    fb: "GH",
+    step: 0,
+    tip: "Source repository and pull request automation",
+  },
+  {
+    id: "ci",
+    x: 520,
+    y: 24,
+    w: 220,
+    h: 56,
+    name: "GitHub Actions",
+    sub: "CI/CD workflow runner",
+    logo: "githubactions",
+    fb: "CI",
+    step: 0,
+    tip: "Orchestrates automated build, scan, provisioning, and deployment stages",
+  },
+  {
+    id: "trivy",
+    x: 820,
+    y: 24,
+    w: 190,
+    h: 56,
+    name: "Trivy",
+    sub: "security & CVE scan",
+    logo: "trivy",
+    fb: "TR",
+    step: 0,
+    tip: "Scans repository dependencies and container images for vulnerabilities",
+  },
 
   // Tier 2: Infrastructure Provisioning & Deployment Automation (y: 150)
-  { id: "ans", x: 120, y: 150, w: 190, h: 56, name: "Ansible", sub: "SSH deploy · playbook", logo: "ansible", fb: "AN", step: 2, tip: "Configures the Ubuntu EC2 host via SSH and deploys the container stack" },
-  { id: "tf", x: 450, y: 150, w: 200, h: 56, name: "Terraform", sub: "IaC AWS provisioner", logo: "terraform", fb: "TF", step: 1, tip: "Provisions VPC, subnets, Security Groups, IAM role, and EC2" },
-  { id: "aws_infra", x: 730, y: 150, w: 280, h: 56, name: "AWS VPC, Subnet & IAM", sub: "isolated network · EC2 role", logo: "aws-vpc", fb: "AWS", step: 1, tip: "Isolated VPC network, security firewall, and IAM instance role" },
+  {
+    id: "ans",
+    x: 120,
+    y: 150,
+    w: 190,
+    h: 56,
+    name: "Ansible",
+    sub: "SSH deploy · playbook",
+    logo: "ansible",
+    fb: "AN",
+    step: 2,
+    tip: "Configures the Ubuntu EC2 host via SSH and deploys the container stack",
+  },
+  {
+    id: "tf",
+    x: 450,
+    y: 150,
+    w: 200,
+    h: 56,
+    name: "Terraform",
+    sub: "IaC AWS provisioner",
+    logo: "terraform",
+    fb: "TF",
+    step: 1,
+    tip: "Provisions VPC, subnets, Security Groups, IAM role, and EC2",
+  },
+  {
+    id: "aws_infra",
+    x: 730,
+    y: 150,
+    w: 280,
+    h: 56,
+    name: "AWS VPC, Subnet & IAM",
+    sub: "isolated network · EC2 role",
+    logo: "aws-vpc",
+    fb: "AWS",
+    step: 1,
+    tip: "Isolated VPC network, security firewall, and IAM instance role",
+  },
 
   // Tier 4: External Users & Cloud Destinations (y: 730)
-  { id: "users", x: 30, y: 730, w: 180, h: 56, name: "Users", sub: "browser clients · HTTPS", fb: "WEB", step: 3, tip: "Visitors access the web application securely over HTTPS (port 443)" },
-  { id: "s3", x: 260, y: 730, w: 200, h: 56, name: "Amazon S3", sub: "encrypted PDF archive", logo: "aws-s3", fb: "S3", step: 3, tip: "Amazon S3 bucket stores encrypted daily compliance and audit PDF reports" },
-  { id: "cw", x: 520, y: 730, w: 240, h: 56, name: "Amazon CloudWatch", sub: "host logs & metrics", logo: "aws-cloudwatch", fb: "CW", step: 3, tip: "CloudWatch captures EC2 system metrics and operational host logs" },
-  { id: "mail", x: 800, y: 730, w: 210, h: 56, name: "Email Alerts", sub: "hello@piyushprasad.in", logo: "mail", fb: "@", step: 3, tip: "Automated PDF reports and workflow alerts dispatched to hello@piyushprasad.in" },
+  {
+    id: "users",
+    x: 30,
+    y: 730,
+    w: 180,
+    h: 56,
+    name: "Users",
+    sub: "browser clients · HTTPS",
+    fb: "WEB",
+    step: 3,
+    tip: "Visitors access the web application securely over HTTPS (port 443)",
+  },
+  {
+    id: "s3",
+    x: 260,
+    y: 730,
+    w: 200,
+    h: 56,
+    name: "Amazon S3",
+    sub: "encrypted PDF archive",
+    logo: "aws-s3",
+    fb: "S3",
+    step: 3,
+    tip: "Amazon S3 bucket stores encrypted daily compliance and audit PDF reports",
+  },
+  {
+    id: "cw",
+    x: 520,
+    y: 730,
+    w: 240,
+    h: 56,
+    name: "Amazon CloudWatch",
+    sub: "host logs & metrics",
+    logo: "aws-cloudwatch",
+    fb: "CW",
+    step: 3,
+    tip: "CloudWatch captures EC2 system metrics and operational host logs",
+  },
+  {
+    id: "mail",
+    x: 800,
+    y: 730,
+    w: 210,
+    h: 56,
+    name: "Email Alerts",
+    sub: "hello@piyushprasad.in",
+    logo: "mail",
+    fb: "@",
+    step: 3,
+    tip: "Automated PDF reports and workflow alerts dispatched to hello@piyushprasad.in",
+  },
 ];
 
 export type Edge = {
@@ -360,17 +490,7 @@ function Tile({
   );
 }
 
-function Badge({
-  x,
-  y,
-  n,
-  on,
-}: {
-  x: number;
-  y: number;
-  n: number;
-  on: boolean;
-}) {
+function Badge({ x, y, n, on }: { x: number; y: number; n: number; on: boolean }) {
   const edgeColor = `var(--hir-edge-${n})`;
   return (
     <g className={on ? "hir-badge hir-badge-on" : "hir-badge"}>
@@ -410,6 +530,8 @@ export default function HowItRuns() {
   const [reduced, setReduced] = useState(false);
   const [tabHidden, setTabHidden] = useState(false);
   const [deployProgress, setDeployProgress] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [detailsOpen, setDetailsOpen] = useState(false);
 
   const rootRef = useRef<HTMLDivElement>(null);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -437,8 +559,8 @@ export default function HowItRuns() {
     };
   }, []);
 
-  // Continuous auto-advance loop: keeps advancing even when pointer rests over diagram
-  const running = visible && !tabHidden && !reduced;
+  // Continuous auto-advance loop: pauses when offscreen, tab hidden, reduced motion, or user-paused
+  const running = visible && !tabHidden && !reduced && !paused;
 
   // Single unified timeline: loops continuously through all 4 phases
   useEffect(() => {
@@ -536,12 +658,23 @@ export default function HowItRuns() {
     >
       <style>{CSS}</style>
 
-      {/* Header Bar */}
+      {/* Header Bar with Pause/Play control */}
       <header className="hir-head">
         <div>
           <p className="hir-eyebrow">Production Architecture Workflow</p>
           <h3 className="hir-title">How it runs</h3>
         </div>
+
+        {!reduced && (
+          <button
+            type="button"
+            onClick={() => setPaused((p) => !p)}
+            aria-pressed={paused}
+            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-[6px] border border-[var(--hir-border)] bg-[var(--hir-surf)] px-3 py-1.5 text-xs font-semibold text-[var(--hir-text)] transition-colors hover:border-[var(--hir-acc)] hover:text-[var(--hir-acc)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--hir-acc)] cursor-pointer"
+          >
+            <span>{paused ? "Resume Animation" : "Pause Animation"}</span>
+          </button>
+        )}
       </header>
 
       {/* Step Tabs */}
@@ -574,7 +707,10 @@ export default function HowItRuns() {
       <div id="hir-tabpanel" role="tabpanel" aria-labelledby={`hir-tab-${s}`}>
         {/* Compact Status Line beneath the phase tabs: Derived from the same timeline */}
         <div className="hir-status-line" aria-live="polite">
-          <span className={`hir-status-dot ${s === 3 ? "hir-status-dot-running" : ""}`} aria-hidden="true" />
+          <span
+            className={`hir-status-dot ${s === 3 ? "hir-status-dot-running" : ""}`}
+            aria-hidden="true"
+          />
           <span className="hir-status-label">STATUS:</span>
           <span className="hir-status-text">{PHASE_STATUSES[s]}</span>
         </div>
@@ -596,388 +732,472 @@ export default function HowItRuns() {
           role="region"
           aria-label="Interactive architecture topology diagram"
         >
-        <svg
-          className="hir-svg"
-          viewBox="0 0 1040 820"
-          role="img"
-          aria-label={ariaLabel}
-          preserveAspectRatio="xMidYMin meet"
-        >
-          <defs>
-            {EDGES.map((e) => (
-              <marker
-                key={`marker-${e.n}`}
-                id={`hir-ah-${e.n}`}
-                viewBox="0 0 10 10"
-                refX="8"
-                refY="5"
-                markerWidth="5.5"
-                markerHeight="5.5"
-                orient="auto-start-reverse"
-              >
-                <path
-                  d="M0,1.5 L8.5,5 L0,8.5 z"
-                  className="hir-arrow"
-                  style={{ fill: `var(--hir-edge-${e.n})` }}
-                />
-              </marker>
-            ))}
-          </defs>
+          <svg
+            className="hir-svg"
+            viewBox="0 0 1040 820"
+            role="img"
+            aria-label={ariaLabel}
+            preserveAspectRatio="xMidYMin meet"
+          >
+            <defs>
+              {EDGES.map((e) => (
+                <marker
+                  key={`marker-${e.n}`}
+                  id={`hir-ah-${e.n}`}
+                  viewBox="0 0 10 10"
+                  refX="8"
+                  refY="5"
+                  markerWidth="5.5"
+                  markerHeight="5.5"
+                  orient="auto-start-reverse"
+                >
+                  <path
+                    d="M0,1.5 L8.5,5 L0,8.5 z"
+                    className="hir-arrow"
+                    style={{ fill: `var(--hir-edge-${e.n})` }}
+                  />
+                </marker>
+              ))}
+            </defs>
 
-          {/* ============================================================= */}
-          {/* 1. CENTRAL AWS EC2 SERVER BOUNDARY & INTERNAL COMPONENTS      */}
-          {/*    (Rendered first so connectors draw cleanly above backgrounds) */}
-          {/* ============================================================= */}
-          <g className={isOn([1, 2, 3]) ? "" : "hir-dim"}>
-            {/* Outer Server Boundary Container */}
-            <rect
-              x="30"
-              y="270"
-              width="980"
-              height="390"
-              rx="14"
-              className={`hir-server-boundary ${s === 2 || s === 3 ? "hir-server-boundary-on" : ""}`}
-            >
-              <title>AWS EC2 Linux Server: ubuntu-app-01 (Ubuntu Linux 22.04 LTS)</title>
-            </rect>
-
-            {/* Server Header Bar */}
-            <Tile x={46} y={282} size={28} href={logo("ubuntu")} fb="UB" />
-            <text x="82" y="298" className="hir-server-title" fontSize={13.5} fontWeight={700}>
-              AWS EC2 Server: ubuntu-app-01
-            </text>
-            <text x="82" y="314" className="hir-mono hir-muted" fontSize={9.5}>
-              Ubuntu Linux 22.04 LTS · Private Subnet (10.0.1.50) · ap-south-1
-            </text>
-
-            {/* Security Group Firewall Status Badge */}
-            <rect x="480" y="284" width="310" height="26" rx="6" className="hir-sg-badge" />
-            <text x="492" y="301" className="hir-mono hir-acc" fontSize={9.5} fontWeight={600}>
-              Security Group Firewall: 443 (HTTPS) · 22 (SSH)
-            </text>
-
-            {/* Host Execution Status: Shows "Running on ubuntu-app-01" in Phase 3 */}
-            <g className={`hir-host-status ${s === 3 ? "hir-host-status-on" : ""}`}>
+            {/* ============================================================= */}
+            {/* 1. CENTRAL AWS EC2 SERVER BOUNDARY & INTERNAL COMPONENTS      */}
+            {/*    (Rendered first so connectors draw cleanly above backgrounds) */}
+            {/* ============================================================= */}
+            <g className={isOn([1, 2, 3]) ? "" : "hir-dim"}>
+              {/* Outer Server Boundary Container */}
               <rect
-                x="805"
-                y="284"
-                width="190"
-                height="26"
-                rx="6"
-                className="hir-host-status-pill"
-                style={{
-                  fill: s === 3 ? "var(--hir-acc-soft)" : "var(--hir-surf)",
-                  stroke: s === 3 ? "#16A34A" : "var(--hir-border)",
-                  strokeWidth: s === 3 ? 1.5 : 1,
-                  transition: "all 0.3s ease",
-                }}
-              />
-              <circle
-                cx="820"
-                cy="297"
-                r={3.5}
-                style={{
-                  fill: s === 3 ? "#16A34A" : "var(--hir-muted)",
-                  transition: "fill 0.3s ease",
-                }}
-              />
-              <text
-                x="830"
-                y="300"
-                className="hir-mono"
-                style={{
-                  fontSize: "9px",
-                  fontWeight: 700,
-                  fill: s === 3 ? "var(--hir-text)" : "var(--hir-muted)",
-                  transition: "fill 0.3s ease",
-                }}
+                x="30"
+                y="270"
+                width="980"
+                height="390"
+                rx="14"
+                className={`hir-server-boundary ${s === 2 || s === 3 ? "hir-server-boundary-on" : ""}`}
               >
-                {s === 3 ? "Running on ubuntu-app-01" : "EC2 Host: ubuntu-app-01"}
-              </text>
-            </g>
-
-            {/* Sub-container A: Docker Compose Stack (Web, App, DB, Monitoring) */}
-            <rect x="54" y="330" width="590" height="310" rx="10" className="hir-block" />
-            <image href={logo("docker")} x="68" y="342" width="18" height="18" preserveAspectRatio="xMidYMid meet" />
-            <text x="92" y="354" className="hir-name" fontSize={12} fontWeight={700}>
-              Docker Compose Stack
-            </text>
-            <text x="92" y="368" className="hir-mono hir-muted" fontSize={8.5}>
-              6 containerized microservices
-            </text>
-
-            {/* Row 1: Core Web & Application Pipeline */}
-            {[
-              { x: 70, name: "Nginx", sub: "reverse proxy · TLS 443", logo: "nginx", fb: "NG" },
-              { x: 275, name: "App", sub: "React + Node.js API", logo: "nodejs", fb: "APP" },
-              { x: 480, name: "Database", sub: "MongoDB / SQLite", logo: "mongodb", fb: "DB" },
-            ].map((c) => (
-              <g key={c.name} className={isOn([2, 3]) ? "hir-in" : "hir-off"}>
-                <rect
-                  x={c.x}
-                  y={373}
-                  width={165}
-                  height={54}
-                  rx={8}
-                  className={`hir-chip ${c.name === "App" && s === 3 ? "hir-chip-running" : ""}`}
-                />
-                <circle cx={c.x + 153} cy={385} r={2.5} className="hir-dot" />
-                <Tile x={c.x + 8} y={383} size={26} href={logo(c.logo)} fb={c.fb} />
-                <text x={c.x + 40} y={398} className="hir-name" fontSize={11.5} fontWeight={600}>
-                  {c.name}
-                </text>
-                <text x={c.x + 40} y={414} className="hir-mono hir-muted" fontSize={8}>
-                  {c.sub}
-                </text>
-              </g>
-            ))}
-
-            {/* Row 2: Observability Pipeline (Node Exporter -> Prometheus -> Grafana) */}
-            <g className={isOn([2, 3]) ? "hir-in" : "hir-off"}>
-              {/* Node Exporter */}
-              <rect x="70" y="503" width={165} height={54} rx={8} className="hir-chip" />
-              <circle cx={223} cy={515} r={2.5} className="hir-dot" />
-              <Tile x={78} y={513} size={26} href={logo("linux")} fb="NODE" />
-              <text x={110} y={528} className="hir-name" fontSize={11.5} fontWeight={600}>
-                Node Exporter
-              </text>
-              <text x={110} y={544} className="hir-mono hir-muted" fontSize={8}>
-                host kernel telemetry :9100
-              </text>
-
-              {/* Prometheus */}
-              <rect x="275" y="503" width={165} height={54} rx={8} className="hir-chip" />
-              <circle cx={428} cy={515} r={2.5} className="hir-dot" />
-              <Tile x={283} y={513} size={26} href={logo("prometheus")} fb="PROM" />
-              <text x={315} y={528} className="hir-name" fontSize={11.5} fontWeight={600}>
-                Prometheus
-              </text>
-              <text x={315} y={544} className="hir-mono hir-muted" fontSize={8}>
-                metrics collector :9090
-              </text>
-
-              {/* Grafana */}
-              <rect x="480" y="503" width={150} height={54} rx={8} className="hir-chip" />
-              <circle cx={618} cy={515} r={2.5} className="hir-dot" />
-              <Tile x={488} y={513} size={26} href={logo("grafana")} fb="GRAF" />
-              <text x={520} y={528} className="hir-name" fontSize={11.5} fontWeight={600}>
-                Grafana
-              </text>
-              <text x={520} y={544} className="hir-mono hir-muted" fontSize={8}>
-                visual dashboards :3001
-              </text>
-            </g>
-
-            {/* Sub-container B: Host Services & Scheduled Automation */}
-            <rect x="660" y="330" width="336" height="310" rx="10" className="hir-block" />
-            <text x="676" y="354" className="hir-name" fontSize={12} fontWeight={700}>
-              Host Daemons & Scheduled Tasks
-            </text>
-            <text x="676" y="368" className="hir-mono hir-muted" fontSize={8.5}>
-              systemd service & isolated crontab execution
-            </text>
-
-            {/* Host Scheduled Task 1: Cron Job */}
-            <g className={isOn([3]) ? "hir-in" : "hir-off"}>
-              <rect x="835" y="400" width="145" height="54" rx={8} className="hir-chip" />
-              <Tile x={843} y={410} size={26} href={logo("linux")} fb="CRON" />
-              <text x={875} y={424} className="hir-name" fontSize={11} fontWeight={600}>
-                Scheduled Job
-              </text>
-              <text x={875} y={440} className="hir-mono hir-muted" fontSize={8}>
-                daily cron trigger
-              </text>
-            </g>
-
-            {/* Host Scheduled Task 2: PDF Report Generator */}
-            <g className={isOn([3]) ? "hir-in" : "hir-off"}>
-              <rect x="835" y="500" width="145" height="54" rx={8} className="hir-chip" />
-              <Tile x={843} y={510} size={26} href={logo("pdf")} fb="PDF" />
-              <text x={875} y={524} className="hir-name" fontSize={11} fontWeight={600}>
-                PDF Generator
-              </text>
-              <text x={875} y={540} className="hir-mono hir-muted" fontSize={8}>
-                compliance audit
-              </text>
-            </g>
-
-            {/* Host Daemon: CloudWatch Agent */}
-            <g className={isOn([2, 3]) ? "hir-in" : "hir-off"}>
-              <rect x="670" y="500" width="145" height="54" rx={8} className="hir-chip" />
-              <Tile x={678} y={510} size={26} href={logo("aws-cloudwatch")} fb="CW" />
-              <text x={710} y={524} className="hir-name" fontSize={11} fontWeight={600}>
-                CloudWatch Agent
-              </text>
-              <text x={710} y={540} className="hir-mono hir-muted" fontSize={8}>
-                host telemetry
-              </text>
-            </g>
-          </g>
-
-          {/* ============================================================= */}
-          {/* 2. EXTERNAL SERVICE NODES                                      */}
-          {/* ============================================================= */}
-          {NODES.map((n) => (
-            <g key={n.id} className={isOn([n.step]) ? "" : "hir-dim"}>
-              <rect
-                x={n.x}
-                y={n.y}
-                width={n.w}
-                height={n.h}
-                rx={10}
-                className={`hir-node ${isOn([n.step]) && !reduced ? "hir-node-on" : ""}`}
-              >
-                <title>{n.tip}</title>
+                <title>AWS EC2 Linux Server: ubuntu-app-01 (Ubuntu Linux 22.04 LTS)</title>
               </rect>
-              <Tile x={n.x + 10} y={n.y + 13} size={30} href={logo(n.logo)} fb={n.fb} />
-              <text x={n.x + 48} y={n.y + 27} className="hir-name" fontSize={12.5} fontWeight={600}>
-                {n.name}
+
+              {/* Server Header Bar */}
+              <Tile x={46} y={282} size={28} href={logo("ubuntu")} fb="UB" />
+              <text x="82" y="298" className="hir-server-title" fontSize={13.5} fontWeight={700}>
+                AWS EC2 Server: ubuntu-app-01
               </text>
-              <text x={n.x + 48} y={n.y + 44} className="hir-mono hir-muted" fontSize={9}>
-                {n.sub}
+              <text x="82" y="314" className="hir-mono hir-muted" fontSize={9.5}>
+                Ubuntu Linux 22.04 LTS · Private Subnet (10.0.1.50) · ap-south-1
               </text>
-            </g>
-          ))}
 
-          {/* ============================================================= */}
-          {/* 3. CONNECTOR LINES (Thin dashed lines with subtle active flow) */}
-          {/* ============================================================= */}
-          {EDGES.map((e) => {
-            const isStepActive = s === e.step;
-            const edgeColor = `var(--hir-edge-${e.n})`;
-            const playState = visible && !tabHidden ? "running" : "paused";
+              {/* Security Group Firewall Status Badge */}
+              <rect x="480" y="284" width="310" height="26" rx="6" className="hir-sg-badge" />
+              <text x="492" y="301" className="hir-mono hir-acc" fontSize={9.5} fontWeight={600}>
+                Security Group Firewall: 443 (HTTPS) · 22 (SSH)
+              </text>
 
-            return (
-              <g
-                key={e.n}
-                className={`hir-edge-group ${isStepActive ? "hir-edge-active" : "hir-edge-inactive"}`}
-              >
-                <path
-                  d={e.d}
-                  className={`hir-line ${isStepActive && !reduced ? "hir-line-active" : ""}`}
-                  style={{
-                    stroke: edgeColor,
-                    strokeWidth: isStepActive ? 1.85 : 1.4,
-                    opacity: isStepActive ? 1.0 : 0.65,
-                    animationPlayState: isStepActive && !reduced ? playState : undefined,
-                  }}
-                  markerEnd={`url(#hir-ah-${e.n})`}
-                >
-                  <title>{e.tip}</title>
-                </path>
-              </g>
-            );
-          })}
-
-          {/* ============================================================= */}
-          {/* 4. CONNECTOR LABELS (With background pill to prevent line bleed) */}
-          {/* ============================================================= */}
-          {EDGES.map((e) => {
-            const isStepActive = s === e.step;
-            const pillW = e.label.w;
-            const edgeColor = `var(--hir-edge-${e.n})`;
-
-            return (
-              <g key={`lbl-${e.n}`}>
+              {/* Host Execution Status: Shows "Running on ubuntu-app-01" in Phase 3 */}
+              <g className={`hir-host-status ${s === 3 ? "hir-host-status-on" : ""}`}>
                 <rect
-                  x={e.label.x - pillW / 2}
-                  y={e.label.y - 9}
-                  width={pillW}
-                  height={18}
-                  rx={5}
-                  className="hir-label-bg"
+                  x="805"
+                  y="284"
+                  width="190"
+                  height="26"
+                  rx="6"
+                  className="hir-host-status-pill"
                   style={{
-                    stroke: isStepActive ? edgeColor : "var(--hir-border)",
-                    strokeWidth: isStepActive ? 1.25 : 0.75,
+                    fill: s === 3 ? "var(--hir-acc-soft)" : "var(--hir-surf)",
+                    stroke: s === 3 ? "#16A34A" : "var(--hir-border)",
+                    strokeWidth: s === 3 ? 1.5 : 1,
+                    transition: "all 0.3s ease",
+                  }}
+                />
+                <circle
+                  cx="820"
+                  cy="297"
+                  r={3.5}
+                  style={{
+                    fill: s === 3 ? "#16A34A" : "var(--hir-muted)",
+                    transition: "fill 0.3s ease",
                   }}
                 />
                 <text
-                  x={e.label.x}
-                  y={e.label.y + 3.5}
-                  className="hir-mono"
-                  style={{
-                    fill: isStepActive ? edgeColor : "var(--hir-muted)",
-                    fontWeight: isStepActive ? 700 : 600,
-                    fontSize: "9.5px",
-                  }}
-                  textAnchor="middle"
-                >
-                  {e.label.t}
-                </text>
-              </g>
-            );
-          })}
-
-          {/* ============================================================= */}
-          {/* 5. NUMBERED CONNECTOR BADGES (Stationary, readable markers)     */}
-          {/* ============================================================= */}
-          {EDGES.map((e) => (
-            <Badge key={`bdg-${e.n}`} x={e.bx} y={e.by} n={e.n} on={s === e.step} />
-          ))}
-
-          {/* ============================================================= */}
-          {/* 6. CONTAINER LIFECYCLE BADGE (Traveling artifact to running state) */}
-          {/* ============================================================= */}
-          {(() => {
-            const coords = getDeployCoords(deployProgress);
-            const isRunning = s === 3;
-            const badgeW = isRunning ? 150 : 120;
-            const badgeH = 24;
-
-            return (
-              <g
-                className="hir-container-badge"
-                transform={`translate(${coords.x}, ${coords.y})`}
-                aria-label={isRunning ? "App container running on ubuntu-app-01" : "Container image artifact"}
-              >
-                {/* Pill base card */}
-                <rect
-                  x={-badgeW / 2}
-                  y={-badgeH / 2}
-                  width={badgeW}
-                  height={badgeH}
-                  rx={6}
-                  className={`hir-badge-pill ${isRunning ? "hir-badge-pill-running" : ""}`}
-                />
-
-                {/* Status indicator: Container box icon or Live green dot */}
-                {isRunning ? (
-                  <>
-                    <circle cx={-badgeW / 2 + 13} cy={0} r={5} fill="#16A34A" opacity={0.25} className="hir-pulse-ring" />
-                    <circle cx={-badgeW / 2 + 13} cy={0} r={3} fill="#16A34A" />
-                  </>
-                ) : (
-                  <g transform={`translate(${-badgeW / 2 + 8}, -6.5)`} className="hir-container-icon">
-                    <rect x="0" y="1.5" width="12" height="10" rx="1.5" fill="none" stroke="currentColor" strokeWidth="1.25" />
-                    <line x1="4" y1="1.5" x2="4" y2="11.5" stroke="currentColor" strokeWidth="0.75" opacity="0.6" />
-                    <line x1="8" y1="1.5" x2="8" y2="11.5" stroke="currentColor" strokeWidth="0.75" opacity="0.6" />
-                    <line x1="0" y1="6.5" x2="12" y2="6.5" stroke="currentColor" strokeWidth="0.75" opacity="0.6" />
-                  </g>
-                )}
-
-                {/* Status label text */}
-                <text
-                  x={isRunning ? -badgeW / 2 + 25 : -badgeW / 2 + 25}
-                  y={3.5}
+                  x="830"
+                  y="300"
                   className="hir-mono"
                   style={{
                     fontSize: "9px",
                     fontWeight: 700,
-                    fill: isRunning ? "var(--hir-text)" : "var(--hir-text)",
+                    fill: s === 3 ? "var(--hir-text)" : "var(--hir-muted)",
+                    transition: "fill 0.3s ease",
                   }}
                 >
-                  {isRunning ? (
-                    <>
-                      App container <tspan fill="#16A34A">· Running</tspan>
-                    </>
-                  ) : (
-                    "Container image"
-                  )}
+                  {s === 3 ? "Running on ubuntu-app-01" : "EC2 Host: ubuntu-app-01"}
                 </text>
               </g>
-            );
-          })()}
-        </svg>
+
+              {/* Sub-container A: Docker Compose Stack (Web, App, DB, Monitoring) */}
+              <rect x="54" y="330" width="590" height="310" rx="10" className="hir-block" />
+              <image
+                href={logo("docker")}
+                x="68"
+                y="342"
+                width="18"
+                height="18"
+                preserveAspectRatio="xMidYMid meet"
+              />
+              <text x="92" y="354" className="hir-name" fontSize={12} fontWeight={700}>
+                Docker Compose Stack
+              </text>
+              <text x="92" y="368" className="hir-mono hir-muted" fontSize={8.5}>
+                6 containerized microservices
+              </text>
+
+              {/* Row 1: Core Web & Application Pipeline */}
+              {[
+                { x: 70, name: "Nginx", sub: "reverse proxy · TLS 443", logo: "nginx", fb: "NG" },
+                { x: 275, name: "App", sub: "React + Node.js API", logo: "nodejs", fb: "APP" },
+                { x: 480, name: "Database", sub: "MongoDB / SQLite", logo: "mongodb", fb: "DB" },
+              ].map((c) => (
+                <g key={c.name} className={isOn([2, 3]) ? "hir-in" : "hir-off"}>
+                  <rect
+                    x={c.x}
+                    y={373}
+                    width={165}
+                    height={54}
+                    rx={8}
+                    className={`hir-chip ${c.name === "App" && s === 3 ? "hir-chip-running" : ""}`}
+                  />
+                  <circle cx={c.x + 153} cy={385} r={2.5} className="hir-dot" />
+                  <Tile x={c.x + 8} y={383} size={26} href={logo(c.logo)} fb={c.fb} />
+                  <text x={c.x + 40} y={398} className="hir-name" fontSize={11.5} fontWeight={600}>
+                    {c.name}
+                  </text>
+                  <text x={c.x + 40} y={414} className="hir-mono hir-muted" fontSize={8}>
+                    {c.sub}
+                  </text>
+                </g>
+              ))}
+
+              {/* Row 2: Observability Pipeline (Node Exporter -> Prometheus -> Grafana) */}
+              <g className={isOn([2, 3]) ? "hir-in" : "hir-off"}>
+                {/* Node Exporter */}
+                <rect x="70" y="503" width={165} height={54} rx={8} className="hir-chip" />
+                <circle cx={223} cy={515} r={2.5} className="hir-dot" />
+                <Tile x={78} y={513} size={26} href={logo("linux")} fb="NODE" />
+                <text x={110} y={528} className="hir-name" fontSize={11.5} fontWeight={600}>
+                  Node Exporter
+                </text>
+                <text x={110} y={544} className="hir-mono hir-muted" fontSize={8}>
+                  host kernel telemetry :9100
+                </text>
+
+                {/* Prometheus */}
+                <rect x="275" y="503" width={165} height={54} rx={8} className="hir-chip" />
+                <circle cx={428} cy={515} r={2.5} className="hir-dot" />
+                <Tile x={283} y={513} size={26} href={logo("prometheus")} fb="PROM" />
+                <text x={315} y={528} className="hir-name" fontSize={11.5} fontWeight={600}>
+                  Prometheus
+                </text>
+                <text x={315} y={544} className="hir-mono hir-muted" fontSize={8}>
+                  metrics collector :9090
+                </text>
+
+                {/* Grafana */}
+                <rect x="480" y="503" width={150} height={54} rx={8} className="hir-chip" />
+                <circle cx={618} cy={515} r={2.5} className="hir-dot" />
+                <Tile x={488} y={513} size={26} href={logo("grafana")} fb="GRAF" />
+                <text x={520} y={528} className="hir-name" fontSize={11.5} fontWeight={600}>
+                  Grafana
+                </text>
+                <text x={520} y={544} className="hir-mono hir-muted" fontSize={8}>
+                  visual dashboards :3001
+                </text>
+              </g>
+
+              {/* Sub-container B: Host Services & Scheduled Automation */}
+              <rect x="660" y="330" width="336" height="310" rx="10" className="hir-block" />
+              <text x="676" y="354" className="hir-name" fontSize={12} fontWeight={700}>
+                Host Daemons & Scheduled Tasks
+              </text>
+              <text x="676" y="368" className="hir-mono hir-muted" fontSize={8.5}>
+                systemd service & isolated crontab execution
+              </text>
+
+              {/* Host Scheduled Task 1: Cron Job */}
+              <g className={isOn([3]) ? "hir-in" : "hir-off"}>
+                <rect x="835" y="400" width="145" height="54" rx={8} className="hir-chip" />
+                <Tile x={843} y={410} size={26} href={logo("linux")} fb="CRON" />
+                <text x={875} y={424} className="hir-name" fontSize={11} fontWeight={600}>
+                  Scheduled Job
+                </text>
+                <text x={875} y={440} className="hir-mono hir-muted" fontSize={8}>
+                  daily cron trigger
+                </text>
+              </g>
+
+              {/* Host Scheduled Task 2: PDF Report Generator */}
+              <g className={isOn([3]) ? "hir-in" : "hir-off"}>
+                <rect x="835" y="500" width="145" height="54" rx={8} className="hir-chip" />
+                <Tile x={843} y={510} size={26} href={logo("pdf")} fb="PDF" />
+                <text x={875} y={524} className="hir-name" fontSize={11} fontWeight={600}>
+                  PDF Generator
+                </text>
+                <text x={875} y={540} className="hir-mono hir-muted" fontSize={8}>
+                  compliance audit
+                </text>
+              </g>
+
+              {/* Host Daemon: CloudWatch Agent */}
+              <g className={isOn([2, 3]) ? "hir-in" : "hir-off"}>
+                <rect x="670" y="500" width="145" height="54" rx={8} className="hir-chip" />
+                <Tile x={678} y={510} size={26} href={logo("aws-cloudwatch")} fb="CW" />
+                <text x={710} y={524} className="hir-name" fontSize={11} fontWeight={600}>
+                  CloudWatch Agent
+                </text>
+                <text x={710} y={540} className="hir-mono hir-muted" fontSize={8}>
+                  host telemetry
+                </text>
+              </g>
+            </g>
+
+            {/* ============================================================= */}
+            {/* 2. EXTERNAL SERVICE NODES                                      */}
+            {/* ============================================================= */}
+            {NODES.map((n) => (
+              <g key={n.id} className={isOn([n.step]) ? "" : "hir-dim"}>
+                <rect
+                  x={n.x}
+                  y={n.y}
+                  width={n.w}
+                  height={n.h}
+                  rx={10}
+                  className={`hir-node ${isOn([n.step]) && !reduced ? "hir-node-on" : ""}`}
+                >
+                  <title>{n.tip}</title>
+                </rect>
+                <Tile x={n.x + 10} y={n.y + 13} size={30} href={logo(n.logo)} fb={n.fb} />
+                <text
+                  x={n.x + 48}
+                  y={n.y + 27}
+                  className="hir-name"
+                  fontSize={12.5}
+                  fontWeight={600}
+                >
+                  {n.name}
+                </text>
+                <text x={n.x + 48} y={n.y + 44} className="hir-mono hir-muted" fontSize={9}>
+                  {n.sub}
+                </text>
+              </g>
+            ))}
+
+            {/* ============================================================= */}
+            {/* 3. CONNECTOR LINES (Thin dashed lines with subtle active flow) */}
+            {/* ============================================================= */}
+            {EDGES.map((e) => {
+              const isStepActive = s === e.step;
+              const edgeColor = `var(--hir-edge-${e.n})`;
+              const playState = visible && !tabHidden && !paused ? "running" : "paused";
+
+              return (
+                <g
+                  key={e.n}
+                  className={`hir-edge-group ${isStepActive ? "hir-edge-active" : "hir-edge-inactive"}`}
+                >
+                  <path
+                    d={e.d}
+                    className={`hir-line ${isStepActive && !reduced ? "hir-line-active" : ""}`}
+                    style={{
+                      stroke: edgeColor,
+                      strokeWidth: isStepActive ? 1.85 : 1.4,
+                      opacity: isStepActive ? 1.0 : 0.65,
+                      animationPlayState: isStepActive && !reduced ? playState : undefined,
+                    }}
+                    markerEnd={`url(#hir-ah-${e.n})`}
+                  >
+                    <title>{e.tip}</title>
+                  </path>
+                </g>
+              );
+            })}
+
+            {/* ============================================================= */}
+            {/* 4. CONNECTOR LABELS (With background pill to prevent line bleed) */}
+            {/* ============================================================= */}
+            {EDGES.map((e) => {
+              const isStepActive = s === e.step;
+              const pillW = e.label.w;
+              const edgeColor = `var(--hir-edge-${e.n})`;
+
+              return (
+                <g key={`lbl-${e.n}`}>
+                  <rect
+                    x={e.label.x - pillW / 2}
+                    y={e.label.y - 9}
+                    width={pillW}
+                    height={18}
+                    rx={5}
+                    className="hir-label-bg"
+                    style={{
+                      stroke: isStepActive ? edgeColor : "var(--hir-border)",
+                      strokeWidth: isStepActive ? 1.25 : 0.75,
+                    }}
+                  />
+                  <text
+                    x={e.label.x}
+                    y={e.label.y + 3.5}
+                    className="hir-mono"
+                    style={{
+                      fill: isStepActive ? edgeColor : "var(--hir-muted)",
+                      fontWeight: isStepActive ? 700 : 600,
+                      fontSize: "9.5px",
+                    }}
+                    textAnchor="middle"
+                  >
+                    {e.label.t}
+                  </text>
+                </g>
+              );
+            })}
+
+            {/* ============================================================= */}
+            {/* 5. NUMBERED CONNECTOR BADGES (Stationary, readable markers)     */}
+            {/* ============================================================= */}
+            {EDGES.map((e) => (
+              <Badge key={`bdg-${e.n}`} x={e.bx} y={e.by} n={e.n} on={s === e.step} />
+            ))}
+
+            {/* ============================================================= */}
+            {/* 6. CONTAINER LIFECYCLE BADGE (Traveling artifact to running state) */}
+            {/* ============================================================= */}
+            {(() => {
+              const coords = getDeployCoords(deployProgress);
+              const isRunning = s === 3;
+              const badgeW = isRunning ? 150 : 120;
+              const badgeH = 24;
+
+              return (
+                <g
+                  className="hir-container-badge"
+                  transform={`translate(${coords.x}, ${coords.y})`}
+                  aria-label={
+                    isRunning
+                      ? "App container running on ubuntu-app-01"
+                      : "Container image artifact"
+                  }
+                >
+                  {/* Pill base card */}
+                  <rect
+                    x={-badgeW / 2}
+                    y={-badgeH / 2}
+                    width={badgeW}
+                    height={badgeH}
+                    rx={6}
+                    className={`hir-badge-pill ${isRunning ? "hir-badge-pill-running" : ""}`}
+                  />
+
+                  {/* Status indicator: Container box icon or Live green dot */}
+                  {isRunning ? (
+                    <>
+                      <circle
+                        cx={-badgeW / 2 + 13}
+                        cy={0}
+                        r={5}
+                        fill="#16A34A"
+                        opacity={0.25}
+                        className="hir-pulse-ring"
+                      />
+                      <circle cx={-badgeW / 2 + 13} cy={0} r={3} fill="#16A34A" />
+                    </>
+                  ) : (
+                    <g
+                      transform={`translate(${-badgeW / 2 + 8}, -6.5)`}
+                      className="hir-container-icon"
+                    >
+                      <rect
+                        x="0"
+                        y="1.5"
+                        width="12"
+                        height="10"
+                        rx="1.5"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.25"
+                      />
+                      <line
+                        x1="4"
+                        y1="1.5"
+                        x2="4"
+                        y2="11.5"
+                        stroke="currentColor"
+                        strokeWidth="0.75"
+                        opacity="0.6"
+                      />
+                      <line
+                        x1="8"
+                        y1="1.5"
+                        x2="8"
+                        y2="11.5"
+                        stroke="currentColor"
+                        strokeWidth="0.75"
+                        opacity="0.6"
+                      />
+                      <line
+                        x1="0"
+                        y1="6.5"
+                        x2="12"
+                        y2="6.5"
+                        stroke="currentColor"
+                        strokeWidth="0.75"
+                        opacity="0.6"
+                      />
+                    </g>
+                  )}
+
+                  {/* Status label text */}
+                  <text
+                    x={isRunning ? -badgeW / 2 + 25 : -badgeW / 2 + 25}
+                    y={3.5}
+                    className="hir-mono"
+                    style={{
+                      fontSize: "9px",
+                      fontWeight: 700,
+                      fill: isRunning ? "var(--hir-text)" : "var(--hir-text)",
+                    }}
+                  >
+                    {isRunning ? (
+                      <>
+                        App container <tspan fill="#16A34A">· Running</tspan>
+                      </>
+                    ) : (
+                      "Container image"
+                    )}
+                  </text>
+                </g>
+              );
+            })()}
+          </svg>
+        </div>
+
+        {/* Expandable Technical Explanation */}
+        <div className="mt-3 flex flex-col items-center gap-2">
+          <p className="text-center font-mono text-[11px] text-muted-foreground">
+            Interactive workflow demonstration — not a live server health readout.
+          </p>
+          <button
+            type="button"
+            onClick={() => setDetailsOpen((o) => !o)}
+            aria-expanded={detailsOpen}
+            className="text-xs font-semibold text-accent hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-[4px] cursor-pointer"
+          >
+            {detailsOpen ? "Hide Technical Explanation" : "Show Technical Explanation"}
+          </button>
+          {detailsOpen && (
+            <div className="w-full max-w-3xl rounded-[8px] border border-border bg-surface-muted p-4 text-xs sm:text-sm text-text-muted leading-relaxed">
+              Code pushes to GitHub trigger GitHub Actions to run Trivy CVE scans and stage the
+              container artifact while Terraform provisions the isolated AWS VPC, Security Group,
+              and EC2 host. Ansible connects over SSH (port 22) to launch the Docker Compose stack
+              (Nginx, App, Database, Node Exporter, Prometheus, Grafana), while CloudWatch and
+              scheduled S3/email reporting monitor host health.
+            </div>
+          )}
         </div>
       </div>
     </section>

@@ -12,13 +12,12 @@ interface NavItem {
   isExternalPage?: boolean;
 }
 
-const SECTION_IDS = ["hero", "projects", "skills", "experience", "certifications", "contact"];
+const SECTION_IDS = ["hero", "projects", "experience", "skills", "certifications", "contact"];
 
 const NAV_ITEMS: NavItem[] = [
-  { id: "hero", label: "Home", href: "/#hero" },
   { id: "projects", label: "Projects", href: "/#projects" },
-  { id: "skills", label: "Skills", href: "/#skills" },
   { id: "experience", label: "Experience", href: "/#experience" },
+  { id: "skills", label: "Skills", href: "/#skills" },
   { id: "certifications", label: "Certifications", href: "/#certifications" },
   { id: "contact", label: "Contact", href: "/#contact" },
 ];
@@ -208,19 +207,19 @@ export function Navigation() {
             : "border-b border-transparent bg-transparent"
         }`}
       >
-        <div className="mx-auto flex max-w-[1400px] items-center justify-between gap-2 px-4 py-3.5 sm:px-6 sm:py-4 md:px-10">
-          {/* Identity: PP Monogram + Name + Optional Staging Badge */}
-          <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+        <div className="mx-auto flex max-w-[1280px] items-center justify-between gap-3 px-4 py-3 sm:px-6 md:px-10">
+          {/* Identity: Personal Logo + Name + Optional Staging Badge */}
+          <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
             <a
               href={isHome ? "#hero" : "/#hero"}
-              className="group flex min-w-0 items-center gap-2 sm:gap-3 transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 rounded-xs"
+              className="group flex min-w-0 items-center gap-2.5 sm:gap-3 transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 rounded-[6px]"
               aria-label="Piyush Prasad — Cloud & DevOps Engineer home"
             >
-              <div className="flex h-9 shrink-0 items-center justify-center border border-border bg-surface px-2 sm:px-2.5 shadow-xs transition-colors group-hover:border-accent">
+              <div className="flex h-10 shrink-0 items-center justify-center rounded-[8px] border border-border bg-surface px-2.5 shadow-2xs transition-colors group-hover:border-accent">
                 <img
                   src={brandLogo}
                   alt="Piyush Prasad"
-                  className="h-5 sm:h-6 w-auto object-contain"
+                  className="h-6 w-auto object-contain"
                   onError={(e) => {
                     const target = e.currentTarget;
                     target.style.display = "none";
@@ -231,13 +230,11 @@ export function Navigation() {
                   }}
                 />
               </div>
-              <div className="hidden min-[360px]:flex flex-col min-w-0">
-                <span className="text-sm font-bold tracking-tight text-text truncate">
+              <div className="flex flex-col min-w-0">
+                <span className="text-sm font-bold tracking-tight text-text leading-tight">
                   Piyush Prasad
                 </span>
-                <span className="mono text-[11px] sm:text-xs text-text-muted tracking-widest truncate">
-                  Cloud & DevOps
-                </span>
+                <span className="text-xs text-text-muted leading-tight">Cloud &amp; DevOps</span>
               </div>
             </a>
 
@@ -254,8 +251,8 @@ export function Navigation() {
             )}
           </div>
 
-          {/* Desktop Navigation */}
-          <nav className="hidden items-center gap-5 xl:gap-7 lg:flex" aria-label="Main Navigation">
+          {/* Desktop Navigation: Logo | Projects | Experience | Skills | Certifications | Contact | GitHub | View Résumé */}
+          <nav className="hidden items-center gap-5 xl:gap-6 lg:flex" aria-label="Main Navigation">
             {NAV_ITEMS.map((item) => {
               const isActive = isProjects
                 ? item.id === "projects"
@@ -269,14 +266,14 @@ export function Navigation() {
                   href={getItemHref(item)}
                   onClick={(e) => handleNavClick(e, item)}
                   aria-current={isActive ? "page" : undefined}
-                  className={`mono relative py-1 text-sm font-medium tracking-wider transition-colors ${
-                    isActive ? "text-accent font-semibold" : "text-text-muted hover:text-accent"
+                  className={`relative whitespace-nowrap py-1 text-sm font-medium transition-colors rounded-[6px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 ${
+                    isActive ? "text-accent font-semibold" : "text-text-muted hover:text-text"
                   }`}
                 >
                   {item.label}
                   <span
                     aria-hidden="true"
-                    className={`absolute -bottom-1 left-0 h-[2px] bg-accent transition-all duration-200 ${
+                    className={`absolute -bottom-0.5 left-0 h-[2px] rounded-full bg-accent transition-all duration-200 ${
                       isActive ? "w-full" : "w-0"
                     }`}
                   />
@@ -284,24 +281,12 @@ export function Navigation() {
               );
             })}
 
-            {/* Search Trigger Button */}
-            <button
-              type="button"
-              onClick={() => window.dispatchEvent(new CustomEvent("open-command-palette"))}
-              className="mono inline-flex items-center gap-1.5 border border-border bg-surface px-3 py-1.5 text-xs font-medium text-text/80 transition-all hover:border-accent hover:text-accent shadow-2xs cursor-pointer"
-              title="Search"
-              aria-label="Search"
-            >
-              <Search className="h-3.5 w-3.5 text-accent" />
-              <span className="text-xs tracking-wider uppercase font-semibold">SEARCH</span>
-            </button>
-
             {/* GitHub Profile Icon Link */}
             <a
               href="https://github.com/ppiyushhhhh?tab=repositories"
               target="_blank"
               rel="noreferrer"
-              className="inline-flex h-9 w-9 items-center justify-center border border-border bg-surface text-text/80 transition-all hover:border-accent hover:text-accent"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[6px] border border-border bg-surface text-text/80 transition-colors hover:border-accent hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
               aria-label="Explore All Projects on GitHub"
               title="Explore All Projects on GitHub"
             >
@@ -313,38 +298,29 @@ export function Navigation() {
               href="/api/resume"
               target="_blank"
               rel="noreferrer"
-              className="mono inline-flex items-center gap-1.5 border border-accent bg-accent px-3.5 py-2 text-xs font-semibold tracking-wider text-text-on-accent transition-all hover:bg-accent-hover hover:border-accent-hover shadow-xs"
+              className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-[6px] border border-accent bg-accent px-3.5 py-2 text-sm font-semibold text-text-on-accent transition-colors hover:bg-accent-hover hover:border-accent-hover shadow-2xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
             >
               <FileText className="h-3.5 w-3.5" />
-              VIEW RÉSUMÉ
+              <span>View Résumé</span>
             </a>
           </nav>
 
-          {/* Mobile Menu Actions (minimum 44x44 CSS px touch targets + clear focus styles) */}
-          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2 lg:hidden">
-            <button
-              type="button"
-              onClick={() => window.dispatchEvent(new CustomEvent("open-command-palette"))}
-              className="inline-flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center border border-border bg-surface text-text transition-colors hover:border-accent hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 cursor-pointer"
-              title="Quick Search (⌘K)"
-              aria-label="Open search palette"
-            >
-              <Search className="h-4 w-4 text-accent" />
-            </button>
-
+          {/* Mobile Menu Actions: Résumé button + Hamburger menu (Search moved inside menu) */}
+          <div className="flex shrink-0 items-center gap-2 lg:hidden">
             <a
               href="/api/resume"
               target="_blank"
               rel="noreferrer"
-              className="mono inline-flex min-h-[44px] items-center gap-1 border border-border bg-surface px-2.5 sm:px-3 py-2 text-xs font-semibold text-text hover:border-accent hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
+              className="inline-flex min-h-[44px] items-center gap-1.5 whitespace-nowrap rounded-[6px] border border-border bg-surface px-3 py-2 text-sm font-semibold text-text transition-colors hover:border-accent hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
             >
-              RÉSUMÉ
+              <FileText className="h-3.5 w-3.5 text-accent" />
+              <span>Résumé</span>
             </a>
 
             <button
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="inline-flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center border border-border bg-surface text-text transition-colors hover:border-accent hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 cursor-pointer"
+              className="inline-flex h-11 w-11 min-h-[44px] min-w-[44px] items-center justify-center rounded-[6px] border border-border bg-surface text-text transition-colors hover:border-accent hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 cursor-pointer"
               aria-expanded={mobileMenuOpen}
               aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
             >
@@ -369,9 +345,22 @@ export function Navigation() {
                 <span className="mono text-xs text-amber-600">TEST BUILD</span>
               </div>
             )}
-            <span className="mono mb-2 text-xs text-text-muted tracking-widest">
-              NAVIGATION
-            </span>
+            <span className="mono mb-2 text-xs text-text-muted tracking-widest">NAVIGATION</span>
+
+            <button
+              type="button"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                window.dispatchEvent(new CustomEvent("open-command-palette"));
+              }}
+              className="mb-3 flex min-h-[44px] w-full items-center justify-between rounded-[8px] border border-border bg-surface px-4 py-2.5 text-sm font-medium text-text transition-colors hover:border-accent hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            >
+              <span className="flex items-center gap-2.5">
+                <Search className="h-4 w-4 text-accent" />
+                <span>Search projects, skills &amp; docs</span>
+              </span>
+              <span className="mono text-xs text-text-muted">⌘K</span>
+            </button>
 
             {NAV_ITEMS.map((item) => {
               const isActive = isProjects
@@ -390,9 +379,7 @@ export function Navigation() {
                   }`}
                 >
                   <span>{item.label}</span>
-                  <span className="mono text-xs text-text-muted">
-                    {isActive ? "ACTIVE" : `→`}
-                  </span>
+                  <span className="mono text-xs text-text-muted">{isActive ? "ACTIVE" : `→`}</span>
                 </a>
               );
             })}

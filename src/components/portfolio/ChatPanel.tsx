@@ -16,12 +16,11 @@ import brandLogo from "@/assets/piyush-logo.png";
 type Msg = { role: "user" | "assistant"; content: string };
 
 const SUGGESTIONS = [
-  "What Credly badges does Piyush have?",
-  "What AWS certifications has Piyush earned?",
-  "What's his experience at Runtime Solutions?",
-  "Tell me about CloudOps Sentinel",
-  "Which certification is his latest?",
-  "How can I contact Piyush?",
+  "What AWS projects has Piyush built?",
+  "What is his professional experience?",
+  "Show me his DevOps skills.",
+  "How can I contact him?",
+  "Where can I download his résumé?",
 ];
 
 const CHAT_STORAGE_KEY = "piyush_portfolio_chat_history";
@@ -102,7 +101,10 @@ function FormattedMessage({ text }: { text: string }) {
                     const cleanLine = isBullet ? line.trim().slice(2) : line;
 
                     return (
-                      <span key={lIdx} className={isBullet ? "flex items-start gap-1.5 my-1 ml-1" : "inline"}>
+                      <span
+                        key={lIdx}
+                        className={isBullet ? "flex items-start gap-1.5 my-1 ml-1" : "inline"}
+                      >
                         {isBullet && (
                           <span className="mono text-accent text-[10px] select-none font-bold mt-0.5">
                             →
@@ -424,11 +426,10 @@ export default function ChatPanel({ onClose }: { onClose: () => void }) {
                   ENGINEERING ASSISTANT READY
                 </span>
               </div>
-              <h3 className="text-sm font-bold text-text">
-                Hi, I'm Piyush's AI assistant.
-              </h3>
+              <h3 className="text-sm font-bold text-text">Hi, I'm Piyush's AI assistant.</h3>
               <p className="mt-1 text-xs text-text-muted leading-relaxed">
-                Ask me about his Cloud &amp; DevOps projects, AWS work, infrastructure, automation, or experience.
+                Ask me about his Cloud &amp; DevOps projects, AWS work, infrastructure, automation,
+                or experience.
               </p>
             </div>
 
@@ -473,11 +474,7 @@ export default function ChatPanel({ onClose }: { onClose: () => void }) {
                   : "bg-surface-muted border border-border rounded-md p-3.5 sm:p-4 text-xs sm:text-[13px] text-text shadow-2xs w-full"
               }`}
             >
-              {m.role === "user" ? (
-                m.content
-              ) : (
-                <FormattedMessage text={m.content} />
-              )}
+              {m.role === "user" ? m.content : <FormattedMessage text={m.content} />}
             </div>
           </div>
         ))}
@@ -490,9 +487,18 @@ export default function ChatPanel({ onClose }: { onClose: () => void }) {
             </span>
             <div className="flex items-center gap-2 border border-border bg-surface-muted px-3.5 py-2.5 rounded-md text-xs text-text/80 shadow-2xs">
               <div className="flex items-center gap-1">
-                <span className="h-1.5 w-1.5 rounded-full bg-accent animate-bounce" style={{ animationDelay: "0ms" }} />
-                <span className="h-1.5 w-1.5 rounded-full bg-accent animate-bounce" style={{ animationDelay: "150ms" }} />
-                <span className="h-1.5 w-1.5 rounded-full bg-accent animate-bounce" style={{ animationDelay: "300ms" }} />
+                <span
+                  className="h-1.5 w-1.5 rounded-full bg-accent animate-bounce"
+                  style={{ animationDelay: "0ms" }}
+                />
+                <span
+                  className="h-1.5 w-1.5 rounded-full bg-accent animate-bounce"
+                  style={{ animationDelay: "150ms" }}
+                />
+                <span
+                  className="h-1.5 w-1.5 rounded-full bg-accent animate-bounce"
+                  style={{ animationDelay: "300ms" }}
+                />
               </div>
               <span className="font-mono text-[11px] text-text-muted ml-1">
                 Piyush AI is thinking…
