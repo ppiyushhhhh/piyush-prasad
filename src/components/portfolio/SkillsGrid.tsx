@@ -29,64 +29,80 @@ const CATEGORIZED_SKILLS: SkillCategoryGroup[] = [
     label: "Cloud Infrastructure",
     icon: Cloud,
     items: [
-      { name: "AWS EC2 / S3 / IAM", logoName: "AWS", detail: "Compute, storage & IAM" },
-      { name: "Cloudflare", logoName: "Cloudflare", detail: "DNS routing & edge TLS" },
+      {
+        name: "AWS EC2 / S3 / IAM",
+        logoName: "AWS",
+        detail: "Compute, storage & access management",
+      },
+      { name: "Cloudflare", logoName: "Cloudflare", detail: "DNS, CDN & edge TLS" },
     ],
   },
   {
     label: "Infrastructure as Code",
     icon: Boxes,
     items: [
-      { name: "Terraform", logoName: "Terraform", detail: "VPC, SG & host provisioning" },
-      { name: "Bash Scripting", logoName: "Linux", detail: "Provisioning & cron tasks" },
+      { name: "Terraform", logoName: "Terraform", detail: "VPC, security groups & provisioning" },
+      { name: "Bash Scripting", logoName: "Linux", detail: "Provisioning & scheduled automation" },
     ],
   },
   {
-    label: "Operating Systems",
+    label: "Systems & Version Control",
     icon: Terminal,
     items: [
-      { name: "Linux (Ubuntu)", logoName: "Ubuntu", detail: "Systemd & hardening" },
-      { name: "Git", logoName: "Git", detail: "Version control & SSH" },
+      { name: "Linux (Ubuntu)", logoName: "Ubuntu", detail: "System administration & hardening" },
+      { name: "Git", logoName: "Git", detail: "Branching, version control & SSH" },
     ],
   },
   {
     label: "Containers & Orchestration",
     icon: Layers,
     items: [
-      { name: "Docker & Compose", logoName: "Docker", detail: "Multi-container stacks" },
-      { name: "Kubernetes", logoName: "Kubernetes", detail: "Workloads & deployments" },
+      {
+        name: "Docker & Compose",
+        logoName: "Docker",
+        detail: "Containerized application deployment",
+      },
+      { name: "Kubernetes", logoName: "Kubernetes", detail: "Workloads, services & deployments" },
     ],
   },
   {
-    label: "CI/CD & Automation",
+    label: "CI/CD & Deployment",
     icon: GitBranch,
     items: [
-      { name: "GitHub Actions", logoName: "GitHub Actions", detail: "Automated build & deploy" },
-      { name: "Nginx", logoName: "Nginx", detail: "Reverse proxy & SSL" },
+      {
+        name: "GitHub Actions",
+        logoName: "GitHub Actions",
+        detail: "Automated build, test & deployment",
+      },
+      { name: "Nginx", logoName: "Nginx", detail: "Reverse proxy & SSL termination" },
     ],
   },
   {
     label: "Monitoring & Observability",
     icon: Activity,
     items: [
-      { name: "Prometheus", logoName: "Prometheus", detail: "Metrics & Node Exporter" },
-      { name: "Grafana", logoName: "Grafana", detail: "Dashboards & alerts" },
+      { name: "Prometheus", logoName: "Prometheus", detail: "Metrics collection & Node Exporter" },
+      { name: "Grafana", logoName: "Grafana", detail: "Dashboards, visualization & alerts" },
     ],
   },
   {
     label: "Databases",
     icon: Database,
     items: [
-      { name: "PostgreSQL", logoName: "PostgreSQL", detail: "Relational persistence" },
-      { name: "MySQL & SQLite", logoName: "MySQL", detail: "Queries & backups" },
+      { name: "PostgreSQL", logoName: "PostgreSQL", detail: "Relational database management" },
+      { name: "MySQL & SQLite", logoName: "MySQL", detail: "Queries, backups & data persistence" },
     ],
   },
   {
     label: "Security & Networking",
     icon: Shield,
     items: [
-      { name: "Trivy", logoName: "Trivy", detail: "CVE & secret scanning" },
-      { name: "UFW & Certbot SSL", logoName: "Let's Encrypt", detail: "Firewall & HTTPS" },
+      { name: "Trivy", logoName: "Trivy", detail: "Vulnerability & secret scanning" },
+      {
+        name: "UFW & Certbot SSL",
+        logoName: "Let's Encrypt",
+        detail: "Firewall rules & HTTPS configuration",
+      },
     ],
   },
 ];
@@ -126,15 +142,15 @@ export function SkillsGrid() {
 
                 <div className="space-y-2.5">
                   {cat.items.map((item) => (
-                    <div key={item.name} className="flex items-center gap-2.5">
-                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] border border-border bg-surface-muted p-1.5">
+                    <div key={item.name} className="flex items-start gap-2.5">
+                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] border border-border bg-surface-muted p-1.5 mt-0.5">
                         <TechLogo name={item.logoName || item.name} className="h-5 w-5" />
                       </div>
                       <div className="min-w-0">
-                        <div className="text-sm font-semibold text-text leading-tight truncate">
+                        <div className="text-sm font-semibold text-text leading-tight">
                           {item.name}
                         </div>
-                        <div className="text-xs text-text-muted leading-tight truncate">
+                        <div className="text-xs text-text-muted leading-snug mt-0.5">
                           {item.detail}
                         </div>
                       </div>

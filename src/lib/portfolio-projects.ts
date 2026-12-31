@@ -11,7 +11,7 @@ export interface ArchitectureComponent {
   id: string;
   name: string;
   type:
-  "edge" | "compute" | "network" | "security" | "storage" | "database" | "observability" | "cicd";
+    "edge" | "compute" | "network" | "security" | "storage" | "database" | "observability" | "cicd";
   description: string;
   tech: string;
   details?: string;
@@ -176,13 +176,13 @@ export const INITIAL_PORTFOLIO_PROJECTS: PortfolioProject[] = [
     short_description:
       "High-availability web hosting on AWS EC2 with automated GitHub Actions push-to-deploy pipeline, Nginx reverse proxy, and Cloudflare edge CDN caching.",
     overview:
-      "Engineered an automated cloud delivery architecture for a production client web application. The platform incorporates zero-downtime Nginx reloads upon release tag creation, TLS 1.3 cryptographic termination, automated Let's Encrypt certificate renewal, and enterprise email security records (SPF, DKIM, DMARC).",
+      "Engineered an automated cloud delivery architecture for a client web application. The platform incorporates automated Nginx reloads upon release tag creation, TLS 1.3 cryptographic termination, automated Let's Encrypt certificate renewal, and email security records (SPF, DKIM, DMARC).",
     problem_solved:
-      "Replaced error-prone manual FTP/SSH uploads with a strict continuous delivery pipeline, eliminated customer-facing downtime during content deployments, and mitigated public cloud attack surfaces through rigorous security group controls.",
+      "Replaced error-prone manual FTP/SSH uploads with a continuous delivery pipeline, reduced deployment downtime, and hardened public cloud attack surfaces through security group controls.",
     objectives:
-      "1. Build a zero-downtime deployment pipeline triggered by Git tags.\n2. Enforce edge security and DDoS mitigation via Cloudflare.\n3. Implement automated TLS certificate lifecycles via Let's Encrypt and Certbot.\n4. Protect enterprise email deliverability through SPF, DKIM, and DMARC policies.",
+      "1. Build an automated deployment pipeline triggered by Git tags.\n2. Enforce edge security and DDoS mitigation via Cloudflare.\n3. Implement automated TLS certificate lifecycles via Let's Encrypt and Certbot.\n4. Protect email deliverability through SPF, DKIM, and DMARC policies.",
     solution:
-      "Configured an AWS EC2 instance running Ubuntu 24.04 LTS behind Cloudflare DNS and CDN caching. Connected GitHub Actions to trigger automated test suites, build minified production bundles, and execute zero-downtime deployment scripts over authenticated SSH keys.",
+      "Configured an AWS EC2 instance running Ubuntu 24.04 LTS behind Cloudflare DNS and CDN caching. Connected GitHub Actions to trigger automated test suites, build minified production bundles, and execute automated deployment scripts over authenticated SSH keys.",
     technologies: [
       "AWS EC2",
       "Ubuntu 24.04 LTS",
@@ -196,7 +196,7 @@ export const INITIAL_PORTFOLIO_PROJECTS: PortfolioProject[] = [
     ],
     key_features: [
       "Automated push-to-deploy continuous delivery pipeline with GitHub Actions",
-      "Zero-downtime Nginx reload upon release tag push",
+      "Automated Nginx reload upon release tag push",
       "Cloudflare CDN edge caching with TLS 1.3 encryption and DDoS protection",
       "Domain and DNS administration with ResellerClub and Cloudflare",
       "Configured enterprise email security records (SPF, DKIM, DMARC)",
@@ -220,7 +220,8 @@ export const INITIAL_PORTFOLIO_PROJECTS: PortfolioProject[] = [
           type: "network",
           description: "Authoritative DNS resolution, edge caching, WAF, and DDoS mitigation",
           tech: "Cloudflare DNS & CDN",
-          details: "Caches static assets, terminates public TLS 1.3, forwards dynamic traffic to origin.",
+          details:
+            "Caches static assets, terminates public TLS 1.3, forwards dynamic traffic to origin.",
         },
         {
           id: "nginx",
@@ -248,7 +249,8 @@ export const INITIAL_PORTFOLIO_PROJECTS: PortfolioProject[] = [
           id: "github-actions",
           name: "GitHub Actions CI/CD",
           type: "cicd",
-          description: "Continuous delivery runner compiling Vite bundle and syncing to EC2 via SSH",
+          description:
+            "Continuous delivery runner compiling Vite bundle and syncing to EC2 via SSH",
           tech: "GitHub Actions Runner",
         },
         {
@@ -262,10 +264,26 @@ export const INITIAL_PORTFOLIO_PROJECTS: PortfolioProject[] = [
       connections: [
         { from: "client", to: "cloudflare", label: "HTTPS Ingress", protocol: "TLS 1.3" },
         { from: "cloudflare", to: "nginx", label: "Origin Request", protocol: "HTTPS (Port 443)" },
-        { from: "client", to: "vercel", label: "AI Chat Invocations", protocol: "HTTPS / POST /api/chat" },
+        {
+          from: "client",
+          to: "vercel",
+          label: "AI Chat Invocations",
+          protocol: "HTTPS / POST /api/chat",
+        },
         { from: "vercel", to: "gemini", label: "Prompt Inference", protocol: "REST API / TLS 1.3" },
-        { from: "github-actions", to: "nginx", label: "SCP Dist & SSH Reload", protocol: "SSH (Port 22)" },
-        { from: "automation", to: "nginx", label: "Daily Health Probe", protocol: "HTTP Localhost", secondary: true },
+        {
+          from: "github-actions",
+          to: "nginx",
+          label: "SCP Dist & SSH Reload",
+          protocol: "SSH (Port 22)",
+        },
+        {
+          from: "automation",
+          to: "nginx",
+          label: "Daily Health Probe",
+          protocol: "HTTP Localhost",
+          secondary: true,
+        },
       ],
     },
     implementation_details:
@@ -277,7 +295,7 @@ export const INITIAL_PORTFOLIO_PROJECTS: PortfolioProject[] = [
     challenges:
       "Ensuring zero dropped HTTP connections during Nginx reload was solved by utilizing systemctl reload nginx combined with PM2 graceful reload signals.",
     results:
-      "Achieved 100% automated release velocity with zero manual SSH commands required for deployments. Global time-to-first-byte (TTFB) reduced significantly via Cloudflare edge caching.",
+      "Automated application deployments using GitHub Actions, reducing manual SSH deployment steps, with static assets cached at the Cloudflare edge.",
     repository_url: `${GITHUB}/Kamlesh-Prasad`,
     live_demo_url: "https://kamleshprasad.com",
     cover_image_url: null,
@@ -330,7 +348,8 @@ export const INITIAL_PORTFOLIO_PROJECTS: PortfolioProject[] = [
       "Ingress → AWS EC2 Security Group → Linux UFW Firewall → Nginx Web Server. Prometheus server periodically scrapes Node Exporter on localhost:9100, providing telemetry to Grafana.",
     architecture_data: {
       title: "DevSecOps Multi-Container Architecture",
-      summary: "Docker Compose multi-container stack with Ansible orchestration and Trivy security auditing",
+      summary:
+        "Docker Compose multi-container stack with Ansible orchestration and Trivy security auditing",
       components: [
         {
           id: "client",
@@ -389,7 +408,8 @@ export const INITIAL_PORTFOLIO_PROJECTS: PortfolioProject[] = [
           id: "actions",
           name: "GitHub Actions CI/CD",
           type: "cicd",
-          description: "Automated delivery runner building container images and deploying to EC2 host",
+          description:
+            "Automated delivery runner building container images and deploying to EC2 host",
           tech: "GitHub Actions Runner",
         },
         {
@@ -402,14 +422,68 @@ export const INITIAL_PORTFOLIO_PROJECTS: PortfolioProject[] = [
       ],
       connections: [
         { from: "client", to: "nginx", label: "HTTPS Web Ingress", protocol: "TLS 1.3", step: 1 },
-        { from: "nginx", to: "vite", label: "Frontend Proxy Pass", protocol: "HTTP / Port 80", step: 2 },
-        { from: "vite", to: "express", label: "REST API Requests", protocol: "HTTP /api/malls", step: 3 },
-        { from: "express", to: "mongo", label: "Database CRUD Operations", protocol: "MongoDB Port 27017", direction: "bidirectional", step: 4 },
-        { from: "actions", to: "trivy", label: "CI Vulnerability Gate", protocol: "Trivy Action / Exit 1", secondary: true, step: 5 },
-        { from: "actions", to: "sec-onix-docker", label: "SSH Compose Deploy", protocol: "docker-compose up -d --build", secondary: true, step: 6 },
-        { from: "actions", to: "ansible", label: "Trigger Ansible CI", protocol: "ansible-deploy.yml", secondary: true, step: 7 },
-        { from: "ansible", to: "sec-onix-docker", label: "Ansible Playbook Rollout", protocol: "ansible-playbook", secondary: true, step: 8 },
-        { from: "trivy", to: "email", label: "Email Daily PDF Report", protocol: "Nodemailer / SMTP 465", secondary: true, step: 9 },
+        {
+          from: "nginx",
+          to: "vite",
+          label: "Frontend Proxy Pass",
+          protocol: "HTTP / Port 80",
+          step: 2,
+        },
+        {
+          from: "vite",
+          to: "express",
+          label: "REST API Requests",
+          protocol: "HTTP /api/malls",
+          step: 3,
+        },
+        {
+          from: "express",
+          to: "mongo",
+          label: "Database CRUD Operations",
+          protocol: "MongoDB Port 27017",
+          direction: "bidirectional",
+          step: 4,
+        },
+        {
+          from: "actions",
+          to: "trivy",
+          label: "CI Vulnerability Gate",
+          protocol: "Trivy Action / Exit 1",
+          secondary: true,
+          step: 5,
+        },
+        {
+          from: "actions",
+          to: "sec-onix-docker",
+          label: "SSH Compose Deploy",
+          protocol: "docker-compose up -d --build",
+          secondary: true,
+          step: 6,
+        },
+        {
+          from: "actions",
+          to: "ansible",
+          label: "Trigger Ansible CI",
+          protocol: "ansible-deploy.yml",
+          secondary: true,
+          step: 7,
+        },
+        {
+          from: "ansible",
+          to: "sec-onix-docker",
+          label: "Ansible Playbook Rollout",
+          protocol: "ansible-playbook",
+          secondary: true,
+          step: 8,
+        },
+        {
+          from: "trivy",
+          to: "email",
+          label: "Email Daily PDF Report",
+          protocol: "Nodemailer / SMTP 465",
+          secondary: true,
+          step: 9,
+        },
       ],
     },
     implementation_details:
@@ -421,7 +495,7 @@ export const INITIAL_PORTFOLIO_PROJECTS: PortfolioProject[] = [
     challenges:
       "Balancing Prometheus memory consumption on standard EC2 instances was resolved by fine-tuning storage retention policies (--storage.tsdb.retention.time=15d) and scrape intervals.",
     results:
-      "100% visibility into server resource consumption and instant alerting before memory exhaustion occurs. System security posture verified against common vulnerability benchmarks.",
+      "Configured Prometheus and Grafana to monitor CPU, memory, disk usage and network activity, with threshold alerts for high resource utilization and scheduled Trivy CVE audits.",
     repository_url: `${GITHUB}/onixmall`,
     live_demo_url: null,
     cover_image_url: null,
@@ -487,7 +561,8 @@ export const INITIAL_PORTFOLIO_PROJECTS: PortfolioProject[] = [
           id: "nginx",
           name: "Nginx Ingress Proxy",
           type: "network",
-          description: "Reverse proxy handling SSL termination and proxying authenticated API requests",
+          description:
+            "Reverse proxy handling SSL termination and proxying authenticated API requests",
           tech: "Nginx 1.24 / TLS 1.3",
           port: "80, 443",
         },
@@ -510,7 +585,8 @@ export const INITIAL_PORTFOLIO_PROJECTS: PortfolioProject[] = [
           id: "docker-sock",
           name: "Docker Engine Daemon",
           type: "compute",
-          description: "Container runtime socket providing container inspection and lifecycle controls",
+          description:
+            "Container runtime socket providing container inspection and lifecycle controls",
           tech: "Docker Socket (/var/run/docker.sock)",
         },
         {
@@ -537,12 +613,35 @@ export const INITIAL_PORTFOLIO_PROJECTS: PortfolioProject[] = [
       ],
       connections: [
         { from: "ui", to: "nginx", label: "HTTPS Admin Route", protocol: "HTTPS / TLS 1.3" },
-        { from: "nginx", to: "pm2", label: "Supervised Proxy Pass", protocol: "HTTP / localhost:5000" },
+        {
+          from: "nginx",
+          to: "pm2",
+          label: "Supervised Proxy Pass",
+          protocol: "HTTP / localhost:5000",
+        },
         { from: "pm2", to: "api", label: "Process Management", protocol: "Node.js IPC" },
-        { from: "api", to: "docker-sock", label: "Engine Socket IPC", protocol: "UNIX Domain Socket", direction: "bidirectional" },
-        { from: "api", to: "sqlite", label: "Telemetry & Logs", protocol: "WAL Mode SQL", direction: "bidirectional" },
+        {
+          from: "api",
+          to: "docker-sock",
+          label: "Engine Socket IPC",
+          protocol: "UNIX Domain Socket",
+          direction: "bidirectional",
+        },
+        {
+          from: "api",
+          to: "sqlite",
+          label: "Telemetry & Logs",
+          protocol: "WAL Mode SQL",
+          direction: "bidirectional",
+        },
         { from: "actions", to: "pm2", label: "CI/CD SSH Deploy", protocol: "SSH (Port 22)" },
-        { from: "alerts", to: "api", label: "Alert Dispatch & Backup", protocol: "SMTP 465 / Mail", secondary: true },
+        {
+          from: "alerts",
+          to: "api",
+          label: "Alert Dispatch & Backup",
+          protocol: "SMTP 465 / Mail",
+          secondary: true,
+        },
       ],
     },
     implementation_details:
@@ -627,14 +726,16 @@ export const INITIAL_PORTFOLIO_PROJECTS: PortfolioProject[] = [
           id: "ci",
           name: "GitHub Actions CI Pipeline",
           type: "cicd",
-          description: "Automated Bun typecheck, ESLint, security audit, and Vite SSR build verification",
+          description:
+            "Automated Bun typecheck, ESLint, security audit, and Vite SSR build verification",
           tech: "GitHub Actions / Bun",
         },
         {
           id: "uat",
           name: "UAT Staging Environment",
           type: "compute",
-          description: "Pre-production Vercel preview at test.piyushprasad.in with mutation blocker and simulated email",
+          description:
+            "Pre-production Vercel preview at test.piyushprasad.in with mutation blocker and simulated email",
           tech: "Vercel Preview / Staging Guard",
         },
         {
@@ -648,7 +749,8 @@ export const INITIAL_PORTFOLIO_PROJECTS: PortfolioProject[] = [
           id: "prod",
           name: "Production Environment",
           type: "compute",
-          description: "Live production website serving global traffic at piyushprasad.in (goes live only here)",
+          description:
+            "Live production website serving global traffic at piyushprasad.in (goes live only here)",
           tech: "Vercel Serverless Edge",
         },
         {
@@ -662,20 +764,46 @@ export const INITIAL_PORTFOLIO_PROJECTS: PortfolioProject[] = [
           id: "automation",
           name: "Scheduled Automation",
           type: "cicd",
-          description: "Daily 19:00 IST synthetic Lighthouse health audits and 02:00 UTC table backups",
+          description:
+            "Daily 19:00 IST synthetic Lighthouse health audits and 02:00 UTC table backups",
           tech: "GitHub Actions / Node 20",
         },
       ],
       connections: [
-        { from: "dev", to: "github", label: "1. Push Feature Branch", protocol: "Git Push / HTTPS" },
+        {
+          from: "dev",
+          to: "github",
+          label: "1. Push Feature Branch",
+          protocol: "Git Push / HTTPS",
+        },
         { from: "github", to: "ci", label: "2. Trigger CI Pipeline", protocol: "Actions Webhook" },
-        { from: "ci", to: "uat", label: "3. Deploy UAT Preview", protocol: "Vercel Preview Deploy" },
+        {
+          from: "ci",
+          to: "uat",
+          label: "3. Deploy UAT Preview",
+          protocol: "Vercel Preview Deploy",
+        },
         { from: "uat", to: "approval", label: "4. Test & Sign-Off", protocol: "UAT QA Review" },
-        { from: "approval", to: "github", label: "5. Merge PR into main", protocol: "GitHub PR Merge" },
+        {
+          from: "approval",
+          to: "github",
+          label: "5. Merge PR into main",
+          protocol: "GitHub PR Merge",
+        },
         { from: "github", to: "ci", label: "6. Production CI", protocol: "Release CI Trigger" },
-        { from: "ci", to: "prod", label: "7. Auto-Deploy Production", protocol: "Vercel Production Deploy" },
+        {
+          from: "ci",
+          to: "prod",
+          label: "7. Auto-Deploy Production",
+          protocol: "Vercel Production Deploy",
+        },
         { from: "prod", to: "db", label: "Atomic SQL Query", protocol: "PostgreSQL Wire" },
-        { from: "automation", to: "prod", label: "HTTPS Health Probe", protocol: "Lighthouse / HTTPS" },
+        {
+          from: "automation",
+          to: "prod",
+          label: "HTTPS Health Probe",
+          protocol: "Lighthouse / HTTPS",
+        },
         { from: "automation", to: "db", label: "Nightly SQL Backup", protocol: "pg_dump / TLS" },
       ],
     },
@@ -688,7 +816,7 @@ export const INITIAL_PORTFOLIO_PROJECTS: PortfolioProject[] = [
     challenges:
       "Preventing database concurrency races during burst traffic was solved by implementing PostgreSQL SELECT ... FOR UPDATE atomic locks in rate-limiting procedures.",
     results:
-      "Sub-100ms response latencies, 100% automated CI verification pass rate, and zero spam penetration across live contact forms.",
+      "Automated CI typecheck and build verification via GitHub Actions, paired with multi-tier rate limiting and honeypot validation on public contact endpoints.",
     repository_url: `${GITHUB}/piyush-prasad`,
     live_demo_url: "https://piyushprasad.in",
     cover_image_url: null,
@@ -843,13 +971,15 @@ export const INITIAL_PORTFOLIO_PROJECTS: PortfolioProject[] = [
       "Declarative YAML/HCL templates provisioning AWS VPC, Internet Gateway, Route Tables, NAT, Security Groups, and EC2 instances.",
     architecture_data: {
       title: "AWS Containerized Architecture (EKS, Multi-AZ VPC, ALB & RDS)",
-      summary: "Containerized microservices topology with OIDC, ALB ingress, private EKS, Multi-AZ RDS, and Secrets Manager",
+      summary:
+        "Containerized microservices topology with OIDC, ALB ingress, private EKS, Multi-AZ RDS, and Secrets Manager",
       components: [
         {
           id: "gh-actions",
           name: "GitHub Actions & OIDC",
           type: "cicd",
-          description: "Builds Docker images and assumes AWS IAM roles via OIDC with zero static keys",
+          description:
+            "Builds Docker images and assumes AWS IAM roles via OIDC with zero static keys",
           tech: "GitHub Actions / AWS OIDC",
         },
         {
@@ -877,14 +1007,16 @@ export const INITIAL_PORTFOLIO_PROJECTS: PortfolioProject[] = [
           id: "eks",
           name: "Amazon EKS Workload Pods",
           type: "compute",
-          description: "Containerized application pods running in private compute subnets with IRSA",
+          description:
+            "Containerized application pods running in private compute subnets with IRSA",
           tech: "Amazon EKS / Docker",
         },
         {
           id: "rds",
           name: "Amazon RDS Multi-AZ",
           type: "storage",
-          description: "Private transactional database with synchronous failover replica across AZs",
+          description:
+            "Private transactional database with synchronous failover replica across AZs",
           tech: "Amazon RDS (PostgreSQL/MySQL)",
         },
         {
@@ -903,11 +1035,31 @@ export const INITIAL_PORTFOLIO_PROJECTS: PortfolioProject[] = [
         },
       ],
       connections: [
-        { from: "gh-actions", to: "ecr", label: "Push Docker Image", protocol: "OIDC / Docker Push" },
-        { from: "alb", to: "eks", label: "HTTPS Ingress Traffic", protocol: "TLS :443 -> TargetGroup" },
+        {
+          from: "gh-actions",
+          to: "ecr",
+          label: "Push Docker Image",
+          protocol: "OIDC / Docker Push",
+        },
+        {
+          from: "alb",
+          to: "eks",
+          label: "HTTPS Ingress Traffic",
+          protocol: "TLS :443 -> TargetGroup",
+        },
         { from: "eks", to: "secrets", label: "Retrieve DB Secret", protocol: "IRSA / KMS API" },
-        { from: "eks", to: "rds", label: "Encrypted DB Queries", protocol: "PostgreSQL :5432 (Private)" },
-        { from: "eks", to: "observability", label: "Metrics & Logs", protocol: "Prometheus & CloudWatch" },
+        {
+          from: "eks",
+          to: "rds",
+          label: "Encrypted DB Queries",
+          protocol: "PostgreSQL :5432 (Private)",
+        },
+        {
+          from: "eks",
+          to: "observability",
+          label: "Metrics & Logs",
+          protocol: "Prometheus & CloudWatch",
+        },
       ],
     },
     implementation_details:

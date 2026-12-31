@@ -1,5 +1,6 @@
 import { lazy, Suspense } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { ArrowUpRight } from "lucide-react";
 import { Navigation } from "@/components/portfolio/Navigation";
 import { Hero } from "@/components/portfolio/Hero";
 import { GithubProjects } from "@/components/portfolio/GithubProjects";
@@ -18,17 +19,17 @@ const HowItRuns = lazy(() => import("@/components/portfolio/HowItRuns"));
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Cloud & DevOps Engineer | Piyush Prasad" },
+      { title: "Piyush Prasad | Cloud & DevOps Engineer" },
       {
         name: "description",
         content:
-          "Portfolio of Piyush Prasad, Cloud & DevOps Engineer specializing in AWS cloud infrastructure, automated CI/CD pipelines, Docker containerization, and DevSecOps.",
+          "Explore Piyush Prasad's Cloud and DevOps portfolio, featuring AWS infrastructure, Terraform automation, Docker deployments, CI/CD pipelines and monitoring with Prometheus and Grafana.",
       },
-      { property: "og:title", content: "Cloud & DevOps Engineer | Piyush Prasad" },
+      { property: "og:title", content: "Piyush Prasad | Cloud & DevOps Engineer" },
       {
         property: "og:description",
         content:
-          "Portfolio of Piyush Prasad, Cloud & DevOps Engineer specializing in AWS cloud infrastructure, automated CI/CD pipelines, Docker containerization, and DevSecOps.",
+          "Explore Piyush Prasad's Cloud and DevOps portfolio, featuring AWS infrastructure, Terraform automation, Docker deployments, CI/CD pipelines and monitoring with Prometheus and Grafana.",
       },
       { property: "og:type", content: "website" },
       { property: "og:url", content: `${SITE_URL}/` },
@@ -37,11 +38,11 @@ export const Route = createFileRoute("/")({
       { property: "og:image:height", content: "630" },
       { property: "og:image:alt", content: "Piyush Prasad — Cloud & DevOps Engineer Portfolio" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "Cloud & DevOps Engineer | Piyush Prasad" },
+      { name: "twitter:title", content: "Piyush Prasad | Cloud & DevOps Engineer" },
       {
         name: "twitter:description",
         content:
-          "Portfolio of Piyush Prasad, Cloud & DevOps Engineer specializing in AWS cloud infrastructure, automated CI/CD pipelines, Docker containerization, and DevSecOps.",
+          "Explore Piyush Prasad's Cloud and DevOps portfolio, featuring AWS infrastructure, Terraform automation, Docker deployments, CI/CD pipelines and monitoring with Prometheus and Grafana.",
       },
       { name: "twitter:image", content: `${SITE_URL}/og-image.png` },
       { name: "twitter:image:alt", content: "Piyush Prasad — Cloud & DevOps Engineer Portfolio" },
@@ -55,11 +56,18 @@ export const Route = createFileRoute("/")({
 function PortfolioPage() {
   return (
     <div className="relative min-h-screen bg-background text-carbon selection:bg-cobalt selection:text-white">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-[6px] focus:bg-accent focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white focus:shadow-md"
+      >
+        Skip to main content
+      </a>
+
       {/* Sticky Top Navigation */}
       <Navigation />
 
       {/* Main Content Sections */}
-      <main className="relative z-10">
+      <main id="main-content" className="relative z-10">
         <Hero />
         <GithubProjects />
         <ExperienceTimeline />
@@ -75,7 +83,7 @@ function PortfolioPage() {
               n="04"
               label="INTERACTIVE ARCHITECTURE"
               title="How This Portfolio Works"
-              description="End-to-end automated CI/CD, Terraform AWS provisioning, Ansible SSH deployment, and production observability."
+              description="Reference AWS Cloud & DevOps deployment workflow (GitHub Actions, Terraform, Ansible, Docker, Prometheus & Grafana). Live portfolio hosting runs via Vercel, Cloudflare, Supabase, and GitHub Actions."
             />
             <Suspense
               fallback={
@@ -84,6 +92,16 @@ function PortfolioPage() {
             >
               <HowItRuns />
             </Suspense>
+
+            <div className="mt-5 flex justify-end">
+              <Link
+                to="/architecture"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-accent hover:text-accent-hover hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-[4px]"
+              >
+                <span>Open Interactive Architecture Explorer</span>
+                <ArrowUpRight className="h-4 w-4" />
+              </Link>
+            </div>
           </div>
         </section>
 

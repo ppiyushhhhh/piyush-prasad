@@ -1,103 +1,51 @@
-import React from "react";
+import { useState } from "react";
+import { resolveLogo, TECH_LOGO_REGISTRY } from "@/lib/tech-logo-registry";
 
 interface LogoProps {
   className?: string;
   alt?: string;
 }
 
-const LOGO_CONFIG: Record<string, { src: string; defaultAlt: string }> = {
-  aws: { src: "/tech-logos/aws.svg", defaultAlt: "Amazon Web Services (AWS) logo" },
-  linux: { src: "/tech-logos/linux.svg", defaultAlt: "Linux (Tux) logo" },
-  docker: { src: "/tech-logos/docker.svg", defaultAlt: "Docker logo" },
-  kubernetes: { src: "/tech-logos/kubernetes.svg", defaultAlt: "Kubernetes logo" },
-  "github actions": { src: "/tech-logos/githubactions.svg", defaultAlt: "GitHub Actions logo" },
-  github: { src: "/tech-logos/githubactions.svg", defaultAlt: "GitHub Actions logo" },
-  nginx: { src: "/tech-logos/nginx.svg", defaultAlt: "Nginx logo" },
-  mysql: { src: "/tech-logos/mysql.svg", defaultAlt: "MySQL logo" },
-  prometheus: { src: "/tech-logos/prometheus.svg", defaultAlt: "Prometheus logo" },
-  grafana: { src: "/tech-logos/grafana.svg", defaultAlt: "Grafana logo" },
-  terraform: { src: "/tech-logos/terraform.svg", defaultAlt: "Terraform logo" },
-  git: { src: "/tech-logos/git.svg", defaultAlt: "Git logo" },
-  trivy: { src: "/tech-logos/trivy.svg", defaultAlt: "Trivy logo" },
+const EXACT_ALIAS_KEYS: Record<string, string> = {
+  aws: "aws",
+  "amazon web services": "aws",
+  azure: "aws", // handled below if local azure SVG exists
+  "microsoft azure": "azure",
+  linux: "linux",
+  ubuntu: "ubuntu",
+  "linux (ubuntu)": "ubuntu",
+  docker: "docker",
+  "docker & compose": "docker",
+  kubernetes: "kubernetes",
+  "github actions": "githubactions",
+  github: "github",
+  nginx: "nginx",
+  mysql: "mysql",
+  postgresql: "postgresql",
+  sqlite: "sqlite",
+  prometheus: "prometheus",
+  grafana: "grafana",
+  terraform: "terraform",
+  git: "git",
+  trivy: "trivy",
+  cloudflare: "cloudflare",
+  "let's encrypt": "letsencrypt",
+  "lets encrypt": "letsencrypt",
+  letsencrypt: "letsencrypt",
+  ansible: "ansible",
+  supabase: "supabase",
+  vercel: "vercel",
+  "node.js": "nodejs",
+  nodejs: "nodejs",
+  react: "react",
+  typescript: "typescript",
+  bash: "linux",
 };
 
 /**
- * High-fidelity, official vector brand logos for production infrastructure stack.
- * Loaded from authentic official brand SVGs (Devicon & Simple Icons).
- */
-function OfficialBrandLogo({
-  id,
-  className = "h-5 w-5",
-  alt,
-}: {
-  id: string;
-  className?: string;
-  alt?: string;
-}) {
-  const item = LOGO_CONFIG[id.toLowerCase().trim()];
-  if (!item) return null;
-
-  return (
-    <img
-      src={item.src}
-      alt={alt || item.defaultAlt}
-      loading="lazy"
-      decoding="async"
-      className={`object-contain select-none pointer-events-none ${className}`}
-    />
-  );
-}
-
-export function AwsLogo({ className, alt }: LogoProps) {
-  return <OfficialBrandLogo id="aws" className={className} alt={alt} />;
-}
-
-export function LinuxLogo({ className, alt }: LogoProps) {
-  return <OfficialBrandLogo id="linux" className={className} alt={alt} />;
-}
-
-export function DockerLogo({ className, alt }: LogoProps) {
-  return <OfficialBrandLogo id="docker" className={className} alt={alt} />;
-}
-
-export function KubernetesLogo({ className, alt }: LogoProps) {
-  return <OfficialBrandLogo id="kubernetes" className={className} alt={alt} />;
-}
-
-export function GitHubActionsLogo({ className, alt }: LogoProps) {
-  return <OfficialBrandLogo id="github actions" className={className} alt={alt} />;
-}
-
-export function NginxLogo({ className, alt }: LogoProps) {
-  return <OfficialBrandLogo id="nginx" className={className} alt={alt} />;
-}
-
-export function MySqlLogo({ className, alt }: LogoProps) {
-  return <OfficialBrandLogo id="mysql" className={className} alt={alt} />;
-}
-
-export function PrometheusLogo({ className, alt }: LogoProps) {
-  return <OfficialBrandLogo id="prometheus" className={className} alt={alt} />;
-}
-
-export function GrafanaLogo({ className, alt }: LogoProps) {
-  return <OfficialBrandLogo id="grafana" className={className} alt={alt} />;
-}
-
-export function TerraformLogo({ className, alt }: LogoProps) {
-  return <OfficialBrandLogo id="terraform" className={className} alt={alt} />;
-}
-
-export function GitLogo({ className, alt }: LogoProps) {
-  return <OfficialBrandLogo id="git" className={className} alt={alt} />;
-}
-
-export function TrivyLogo({ className, alt }: LogoProps) {
-  return <OfficialBrandLogo id="trivy" className={className} alt={alt} />;
-}
-
-/**
  * Dynamic resolver for technology logos by name.
+ * Uses the centralized TECH_LOGO_REGISTRY, handles aliases/apostrophes,
+ * and falls back gracefully if an asset fails to load.
  */
 export function TechLogo({
   name,
@@ -108,18 +56,85 @@ export function TechLogo({
   className?: string;
   alt?: string;
 }) {
-  const normalized = name.toLowerCase().trim();
-  const config = LOGO_CONFIG[normalized];
-  if (!config) return null;
+  const [failed, setFailed] = useState(false);
+
+  const rawLower = name.toLowerCase().trim();
+  const aliasKey = EXACT_ALIAS_KEYS[rawLower];
+
+  let resolved =
+    aliasKey && aliasKey === "azure"
+      ? { src: "/tech-logos/azure.svg", label: "Microsoft Azure", brandColor: "#0078D4" }
+      : aliasKey && TECH_LOGO_REGISTRY[aliasKey]
+        ? TECH_LOGO_REGISTRY[aliasKey]
+        : resolveLogo(name);
+
+  if (!resolved && rawLower.includes("bash")) {
+    resolved = TECH_LOGO_REGISTRY["linux"];
+  }
+
+  if (!resolved || failed) {
+    const initials = name
+      .replace(/[^a-zA-Z0-9\s]/g, "")
+      .trim()
+      .slice(0, 2)
+      .toUpperCase();
+    return (
+      <span
+        aria-hidden="true"
+        className={`inline-flex items-center justify-center font-mono text-[10px] font-bold text-accent select-none ${className}`}
+      >
+        {initials || "⚙"}
+      </span>
+    );
+  }
 
   return (
     <img
-      src={config.src}
-      alt={alt || config.defaultAlt}
+      src={resolved.src}
+      alt={alt || `${resolved.label} logo`}
+      width={20}
+      height={20}
       loading="lazy"
       decoding="async"
+      onError={() => setFailed(true)}
       className={`object-contain select-none pointer-events-none ${className}`}
     />
   );
 }
 
+export function AwsLogo({ className, alt }: LogoProps) {
+  return <TechLogo name="AWS" className={className} alt={alt} />;
+}
+export function LinuxLogo({ className, alt }: LogoProps) {
+  return <TechLogo name="Linux" className={className} alt={alt} />;
+}
+export function DockerLogo({ className, alt }: LogoProps) {
+  return <TechLogo name="Docker" className={className} alt={alt} />;
+}
+export function KubernetesLogo({ className, alt }: LogoProps) {
+  return <TechLogo name="Kubernetes" className={className} alt={alt} />;
+}
+export function GitHubActionsLogo({ className, alt }: LogoProps) {
+  return <TechLogo name="GitHub Actions" className={className} alt={alt} />;
+}
+export function NginxLogo({ className, alt }: LogoProps) {
+  return <TechLogo name="Nginx" className={className} alt={alt} />;
+}
+export function MySqlLogo({ className, alt }: LogoProps) {
+  return <TechLogo name="MySQL" className={className} alt={alt} />;
+}
+export function PrometheusLogo({ className, alt }: LogoProps) {
+  return <TechLogo name="Prometheus" className={className} alt={alt} />;
+}
+export function GrafanaLogo({ className, alt }: LogoProps) {
+  return <TechLogo name="Grafana" className={className} alt={alt} />;
+}
+export function TerraformLogo({ className, alt }: LogoProps) {
+  return <TechLogo name="Terraform" className={className} alt={alt} />;
+}
+export function GitLogo({ className, alt }: LogoProps) {
+  return <TechLogo name="Git" className={className} alt={alt} />;
+}
+export function TrivyLogo({ className, alt }: LogoProps) {
+  return <TechLogo name="Trivy" className={className} alt={alt} />;
+}

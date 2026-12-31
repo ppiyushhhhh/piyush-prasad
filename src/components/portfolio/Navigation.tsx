@@ -15,6 +15,7 @@ interface NavItem {
 const SECTION_IDS = ["hero", "projects", "experience", "skills", "certifications", "contact"];
 
 const NAV_ITEMS: NavItem[] = [
+  { id: "hero", label: "Home", href: "/#hero" },
   { id: "projects", label: "Projects", href: "/#projects" },
   { id: "experience", label: "Experience", href: "/#experience" },
   { id: "skills", label: "Skills", href: "/#skills" },
@@ -173,10 +174,18 @@ export function Navigation() {
     return () => window.removeEventListener("resize", handleResize);
   }, [mobileMenuOpen]);
 
-  // Lock body scroll when mobile menu is open
+  // Lock body scroll & support Escape dismissal when mobile menu is open
   useEffect(() => {
     if (mobileMenuOpen) {
       document.body.style.overflow = "hidden";
+      const onKeyDown = (e: KeyboardEvent) => {
+        if (e.key === "Escape") setMobileMenuOpen(false);
+      };
+      window.addEventListener("keydown", onKeyDown);
+      return () => {
+        document.body.style.overflow = "";
+        window.removeEventListener("keydown", onKeyDown);
+      };
     } else {
       document.body.style.overflow = "";
     }
@@ -330,10 +339,10 @@ export function Navigation() {
         </div>
       </header>
 
-      {/* Full-width Mobile Navigation Drawer */}
+      {/* Full-width Mobile Navigation Drawer (scrollable on short screens) */}
       {mobileMenuOpen && (
         <div
-          className="fixed inset-0 top-[65px] z-40 flex flex-col bg-background px-6 py-8 lg:hidden animate-in fade-in slide-in-from-top-4 duration-200"
+          className="fixed inset-0 top-[65px] z-40 flex flex-col overflow-y-auto overscroll-contain bg-background px-6 py-8 lg:hidden animate-in fade-in slide-in-from-top-4 duration-200"
           style={{ height: "calc(100dvh - 65px)" }}
         >
           <div className="flex flex-col gap-2">

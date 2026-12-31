@@ -96,8 +96,9 @@ export function Hero() {
             </h1>
 
             <p className="mt-4 max-w-[65ch] text-base sm:text-lg text-text-muted leading-relaxed">
-              I build and automate cloud infrastructure on AWS, create CI/CD pipelines, and monitor
-              applications using Docker, Terraform, Prometheus and Grafana.
+              I build and automate AWS cloud infrastructure, CI/CD pipelines and containerized
+              applications using Terraform, Docker and GitHub Actions, with monitoring through
+              Prometheus and Grafana.
             </p>
 
             <div className="mt-6">
@@ -176,14 +177,23 @@ export function Hero() {
                   className="mt-3 space-y-3 rounded-[10px] border border-border bg-surface p-4 text-sm sm:text-base text-text-muted leading-relaxed shadow-2xs"
                 >
                   <p>
-                    I enjoy working on the part of software most users never see — what happens
-                    between a developer pushing code and an application running reliably in
-                    production.
+                    My journey into cloud engineering started with IT service management, where I
+                    gained experience in incident handling, technical support, infrastructure
+                    maintenance and resolving operational issues.
                   </p>
                   <p>
-                    My work spans provisioning isolated AWS networks with Terraform, hardening Linux
-                    servers, automating CI/CD deployments, and building observability dashboards
-                    that surface issues before they impact users.
+                    As I moved into cloud engineering, I developed a strong interest in AWS
+                    infrastructure, Linux server administration, infrastructure automation and
+                    DevOps practices.
+                  </p>
+                  <p>
+                    My projects focus on provisioning infrastructure with Terraform, deploying
+                    containerized applications with Docker, automating delivery through GitHub
+                    Actions and monitoring systems using Prometheus and Grafana.
+                  </p>
+                  <p>
+                    I enjoy understanding how applications move from source code to reliable running
+                    systems and how automation can simplify everyday infrastructure operations.
                   </p>
                 </div>
               )}
