@@ -1,26 +1,34 @@
+import { useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { SectionHeader } from "./SectionHeader";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, ChevronDown } from "lucide-react";
 import { EXPERIENCE_DATA, calculateExperienceDuration } from "@/data/portfolio-data";
+
+const INITIAL_BULLETS = 3;
 
 export function ExperienceTimeline() {
   const shouldReduceMotion = useReducedMotion();
+  const [expandedRoles, setExpandedRoles] = useState<Record<string, boolean>>({});
+
+  const toggleRole = (key: string) => {
+    setExpandedRoles((prev) => ({ ...prev, [key]: !prev[key] }));
+  };
 
   return (
     <section
       id="experience"
       className="relative border-b border-border bg-background py-12 md:py-16 scroll-mt-20"
     >
-      <div className="mx-auto max-w-[1400px] px-6 md:px-10">
+      <div className="mx-auto max-w-[1280px] px-4 sm:px-6 md:px-10">
         <SectionHeader
-          n="03"
+          n="02"
           label="EXPERIENCE"
-          title="My Journey"
-          description="A chronological record of hands-on infrastructure administration, ITSM operations, and evolution into production Cloud & DevOps engineering."
+          title="Professional Experience"
+          description="Chronological progression from IT service management into production Cloud & DevOps engineering."
         />
 
-        {/* Editorial Vertical Timeline */}
-        <div className="space-y-8 md:space-y-10">
+        {/* Compact Vertical Timeline */}
+        <div className="space-y-6">
           {EXPERIENCE_DATA.map((companyExp, companyIndex) => {
             const totalExp = companyExp.showTotalExperience
               ? calculateExperienceDuration(
@@ -33,15 +41,15 @@ export function ExperienceTimeline() {
             return (
               <motion.div
                 key={companyExp.company}
-                initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 20 }}
+                initial={{ opacity: 0, y: shouldReduceMotion ? 0 : 12 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-50px" }}
-                transition={{ duration: 0.45, delay: companyIndex * 0.15 }}
-                className="border border-border bg-surface p-5 sm:p-6 md:p-8 shadow-2xs transition-all duration-300 hover:border-border hover:shadow-xs"
+                viewport={{ once: true, margin: "-40px" }}
+                transition={{ duration: 0.35, delay: companyIndex * 0.08 }}
+                className="rounded-[10px] border border-border bg-surface p-5 sm:p-6 shadow-2xs"
               >
                 {/* Company Header */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-6">
-                  <div className="flex items-start sm:items-center gap-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border pb-4">
+                  <div className="flex items-start sm:items-center gap-3.5">
                     {companyExp.logo ? (
                       <a
                         href={companyExp.url}
@@ -49,7 +57,7 @@ export function ExperienceTimeline() {
                         rel="noreferrer"
                         title={`Visit ${companyExp.company}`}
                         aria-label={`Visit ${companyExp.company} website`}
-                        className="group/logo relative flex h-14 w-14 shrink-0 items-center justify-center border border-border bg-surface p-2 shadow-2xs transition-all duration-300 hover:border-accent hover:shadow-md hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent cursor-pointer"
+                        className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[8px] border border-border bg-surface p-1.5 shadow-2xs transition-colors hover:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                       >
                         <img
                           src={
@@ -58,7 +66,8 @@ export function ExperienceTimeline() {
                               : companyExp.logo?.url
                           }
                           alt={companyExp.company}
-                          className="h-full w-full object-contain transition-transform duration-300 group-hover/logo:scale-110"
+                          className="h-full w-full object-contain"
+                          loading="lazy"
                         />
                       </a>
                     ) : (
@@ -68,42 +77,39 @@ export function ExperienceTimeline() {
                         rel="noreferrer"
                         title={`Visit ${companyExp.company}`}
                         aria-label={`Visit ${companyExp.company} website`}
-                        className="group/logo flex h-14 w-14 shrink-0 items-center justify-center border border-border bg-surface-muted text-accent font-mono font-bold transition-all duration-300 hover:border-accent hover:bg-surface hover:shadow-md hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent cursor-pointer"
+                        className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[8px] border border-border bg-surface-muted text-accent font-mono font-bold transition-colors hover:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                       >
-                        <span className="text-sm transition-transform duration-300 group-hover/logo:scale-110">
+                        <span className="text-sm">
                           {companyExp.company.slice(0, 2).toUpperCase()}
                         </span>
                       </a>
                     )}
 
                     <div>
-                      <div className="flex flex-wrap items-center gap-2.5">
+                      <div className="flex flex-wrap items-center gap-2">
                         <a
                           href={companyExp.url}
                           target="_blank"
                           rel="noreferrer"
-                          className="group/name inline-flex items-center gap-1.5 text-text hover:text-accent transition-colors"
+                          className="group/name inline-flex items-center gap-1 text-text hover:text-accent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-[4px]"
                           title={`Visit ${companyExp.company}`}
                         >
-                          <h3 className="text-xl sm:text-2xl font-bold transition-colors">
-                            {companyExp.company}
-                          </h3>
-                          <ArrowUpRight className="h-4 w-4 opacity-40 transition-all duration-200 group-hover/name:opacity-100 group-hover/name:translate-x-0.5 group-hover/name:-translate-y-0.5 text-accent" />
+                          <h3 className="text-lg sm:text-xl font-bold">{companyExp.company}</h3>
+                          <ArrowUpRight className="h-4 w-4 opacity-50 transition-transform group-hover/name:translate-x-0.5 group-hover/name:-translate-y-0.5 text-accent" />
                         </a>
 
-                        {/* Prominent LinkedIn-style company tenure badge next to company name */}
                         {totalExp && (
-                          <span className="mono inline-flex items-center border border-accent/30 bg-accent/10 px-2 py-0.5 text-xs font-bold text-accent">
+                          <span className="rounded-full border border-accent/25 bg-accent-soft px-2.5 py-0.5 text-xs font-semibold text-accent">
                             {totalExp}
                           </span>
                         )}
                       </div>
 
-                      <div className="mono text-xs text-muted-foreground font-medium mt-1 flex flex-wrap items-center gap-2">
-                        <span>{companyExp.period}</span>
+                      <div className="text-xs sm:text-sm text-text-muted mt-0.5 flex flex-wrap items-center gap-2">
+                        <span className="font-medium">{companyExp.period}</span>
                         {companyExp.location && (
                           <>
-                            <span className="text-border select-none">•</span>
+                            <span className="text-border select-none">·</span>
                             <span>{companyExp.location}</span>
                           </>
                         )}
@@ -111,16 +117,21 @@ export function ExperienceTimeline() {
                     </div>
                   </div>
 
-                  {/* Role Count on the right */}
-                  <div className="mono text-xs text-muted-foreground uppercase font-semibold shrink-0 sm:text-right">
+                  <div className="mono text-xs text-text-muted font-medium shrink-0">
                     <span className="text-accent font-bold">{companyExp.positions.length}</span>{" "}
-                    {companyExp.positions.length === 1 ? "ROLE" : "PROGRESSIVE ROLES"}
+                    {companyExp.positions.length === 1 ? "Role" : "Progressive Roles"}
                   </div>
                 </div>
 
-                {/* Roles Timeline within this company */}
-                <div className="relative mt-8 ml-2 sm:ml-4 border-l-2 border-border pl-6 sm:pl-8 space-y-12">
+                {/* Roles Timeline */}
+                <div className="relative mt-6 ml-2 sm:ml-3 border-l-2 border-border pl-5 sm:pl-7 space-y-7">
                   {companyExp.positions.map((pos) => {
+                    const roleKey = `${companyExp.company}:${pos.role}`;
+                    const isExpanded = !!expandedRoles[roleKey];
+                    const hasMore = pos.bullets.length > INITIAL_BULLETS;
+                    const visibleBullets = isExpanded
+                      ? pos.bullets
+                      : pos.bullets.slice(0, INITIAL_BULLETS);
                     const roleDuration = calculateExperienceDuration(
                       pos.startDate,
                       pos.endDate,
@@ -128,63 +139,55 @@ export function ExperienceTimeline() {
                     );
 
                     return (
-                      <div key={pos.role} className="relative group/role">
-                        {/* Timeline Node Bullet */}
+                      <div key={pos.role} className="relative">
+                        {/* Timeline Bullet */}
                         <div
-                          className={`absolute -left-[31px] sm:-left-[39px] top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-surface ring-2 transition-all duration-200 ${
-                            pos.isCurrent
-                              ? "ring-accent shadow-xs"
-                              : "ring-border group-hover/role:ring-border"
+                          className={`absolute -left-[27px] sm:-left-[35px] top-1.5 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-surface ring-2 ${
+                            pos.isCurrent ? "ring-accent" : "ring-border"
                           }`}
                         >
                           <div
-                            className={`h-2 w-2 rounded-full transition-transform duration-200 ${
-                              pos.isCurrent
-                                ? "bg-accent animate-pulse"
-                                : "bg-text/40 group-hover/role:scale-125"
+                            className={`h-1.5 w-1.5 rounded-full ${
+                              pos.isCurrent ? "bg-accent" : "bg-text/40"
                             }`}
                           />
                         </div>
 
                         {/* Role Header */}
-                        <div className="flex flex-wrap items-center gap-2.5">
-                          <h4 className="text-lg sm:text-xl font-bold text-text">{pos.role}</h4>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h4 className="text-base sm:text-lg font-bold text-text">{pos.role}</h4>
 
-                          <span className="mono border border-border bg-surface-muted px-2.5 py-0.5 text-xs text-text/80 font-semibold uppercase">
+                          <span className="rounded-[4px] border border-border bg-surface-muted px-2 py-0.5 text-xs font-medium text-text-muted">
                             {pos.type}
                           </span>
 
                           {pos.isCurrent && (
-                            <span className="mono inline-flex items-center gap-1.5 border border-accent/30 bg-accent/10 px-2 py-0.5 text-xs font-bold text-accent">
-                              <span className="h-1.5 w-1.5 rounded-full bg-accent" />
-                              CURRENT
+                            <span className="inline-flex items-center gap-1 rounded-full border border-emerald-600/25 bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-success">
+                              <span className="h-1.5 w-1.5 rounded-full bg-success" />
+                              Current
                             </span>
                           )}
                         </div>
 
-                        {/* Role Dates & Role-level Duration */}
-                        <div className="flex flex-wrap items-center gap-2 mt-1.5">
-                          <span className="mono text-xs text-muted-foreground font-medium">
-                            {pos.period}
-                          </span>
+                        {/* Dates & Duration */}
+                        <div className="flex flex-wrap items-center gap-2 mt-1 text-xs sm:text-sm text-text-muted">
+                          <span>{pos.period}</span>
                           {roleDuration && (
                             <>
-                              <span className="text-border select-none">•</span>
-                              <span className="mono border border-border bg-surface-muted px-2.5 py-0.5 text-xs font-semibold text-text/85">
-                                {roleDuration}
-                              </span>
+                              <span className="text-border select-none">·</span>
+                              <span className="font-medium text-text/80">{roleDuration}</span>
                             </>
                           )}
                         </div>
 
-                        {/* Bullets */}
-                        <ul className="mt-4 space-y-3">
-                          {pos.bullets.map((bullet, bIndex) => (
+                        {/* Responsibilities */}
+                        <ul className="mt-3 space-y-2">
+                          {visibleBullets.map((bullet, bIndex) => (
                             <li
                               key={bIndex}
-                              className="flex items-start gap-3 text-sm sm:text-base leading-relaxed text-text/85"
+                              className="flex items-start gap-2.5 text-sm sm:text-[15px] leading-relaxed text-text/85"
                             >
-                              <span className="mono mt-1 text-accent text-xs font-bold select-none shrink-0">
+                              <span className="mt-1 text-accent text-xs font-bold select-none shrink-0">
                                 →
                               </span>
                               <span>{bullet}</span>
@@ -192,16 +195,33 @@ export function ExperienceTimeline() {
                           ))}
                         </ul>
 
+                        {hasMore && (
+                          <button
+                            type="button"
+                            onClick={() => toggleRole(roleKey)}
+                            aria-expanded={isExpanded}
+                            className="mt-2.5 inline-flex items-center gap-1 text-xs sm:text-sm font-semibold text-accent hover:text-accent-hover transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-[4px] cursor-pointer"
+                          >
+                            <span>
+                              {isExpanded
+                                ? "Show Less"
+                                : `Show More (${pos.bullets.length - INITIAL_BULLETS})`}
+                            </span>
+                            <ChevronDown
+                              className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                                isExpanded ? "rotate-180" : ""
+                              }`}
+                            />
+                          </button>
+                        )}
+
                         {/* Skills */}
                         {pos.skills && pos.skills.length > 0 && (
-                          <div className="mt-4 flex flex-wrap items-center gap-1.5 pt-1">
-                            <span className="mono text-xs uppercase font-bold text-muted-foreground mr-1">
-                              Skills:
-                            </span>
+                          <div className="mt-3.5 flex flex-wrap items-center gap-1.5">
                             {pos.skills.map((skill) => (
                               <span
                                 key={skill}
-                                className="mono border border-border bg-surface-muted px-2.5 py-0.5 text-xs font-semibold text-text/80"
+                                className="rounded-[6px] border border-border bg-surface-muted px-2.5 py-0.5 text-xs font-medium text-text/80"
                               >
                                 {skill}
                               </span>

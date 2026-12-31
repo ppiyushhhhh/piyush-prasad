@@ -1,16 +1,19 @@
+import { lazy, Suspense } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { Navigation } from "@/components/portfolio/Navigation";
 import { Hero } from "@/components/portfolio/Hero";
 import { GithubProjects } from "@/components/portfolio/GithubProjects";
-import { SkillsGrid } from "@/components/portfolio/SkillsGrid";
 import { ExperienceTimeline } from "@/components/portfolio/ExperienceTimeline";
+import { SkillsGrid } from "@/components/portfolio/SkillsGrid";
+import { SectionHeader } from "@/components/portfolio/SectionHeader";
 import { Certifications } from "@/components/portfolio/Certifications";
 import { ContactSection } from "@/components/portfolio/ContactSection";
 import { Footer } from "@/components/portfolio/Footer";
 import { AskPiyushAI } from "@/components/portfolio/AskPiyushAI";
 import { CommandPalette } from "@/components/portfolio/CommandPalette";
-import { CustomCursor } from "@/components/portfolio/CustomCursor";
 import { SITE_URL } from "@/lib/site";
+
+const HowItRuns = lazy(() => import("@/components/portfolio/HowItRuns"));
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -52,9 +55,6 @@ export const Route = createFileRoute("/")({
 function PortfolioPage() {
   return (
     <div className="relative min-h-screen bg-background text-carbon selection:bg-cobalt selection:text-white">
-      {/* Minimalist Deep Carbon Custom Pointer */}
-      <CustomCursor />
-
       {/* Sticky Top Navigation */}
       <Navigation />
 
@@ -62,8 +62,31 @@ function PortfolioPage() {
       <main className="relative z-10">
         <Hero />
         <GithubProjects />
-        <SkillsGrid />
         <ExperienceTimeline />
+        <SkillsGrid />
+
+        {/* Dedicated Interactive Architecture Section */}
+        <section
+          id="architecture"
+          className="relative border-b border-border bg-background py-12 md:py-16 scroll-mt-20"
+        >
+          <div className="mx-auto max-w-[1280px] px-4 sm:px-6 md:px-10">
+            <SectionHeader
+              n="04"
+              label="INTERACTIVE ARCHITECTURE"
+              title="How This Portfolio Works"
+              description="End-to-end automated CI/CD, Terraform AWS provisioning, Ansible SSH deployment, and production observability."
+            />
+            <Suspense
+              fallback={
+                <div className="h-[420px] w-full animate-pulse rounded-[12px] border border-border bg-surface-muted" />
+              }
+            >
+              <HowItRuns />
+            </Suspense>
+          </div>
+        </section>
+
         <Certifications />
         <ContactSection />
       </main>
