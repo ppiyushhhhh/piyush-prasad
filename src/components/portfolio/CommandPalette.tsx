@@ -172,6 +172,76 @@ export function CommandPalette() {
           </CommandItem>
 
           <CommandItem
+            onSelect={() => runCommand(() => navigateTo("/deployments"))}
+            className="cursor-pointer"
+          >
+            <Terminal className="mr-2 h-4 w-4 text-accent" />
+            <span>View Deployment History</span>
+            <CommandShortcut className="font-mono text-xs">/deployments</CommandShortcut>
+          </CommandItem>
+
+          <CommandItem
+            onSelect={() => runCommand(() => navigateTo("/card"))}
+            className="cursor-pointer"
+          >
+            <Sparkles className="mr-2 h-4 w-4 text-accent" />
+            <span>Open Digital Business Card</span>
+            <CommandShortcut className="font-mono text-xs">/card</CommandShortcut>
+          </CommandItem>
+
+          <CommandItem
+            onSelect={() => runCommand(() => navigateTo("/recruiter"))}
+            className="cursor-pointer"
+          >
+            <Briefcase className="mr-2 h-4 w-4 text-accent" />
+            <span>Open Recruiter View</span>
+            <CommandShortcut className="font-mono text-xs">/recruiter</CommandShortcut>
+          </CommandItem>
+
+          <CommandItem
+            onSelect={() =>
+              runCommand(() => {
+                window.location.href = "/api/contact/vcard";
+              })
+            }
+            className="cursor-pointer"
+          >
+            <Download className="mr-2 h-4 w-4 text-accent" />
+            <span>Save Contact (Download vCard .vcf)</span>
+            <CommandShortcut className="font-mono text-xs">vCard</CommandShortcut>
+          </CommandItem>
+
+          <CommandItem
+            onSelect={() => runCommand(() => navigateTo("/architecture?mode=simulation"))}
+            className="cursor-pointer"
+          >
+            <Sparkles className="mr-2 h-4 w-4 text-accent" />
+            <span>Simulate Infrastructure Failure</span>
+            <CommandShortcut className="font-mono text-xs">Simulator</CommandShortcut>
+          </CommandItem>
+
+          {[
+            { id: "ec2-failure", label: "Simulate EC2 Failure" },
+            { id: "db-failure", label: "Simulate Database Failure" },
+            { id: "cicd-failure", label: "Simulate Deployment Failure" },
+            { id: "high-cpu", label: "Simulate High CPU Utilization" },
+            { id: "container-failure", label: "Simulate Container Failure" },
+            { id: "ssl-expiration", label: "Simulate SSL Certificate Expiration" },
+          ].map((sim) => (
+            <CommandItem
+              key={sim.id}
+              onSelect={() =>
+                runCommand(() => navigateTo(`/architecture?mode=simulation&scenario=${sim.id}`))
+              }
+              className="cursor-pointer"
+            >
+              <Terminal className="mr-2 h-4 w-4 text-accent" />
+              <span>{sim.label}</span>
+              <CommandShortcut className="font-mono text-xs">Sim</CommandShortcut>
+            </CommandItem>
+          ))}
+
+          <CommandItem
             onSelect={() => runCommand(() => navigateTo("/github"))}
             className="cursor-pointer"
           >
