@@ -212,7 +212,7 @@ export const PROJECTS: ProjectItem[] = [
     title: "DevOps CI/CD Pipeline",
     subtitle: "AWS · Nginx · Cloudflare · GitHub Actions",
     year: "2025",
-    body: "Designed and implemented an automated CI/CD pipeline using GitHub Actions to orchestrate zero-downtime deployment. Deployed on AWS EC2 (Ubuntu), configured Nginx reverse proxy with SSL, routed domains via Cloudflare CDN edge, and hardened email delivery with SPF, DKIM, and DMARC.",
+    body: "Designed and implemented an automated CI/CD pipeline using GitHub Actions to orchestrate automated deployments. Deployed on AWS EC2 (Ubuntu), configured Nginx reverse proxy with SSL, routed domains via Cloudflare CDN edge, and hardened email delivery with SPF, DKIM, and DMARC.",
     tech: ["CI/CD", "AWS EC2", "Nginx", "Cloudflare", "GitHub Actions", "SSH Auth"],
     link: { label: "kamleshprasad.com", href: "https://kamleshprasad.com" },
     repo: {
@@ -251,7 +251,7 @@ export const PROJECTS: ProjectItem[] = [
     title: "CloudOps Observability Platform",
     subtitle: "TanStack Start · Supabase · PostgreSQL · DevSecOps",
     year: "2026",
-    body: "Engineered an enterprise-grade private cloud observability and database administration console (PP·OPS) monitoring live production endpoints. Features native TLS 1.3 socket inspection, distributed multi-tier rate limiting with atomic PostgreSQL row-level locks, automated 7-day database retention with pre-deletion SQL archives, and executive health auditing.",
+    body: "Engineered a private cloud observability and database administration console (PP·OPS) monitoring live production endpoints. Features native TLS 1.3 socket inspection, distributed multi-tier rate limiting with atomic PostgreSQL row-level locks, automated 7-day database retention with pre-deletion SQL archives, and health auditing.",
     tech: ["TanStack Start", "React 19", "Supabase", "PostgreSQL", "Rate Limiter", "TLS 1.3"],
     link: null,
     repo: {

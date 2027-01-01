@@ -27,13 +27,12 @@ interface SectionLink {
 
 const SECTION_LINKS: SectionLink[] = [
   { num: "00", label: "Home", href: "/#hero" },
-  { num: "01", label: "GitHub Projects", href: "/#projects" },
-  { num: "02", label: "Architecture Explorer", href: "/architecture" },
+  { num: "01", label: "Featured Projects", href: "/#projects" },
+  { num: "02", label: "Experience", href: "/#experience" },
   { num: "03", label: "Technical Skills", href: "/#skills" },
-  { num: "04", label: "Experience Journey", href: "/#experience" },
-  { num: "05", label: "Credentials & Education", href: "/#certifications" },
-  { num: "06", label: "Technical Blog", href: "/blog" },
-  { num: "07", label: "Get In Touch", href: "/#contact" },
+  { num: "04", label: "Architecture", href: "/#architecture" },
+  { num: "05", label: "Certifications & Education", href: "/#certifications" },
+  { num: "06", label: "Contact", href: "/#contact" },
 ];
 
 const OPEN_FOR_ROLES_EMAIL = "piyush@piyushprasad.in";

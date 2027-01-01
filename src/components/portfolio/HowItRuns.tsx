@@ -532,9 +532,36 @@ export default function HowItRuns() {
   const [deployProgress, setDeployProgress] = useState(0);
   const [paused, setPaused] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(false);
+  const [selectedNodeId, setSelectedNodeId] = useState<string | null>(null);
 
   const rootRef = useRef<HTMLDivElement>(null);
+  const svgRef = useRef<SVGSVGElement>(null);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+
+  useEffect(() => {
+    if (!selectedNodeId) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSelectedNodeId(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [selectedNodeId]);
+
+  const handleDownloadSvg = useCallback(() => {
+    const svg = svgRef.current;
+    if (!svg) return;
+    const serializer = new XMLSerializer();
+    const source = serializer.serializeToString(svg);
+    const blob = new Blob([source], { type: "image/svg+xml;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "piyush-portfolio-how-it-runs.svg";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }, []);
 
   // Check reduced motion preference
   useEffect(() => {
@@ -665,16 +692,37 @@ export default function HowItRuns() {
           <h3 className="hir-title">How it runs</h3>
         </div>
 
-        {!reduced && (
+        <div className="flex flex-wrap items-center gap-2">
+          {!reduced && (
+            <>
+              <button
+                type="button"
+                onClick={() => {
+                  setPaused(false);
+                  jump(0);
+                }}
+                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-[6px] border border-[var(--hir-border)] bg-[var(--hir-surf)] px-3 py-1.5 text-xs font-semibold text-[var(--hir-text)] transition-colors hover:border-[var(--hir-acc)] hover:text-[var(--hir-acc)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--hir-acc)] cursor-pointer"
+              >
+                <span>Replay</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setPaused((p) => !p)}
+                aria-pressed={paused}
+                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-[6px] border border-[var(--hir-border)] bg-[var(--hir-surf)] px-3 py-1.5 text-xs font-semibold text-[var(--hir-text)] transition-colors hover:border-[var(--hir-acc)] hover:text-[var(--hir-acc)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--hir-acc)] cursor-pointer"
+              >
+                <span>{paused ? "Resume Animation" : "Pause Animation"}</span>
+              </button>
+            </>
+          )}
           <button
             type="button"
-            onClick={() => setPaused((p) => !p)}
-            aria-pressed={paused}
+            onClick={handleDownloadSvg}
             className="inline-flex min-h-[36px] items-center gap-1.5 rounded-[6px] border border-[var(--hir-border)] bg-[var(--hir-surf)] px-3 py-1.5 text-xs font-semibold text-[var(--hir-text)] transition-colors hover:border-[var(--hir-acc)] hover:text-[var(--hir-acc)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--hir-acc)] cursor-pointer"
           >
-            <span>{paused ? "Resume Animation" : "Pause Animation"}</span>
+            <span>Download SVG</span>
           </button>
-        )}
+        </div>
       </header>
 
       {/* Step Tabs */}
@@ -733,6 +781,7 @@ export default function HowItRuns() {
           aria-label="Interactive architecture topology diagram"
         >
           <svg
+            ref={svgRef}
             className="hir-svg"
             viewBox="0 0 1040 820"
             role="img"
@@ -960,55 +1009,89 @@ export default function HowItRuns() {
             {/* ============================================================= */}
             {/* 2. EXTERNAL SERVICE NODES                                      */}
             {/* ============================================================= */}
-            {NODES.map((n) => (
-              <g key={n.id} className={isOn([n.step]) ? "" : "hir-dim"}>
-                <rect
-                  x={n.x}
-                  y={n.y}
-                  width={n.w}
-                  height={n.h}
-                  rx={10}
-                  className={`hir-node ${isOn([n.step]) && !reduced ? "hir-node-on" : ""}`}
+            {NODES.map((n) => {
+              const isSelected = selectedNodeId === n.id;
+              return (
+                <g
+                  key={n.id}
+                  role="button"
+                  tabIndex={0}
+                  aria-pressed={isSelected}
+                  aria-label={`${n.name}: ${n.tip}`}
+                  onClick={() => setSelectedNodeId((prev) => (prev === n.id ? null : n.id))}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      setSelectedNodeId((prev) => (prev === n.id ? null : n.id));
+                    }
+                  }}
+                  style={{ cursor: "pointer", outline: "none" }}
+                  className={isOn([n.step]) || isSelected ? "" : "hir-dim"}
                 >
-                  <title>{n.tip}</title>
-                </rect>
-                <Tile x={n.x + 10} y={n.y + 13} size={30} href={logo(n.logo)} fb={n.fb} />
-                <text
-                  x={n.x + 48}
-                  y={n.y + 27}
-                  className="hir-name"
-                  fontSize={12.5}
-                  fontWeight={600}
-                >
-                  {n.name}
-                </text>
-                <text x={n.x + 48} y={n.y + 44} className="hir-mono hir-muted" fontSize={9}>
-                  {n.sub}
-                </text>
-              </g>
-            ))}
+                  <rect
+                    x={n.x}
+                    y={n.y}
+                    width={n.w}
+                    height={n.h}
+                    rx={10}
+                    className={`hir-node ${isOn([n.step]) && !reduced ? "hir-node-on" : ""}`}
+                    style={
+                      isSelected
+                        ? { stroke: "var(--accent, #2454FF)", strokeWidth: 2.2 }
+                        : undefined
+                    }
+                  >
+                    <title>{n.tip}</title>
+                  </rect>
+                  <Tile x={n.x + 10} y={n.y + 13} size={30} href={logo(n.logo)} fb={n.fb} />
+                  <text
+                    x={n.x + 48}
+                    y={n.y + 27}
+                    className="hir-name"
+                    fontSize={12.5}
+                    fontWeight={600}
+                  >
+                    {n.name}
+                  </text>
+                  <text x={n.x + 48} y={n.y + 44} className="hir-mono hir-muted" fontSize={9}>
+                    {n.sub}
+                  </text>
+                </g>
+              );
+            })}
 
             {/* ============================================================= */}
             {/* 3. CONNECTOR LINES (Thin dashed lines with subtle active flow) */}
             {/* ============================================================= */}
             {EDGES.map((e) => {
               const isStepActive = s === e.step;
+              const selectedNode = selectedNodeId
+                ? NODES.find((node) => node.id === selectedNodeId)
+                : null;
+              const isNodeConnected = Boolean(selectedNode && e.step === selectedNode.step);
+              const isHighlighted = isStepActive || isNodeConnected;
               const edgeColor = `var(--hir-edge-${e.n})`;
               const playState = visible && !tabHidden && !paused ? "running" : "paused";
 
               return (
                 <g
                   key={e.n}
-                  className={`hir-edge-group ${isStepActive ? "hir-edge-active" : "hir-edge-inactive"}`}
+                  className={`hir-edge-group ${isHighlighted ? "hir-edge-active" : "hir-edge-inactive"}`}
                 >
                   <path
                     d={e.d}
-                    className={`hir-line ${isStepActive && !reduced ? "hir-line-active" : ""}`}
+                    className={`hir-line ${isHighlighted && !reduced ? "hir-line-active" : ""}`}
                     style={{
                       stroke: edgeColor,
-                      strokeWidth: isStepActive ? 1.85 : 1.4,
-                      opacity: isStepActive ? 1.0 : 0.65,
-                      animationPlayState: isStepActive && !reduced ? playState : undefined,
+                      strokeWidth: isNodeConnected ? 2.4 : isStepActive ? 1.85 : 1.4,
+                      opacity: selectedNodeId
+                        ? isNodeConnected
+                          ? 1.0
+                          : 0.25
+                        : isStepActive
+                          ? 1.0
+                          : 0.65,
+                      animationPlayState: isHighlighted && !reduced ? playState : undefined,
                     }}
                     markerEnd={`url(#hir-ah-${e.n})`}
                   >
@@ -1175,6 +1258,53 @@ export default function HowItRuns() {
             })()}
           </svg>
         </div>
+
+        {/* Selected Node Inspector Panel */}
+        {selectedNodeId &&
+          (() => {
+            const selectedNode = NODES.find((n) => n.id === selectedNodeId);
+            if (!selectedNode) return null;
+            const connectedEdges = EDGES.filter((e) => e.step === selectedNode.step);
+            return (
+              <div
+                role="region"
+                aria-label={`${selectedNode.name} component details`}
+                className="mt-3 rounded-[8px] border border-accent/40 bg-surface-muted p-4 text-xs sm:text-sm"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="font-bold text-text">{selectedNode.name}</span>
+                      <span className="mono text-[11px] text-muted-foreground">
+                        ({selectedNode.sub})
+                      </span>
+                    </div>
+                    <p className="mt-1 text-text-muted">{selectedNode.tip}</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedNodeId(null)}
+                    className="mono rounded border border-border bg-surface px-2.5 py-1 text-[11px] font-semibold text-text hover:border-accent cursor-pointer shrink-0"
+                    aria-label="Close component inspector"
+                  >
+                    Close
+                  </button>
+                </div>
+                {connectedEdges.length > 0 && (
+                  <div className="mt-2.5 flex flex-wrap gap-1.5 pt-2.5 border-t border-border/70">
+                    {connectedEdges.map((edge) => (
+                      <span
+                        key={edge.n}
+                        className="mono rounded bg-surface px-2 py-0.5 text-[11px] border border-border text-text/90"
+                      >
+                        #{edge.n} {edge.label.t}: {edge.tip}
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+            );
+          })()}
 
         {/* Expandable Technical Explanation */}
         <div className="mt-3 flex flex-col items-center gap-2">

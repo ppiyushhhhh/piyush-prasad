@@ -45,6 +45,7 @@ import { Route as ProjectsIndexRouteImport } from './routes/projects.index'
 import { Route as ProjectsSlugRouteImport } from './routes/projects.$slug'
 import { Route as ApiPublicDatabaseBackupRouteImport } from './routes/api/public/database-backup'
 import { Route as ApiPublicMonitoringRouteImport } from './routes/api/public/monitoring'
+import { Route as ApiPublicStatusRouteImport } from './routes/api/public/status'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -226,6 +227,11 @@ const ApiPublicMonitoringRoute = ApiPublicMonitoringRouteImport.update({
   path: '/api/public/monitoring',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicStatusRoute = ApiPublicStatusRouteImport.update({
+  id: '/api/public/status',
+  path: '/api/public/status',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -264,6 +270,7 @@ export interface FileRoutesByFullPath {
   '/projects/': typeof ProjectsIndexRoute
   '/api/public/database-backup': typeof ApiPublicDatabaseBackupRoute
   '/api/public/monitoring': typeof ApiPublicMonitoringRoute
+  '/api/public/status': typeof ApiPublicStatusRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -301,6 +308,7 @@ export interface FileRoutesByTo {
   '/projects': typeof ProjectsIndexRoute
   '/api/public/database-backup': typeof ApiPublicDatabaseBackupRoute
   '/api/public/monitoring': typeof ApiPublicMonitoringRoute
+  '/api/public/status': typeof ApiPublicStatusRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -340,6 +348,7 @@ export interface FileRoutesById {
   '/projects/': typeof ProjectsIndexRoute
   '/api/public/database-backup': typeof ApiPublicDatabaseBackupRoute
   '/api/public/monitoring': typeof ApiPublicMonitoringRoute
+  '/api/public/status': typeof ApiPublicStatusRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -380,6 +389,7 @@ export interface FileRouteTypes {
     | '/projects/'
     | '/api/public/database-backup'
     | '/api/public/monitoring'
+    | '/api/public/status'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -417,6 +427,7 @@ export interface FileRouteTypes {
     | '/projects'
     | '/api/public/database-backup'
     | '/api/public/monitoring'
+    | '/api/public/status'
   id:
     | '__root__'
     | '/'
@@ -455,6 +466,7 @@ export interface FileRouteTypes {
     | '/projects/'
     | '/api/public/database-backup'
     | '/api/public/monitoring'
+    | '/api/public/status'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -476,6 +488,7 @@ export interface RootRouteChildren {
   ProjectsIndexRoute: typeof ProjectsIndexRoute
   ApiPublicDatabaseBackupRoute: typeof ApiPublicDatabaseBackupRoute
   ApiPublicMonitoringRoute: typeof ApiPublicMonitoringRoute
+  ApiPublicStatusRoute: typeof ApiPublicStatusRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -732,6 +745,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicMonitoringRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/status': {
+      id: '/api/public/status'
+      path: '/api/public/status'
+      fullPath: '/api/public/status'
+      preLoaderRoute: typeof ApiPublicStatusRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -800,6 +820,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProjectsIndexRoute: ProjectsIndexRoute,
   ApiPublicDatabaseBackupRoute: ApiPublicDatabaseBackupRoute,
   ApiPublicMonitoringRoute: ApiPublicMonitoringRoute,
+  ApiPublicStatusRoute: ApiPublicStatusRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -18,7 +18,9 @@ import { ProjectKeyFeatures } from "@/components/projects/ProjectKeyFeatures";
 import { ProjectArchitectureSection } from "@/components/projects/ProjectArchitectureSection";
 import { ProjectImplementationNotes } from "@/components/projects/ProjectImplementationNotes";
 import { ProjectTechStackGrid } from "@/components/projects/ProjectTechStackGrid";
+import { ProjectEngineeringSections } from "@/components/projects/ProjectEngineeringSections";
 import { ProjectResultsNextSteps } from "@/components/projects/ProjectResultsNextSteps";
+import { PROJECT_ENGINEERING_DETAILS } from "@/data/project-engineering-details";
 
 import {
   fetchProjectBySlug,
@@ -74,7 +76,8 @@ function ProjectDetailPage() {
   } = useQuery({
     queryKey: ["portfolio-project", slug],
     queryFn: () => fetchProjectBySlug(slug),
-    initialData: () => INITIAL_PORTFOLIO_PROJECTS.find((p) => p.slug.toLowerCase() === slug.toLowerCase()),
+    initialData: () =>
+      INITIAL_PORTFOLIO_PROJECTS.find((p) => p.slug.toLowerCase() === slug.toLowerCase()),
     staleTime: 5 * 60_000,
   });
 
@@ -103,7 +106,7 @@ function ProjectDetailPage() {
       .filter(
         (p) =>
           p.category === project.category ||
-          p.technologies.some((t) => project.technologies.includes(t))
+          p.technologies.some((t) => project.technologies.includes(t)),
       )
       .slice(0, 3);
   }, [allProjects, project]);
@@ -123,6 +126,8 @@ function ProjectDetailPage() {
       list.push({ id: "implementation", label: "Implementation & CI/CD" });
     if (project.technologies && project.technologies.length > 0)
       list.push({ id: "technologies", label: "Tech Stack" });
+    if (PROJECT_ENGINEERING_DETAILS[project.slug.toLowerCase()])
+      list.push({ id: "engineering-depth", label: "Pipeline & Decisions" });
     if (project.results) list.push({ id: "results", label: "Outcomes & Results" });
     if (project.screenshots && project.screenshots.length > 0)
       list.push({ id: "screenshots", label: "Artifacts" });
@@ -144,7 +149,7 @@ function ProjectDetailPage() {
           setActiveSection(visible.target.id);
         }
       },
-      { rootMargin: "-20% 0px -60% 0px", threshold: [0, 0.25, 0.5, 0.75, 1] }
+      { rootMargin: "-20% 0px -60% 0px", threshold: [0, 0.25, 0.5, 0.75, 1] },
     );
 
     tocSections.forEach((s) => {
@@ -255,17 +260,11 @@ function ProjectDetailPage() {
               Projects
             </Link>
             <ChevronRight className="h-3.5 w-3.5 text-muted-foreground/60" />
-            <span className="text-text font-medium truncate max-w-[240px]">
-              {project.title}
-            </span>
+            <span className="text-text font-medium truncate max-w-[240px]">{project.title}</span>
           </nav>
 
           {/* Project Hero Section */}
-          <ProjectHero
-            project={project}
-            copiedLink={copiedLink}
-            onCopyLink={handleCopyLink}
-          />
+          <ProjectHero project={project} copiedLink={copiedLink} onCopyLink={handleCopyLink} />
 
           {/* Mobile / Tablet Horizontal Scroll-Spy Bar (< 1024px) */}
           <div className="lg:hidden sticky top-[64px] z-20 -mx-6 px-6 py-2.5 bg-background/95 backdrop-blur-md border-b border-border overflow-x-auto flex items-center gap-1.5 scrollbar-none">
@@ -275,10 +274,11 @@ function ProjectDetailPage() {
                 <a
                   key={section.id}
                   href={`#${section.id}`}
-                  className={`mono text-xs px-3 py-1.5 rounded-full whitespace-nowrap transition-colors shrink-0 ${isActive
-                    ? "bg-accent text-text-on-accent font-bold shadow-2xs"
-                    : "text-muted-foreground hover:text-text bg-surface border border-border font-medium"
-                    }`}
+                  className={`mono text-xs px-3 py-1.5 rounded-full whitespace-nowrap transition-colors shrink-0 ${
+                    isActive
+                      ? "bg-accent text-text-on-accent font-bold shadow-2xs"
+                      : "text-muted-foreground hover:text-text bg-surface border border-border font-medium"
+                  }`}
                 >
                   {section.label}
                 </a>
@@ -308,6 +308,9 @@ function ProjectDetailPage() {
               {/* 6. Tech Stack Grid */}
               <ProjectTechStackGrid project={project} />
 
+              {/* 6B. Expandable Pipeline, Incidents, Cost & Architecture Decisions */}
+              <ProjectEngineeringSections project={project} />
+
               {/* 7. Results, Artifacts, Prev/Next & Related Projects */}
               <ProjectResultsNextSteps
                 project={project}
@@ -318,10 +321,7 @@ function ProjectDetailPage() {
             </div>
 
             {/* Desktop Sticky Table of Contents */}
-            <ProjectTableOfContents
-              sections={tocSections}
-              activeSection={activeSection}
-            />
+            <ProjectTableOfContents sections={tocSections} activeSection={activeSection} />
           </div>
         </div>
       </main>

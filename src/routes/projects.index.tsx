@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
   FolderGit2,
@@ -77,6 +77,49 @@ function ProjectsIndexPage() {
   const [selectedTech, setSelectedTech] = useState<string>("all");
   const [selectedStatus, setSelectedStatus] = useState<string>("all");
   const [sortBy, setSortBy] = useState<"featured" | "order" | "title">("featured");
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+
+  // Sync filters from URL query params on mount & popstate
+  useEffect(() => {
+    const syncFromUrl = () => {
+      const params = new URLSearchParams(window.location.search);
+      setSearchQuery(params.get("q") ?? "");
+      setSelectedCategory(params.get("category") ?? "all");
+      setSelectedTech(params.get("tech") ?? "all");
+      setSelectedStatus(params.get("status") ?? "all");
+    };
+    syncFromUrl();
+    window.addEventListener("popstate", syncFromUrl);
+    return () => window.removeEventListener("popstate", syncFromUrl);
+  }, []);
+
+  // Push filter changes to URL query params without full navigation
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const params = new URLSearchParams();
+    if (searchQuery.trim()) params.set("q", searchQuery.trim());
+    if (selectedCategory !== "all") params.set("category", selectedCategory);
+    if (selectedTech !== "all") params.set("tech", selectedTech);
+    if (selectedStatus !== "all") params.set("status", selectedStatus);
+    const nextSearch = params.toString();
+    const nextUrl = `${window.location.pathname}${nextSearch ? `?${nextSearch}` : ""}`;
+    if (`${window.location.pathname}${window.location.search}` !== nextUrl) {
+      window.history.replaceState(null, "", nextUrl);
+    }
+  }, [searchQuery, selectedCategory, selectedTech, selectedStatus]);
+
+  const hasActiveFilters =
+    Boolean(searchQuery.trim()) ||
+    selectedCategory !== "all" ||
+    selectedTech !== "all" ||
+    selectedStatus !== "all";
+
+  const clearAllFilters = () => {
+    setSearchQuery("");
+    setSelectedCategory("all");
+    setSelectedTech("all");
+    setSelectedStatus("all");
+  };
 
   const { data, isLoading, isError, isFetching, refetch } = useQuery({
     queryKey: ["portfolio-projects-public"],
@@ -205,16 +248,17 @@ function ProjectsIndexPage() {
           </div>
 
           {/* Search, Filter & Controls Bar */}
-          <div className="mt-10 rounded-xl border border-border bg-surface p-5 shadow-xs">
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-12 gap-3.5">
+          <div className="mt-10 rounded-xl border border-border bg-surface p-4 sm:p-5 shadow-xs">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-3">
               {/* Search Bar */}
-              <div className="relative sm:col-span-2 md:col-span-5">
+              <div className="relative flex-1">
                 <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search by title, technology, or keywords..."
+                  aria-label="Search projects"
                   className="w-full rounded-md border border-border bg-surface-muted pl-10 pr-9 py-2 text-xs focus:border-accent focus:outline-hidden"
                 />
                 {searchQuery && (
@@ -229,8 +273,37 @@ function ProjectsIndexPage() {
                 )}
               </div>
 
+              {/* Mobile Filter Drawer Toggle */}
+              <div className="flex items-center justify-between gap-2 md:hidden">
+                <button
+                  type="button"
+                  onClick={() => setMobileFiltersOpen((prev) => !prev)}
+                  aria-expanded={mobileFiltersOpen}
+                  className="mono inline-flex items-center gap-1.5 rounded-md border border-border bg-surface-muted px-3 py-2 text-xs font-medium text-text hover:border-accent cursor-pointer"
+                >
+                  <Filter className="h-3.5 w-3.5 text-accent" />
+                  <span>{mobileFiltersOpen ? "Hide Filters" : "Filters"}</span>
+                  {hasActiveFilters && (
+                    <span className="h-1.5 w-1.5 rounded-full bg-accent" aria-hidden="true" />
+                  )}
+                </button>
+                {hasActiveFilters && (
+                  <button
+                    type="button"
+                    onClick={clearAllFilters}
+                    className="mono text-xs text-accent hover:underline cursor-pointer"
+                  >
+                    Clear Filters
+                  </button>
+                )}
+              </div>
+            </div>
+
+            <div
+              className={`${mobileFiltersOpen ? "grid" : "hidden"} md:grid grid-cols-1 sm:grid-cols-2 md:grid-cols-12 gap-3.5 mt-3.5`}
+            >
               {/* Category Dropdown */}
-              <div className="md:col-span-3">
+              <div className="md:col-span-4">
                 <select
                   value={selectedCategory}
                   onChange={(e) => setSelectedCategory(e.target.value)}
@@ -246,8 +319,25 @@ function ProjectsIndexPage() {
                 </select>
               </div>
 
+              {/* Technology Dropdown */}
+              <div className="md:col-span-3">
+                <select
+                  value={selectedTech}
+                  onChange={(e) => setSelectedTech(e.target.value)}
+                  aria-label="Filter by technology"
+                  className="w-full rounded-md border border-border bg-surface-muted px-3 py-2 text-xs focus:border-accent focus:outline-hidden"
+                >
+                  <option value="all">All Technologies ({allTechnologies.length})</option>
+                  {allTechnologies.map((tech) => (
+                    <option key={tech} value={tech}>
+                      {tech}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
               {/* Status Dropdown */}
-              <div className="md:col-span-2">
+              <div className="md:col-span-3">
                 <select
                   value={selectedStatus}
                   onChange={(e) => setSelectedStatus(e.target.value)}
@@ -258,6 +348,7 @@ function ProjectsIndexPage() {
                   <option value="Production">Production</option>
                   <option value="UAT">UAT</option>
                   <option value="Personal Project">Personal Project</option>
+                  <option value="In Progress">In Progress</option>
                   <option value="Development">Development</option>
                   <option value="Archived">Archived</option>
                 </select>
@@ -278,41 +369,118 @@ function ProjectsIndexPage() {
               </div>
             </div>
 
-            {/* Category Filter Pills (Quick-Select) */}
+            {/* Quick-Filter Tabs */}
             <div className="mt-4 flex flex-wrap items-center gap-1.5 pt-3 border-t border-border/70">
               <span className="mono text-[10px] font-bold text-muted-foreground mr-1 uppercase">
                 Filter:
               </span>
-              <button
-                type="button"
-                onClick={() => setSelectedCategory("all")}
-                className={`mono rounded-full px-3 py-1 text-[10px] font-medium transition-colors cursor-pointer ${
-                  selectedCategory === "all"
-                    ? "bg-accent text-text-on-accent font-bold"
-                    : "border border-border bg-surface-muted text-text/80 hover:border-accent"
-                }`}
-              >
-                All ({projects.length})
-              </button>
-              {PROJECT_CATEGORIES.map((cat) => {
-                const count = projects.filter((p) => p.category === cat).length;
-                if (count === 0) return null;
-                const isSelected = selectedCategory === cat;
-                return (
-                  <button
-                    key={cat}
-                    type="button"
-                    onClick={() => setSelectedCategory(isSelected ? "all" : cat)}
-                    className={`mono rounded-full px-3 py-1 text-[10px] font-medium transition-colors cursor-pointer ${
-                      isSelected
-                        ? "bg-accent text-text-on-accent font-bold"
-                        : "border border-border bg-surface-muted text-text/80 hover:border-accent"
-                    }`}
-                  >
-                    {cat} ({count})
-                  </button>
-                );
-              })}
+              {[
+                {
+                  label: "All Projects",
+                  active:
+                    selectedCategory === "all" &&
+                    selectedStatus === "all" &&
+                    selectedTech === "all",
+                  onClick: () => clearAllFilters(),
+                },
+                {
+                  label: "Production",
+                  active: selectedStatus === "Production",
+                  onClick: () => {
+                    setSelectedCategory("all");
+                    setSelectedStatus(selectedStatus === "Production" ? "all" : "Production");
+                  },
+                },
+                {
+                  label: "Personal Projects",
+                  active: selectedStatus === "Personal Project",
+                  onClick: () => {
+                    setSelectedCategory("all");
+                    setSelectedStatus(
+                      selectedStatus === "Personal Project" ? "all" : "Personal Project",
+                    );
+                  },
+                },
+                {
+                  label: "AWS Labs",
+                  active: selectedCategory === "AWS Hands-on Lab",
+                  onClick: () => {
+                    setSelectedStatus("all");
+                    setSelectedCategory(
+                      selectedCategory === "AWS Hands-on Lab" ? "all" : "AWS Hands-on Lab",
+                    );
+                  },
+                },
+                {
+                  label: "Infrastructure as Code",
+                  active: selectedCategory === "Infrastructure as Code",
+                  onClick: () => {
+                    setSelectedStatus("all");
+                    setSelectedCategory(
+                      selectedCategory === "Infrastructure as Code"
+                        ? "all"
+                        : "Infrastructure as Code",
+                    );
+                  },
+                },
+                {
+                  label: "DevOps & Automation",
+                  active: selectedCategory === "CI/CD & DevSecOps",
+                  onClick: () => {
+                    setSelectedStatus("all");
+                    setSelectedCategory(
+                      selectedCategory === "CI/CD & DevSecOps" ? "all" : "CI/CD & DevSecOps",
+                    );
+                  },
+                },
+                {
+                  label: "Monitoring",
+                  active: selectedCategory === "Monitoring & Observability",
+                  onClick: () => {
+                    setSelectedStatus("all");
+                    setSelectedCategory(
+                      selectedCategory === "Monitoring & Observability"
+                        ? "all"
+                        : "Monitoring & Observability",
+                    );
+                  },
+                },
+                {
+                  label: "Security",
+                  active: selectedCategory === "Security & Networking",
+                  onClick: () => {
+                    setSelectedStatus("all");
+                    setSelectedCategory(
+                      selectedCategory === "Security & Networking"
+                        ? "all"
+                        : "Security & Networking",
+                    );
+                  },
+                },
+              ].map((tab) => (
+                <button
+                  key={tab.label}
+                  type="button"
+                  onClick={tab.onClick}
+                  className={`mono rounded-full px-3 py-1 text-[10px] font-medium transition-colors cursor-pointer ${
+                    tab.active
+                      ? "bg-accent text-text-on-accent font-bold"
+                      : "border border-border bg-surface-muted text-text/80 hover:border-accent"
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+              {hasActiveFilters && (
+                <button
+                  type="button"
+                  onClick={clearAllFilters}
+                  className="mono ml-auto hidden md:inline-flex items-center gap-1 text-[11px] font-medium text-accent hover:underline cursor-pointer"
+                >
+                  <X className="h-3 w-3" />
+                  <span>Clear Filters</span>
+                </button>
+              )}
             </div>
           </div>
 

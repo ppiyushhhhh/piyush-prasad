@@ -1,4 +1,5 @@
-import { Github, ExternalLink, Share2, Check, CheckCircle2, Wrench } from "lucide-react";
+import { useState } from "react";
+import { Github, ExternalLink, Share2, Check, CheckCircle2, Wrench, FileDown } from "lucide-react";
 import type { PortfolioProject } from "@/lib/portfolio-projects";
 import { STATUS_STYLES } from "@/lib/portfolio-projects";
 import { resolveLogo } from "@/lib/tech-logo-registry";
@@ -10,6 +11,72 @@ interface ProjectHeroProps {
 }
 
 export function ProjectHero({ project, copiedLink, onCopyLink }: ProjectHeroProps) {
+  const [exportingPdf, setExportingPdf] = useState(false);
+
+  const handleDownloadCaseStudy = async () => {
+    if (exportingPdf) return;
+    setExportingPdf(true);
+    try {
+      const { jsPDF } = await import("jspdf");
+      const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+      const margin = 16;
+      const maxWidth = 178;
+      let y = 18;
+
+      const addWrappedText = (text: string, size: number, bold = false, gap = 6) => {
+        if (!text.trim()) return;
+        doc.setFont("helvetica", bold ? "bold" : "normal");
+        doc.setFontSize(size);
+        const lines = doc.splitTextToSize(text, maxWidth) as string[];
+        for (const line of lines) {
+          if (y > 276) {
+            doc.addPage();
+            y = 18;
+          }
+          doc.text(line, margin, y);
+          y += size * 0.45;
+        }
+        y += gap;
+      };
+
+      doc.setTextColor(36, 84, 255);
+      addWrappedText(`PIYUSH PRASAD · CLOUD & DEVOPS CASE STUDY`, 9, true, 3);
+      doc.setTextColor(20, 20, 20);
+      addWrappedText(project.title, 18, true, 4);
+      doc.setTextColor(87, 93, 104);
+      addWrappedText(`${project.category} · Status: ${project.status}`, 10, false, 6);
+      doc.setTextColor(20, 20, 20);
+      addWrappedText("Overview", 12, true, 2);
+      addWrappedText(project.short_description, 10, false, 5);
+      if (project.problem_solved) {
+        addWrappedText("Problem Statement", 12, true, 2);
+        addWrappedText(project.problem_solved, 10, false, 5);
+      }
+      if (project.solution) {
+        addWrappedText("Solution", 12, true, 2);
+        addWrappedText(project.solution, 10, false, 5);
+      }
+      if (project.technologies.length > 0) {
+        addWrappedText("Technology Stack", 12, true, 2);
+        addWrappedText(project.technologies.join(", "), 10, false, 5);
+      }
+      if (project.results) {
+        addWrappedText("Verified Outcomes", 12, true, 2);
+        addWrappedText(project.results, 10, false, 5);
+      }
+      doc.setTextColor(87, 93, 104);
+      addWrappedText(
+        `Source: https://www.piyushprasad.in/projects/${project.slug}${project.repository_url ? ` · Repo: ${project.repository_url}` : ""}`,
+        8.5,
+        false,
+        2,
+      );
+
+      doc.save(`Piyush-Prasad-${project.slug}-Case-Study.pdf`);
+    } finally {
+      setExportingPdf(false);
+    }
+  };
   const statusConfig = STATUS_STYLES[project.status] || STATUS_STYLES["Personal Project"];
 
   // OnixMall opening summary: bring contribution & one verifiable result above stack badges
@@ -78,9 +145,7 @@ export function ProjectHero({ project, copiedLink, onCopyLink }: ProjectHeroProp
                   Verified Result
                 </span>
               </div>
-              <p className="text-sm text-text/90 leading-relaxed">
-                {firstVerifiedResult}
-              </p>
+              <p className="text-sm text-text/90 leading-relaxed">{firstVerifiedResult}</p>
             </div>
           )}
         </div>
@@ -141,6 +206,17 @@ export function ProjectHero({ project, copiedLink, onCopyLink }: ProjectHeroProp
               <span>Live Demonstration</span>
             </a>
           )}
+
+          <button
+            type="button"
+            onClick={handleDownloadCaseStudy}
+            disabled={exportingPdf}
+            className="mono inline-flex items-center gap-1.5 rounded-md border border-border bg-surface px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-text hover:border-accent hover:text-accent transition-colors shadow-2xs cursor-pointer disabled:opacity-60"
+            aria-label={`Download ${project.title} case study PDF`}
+          >
+            <FileDown className="h-3.5 w-3.5" />
+            <span>{exportingPdf ? "Generating PDF..." : "Download Case Study"}</span>
+          </button>
 
           <button
             type="button"

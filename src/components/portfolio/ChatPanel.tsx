@@ -140,16 +140,17 @@ function renderInlineFormatting(line: string) {
     if (mdLinkMatch) {
       const linkText = mdLinkMatch[1];
       const linkUrl = mdLinkMatch[2];
+      const isInternal = linkUrl.startsWith("/");
       return (
         <a
           key={i}
           href={linkUrl}
-          target="_blank"
-          rel="noopener noreferrer"
+          target={isInternal ? undefined : "_blank"}
+          rel={isInternal ? undefined : "noopener noreferrer"}
           className="inline-flex items-center gap-0.5 text-accent font-semibold underline underline-offset-2 hover:text-text"
         >
           <span>{linkText}</span>
-          <ExternalLink className="h-2.5 w-2.5" />
+          {!isInternal && <ExternalLink className="h-2.5 w-2.5" />}
         </a>
       );
     }
@@ -211,6 +212,7 @@ export default function ChatPanel({ onClose }: { onClose: () => void }) {
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [showAllSuggestions, setShowAllSuggestions] = useState(false);
   const [mobileViewportStyle, setMobileViewportStyle] = useState<React.CSSProperties | undefined>(
     undefined,
   );
@@ -439,7 +441,7 @@ export default function ChatPanel({ onClose }: { onClose: () => void }) {
                 SUGGESTED QUESTIONS
               </div>
               <div className="grid grid-cols-1 gap-2">
-                {SUGGESTIONS.map((q) => (
+                {(showAllSuggestions ? SUGGESTIONS : SUGGESTIONS.slice(0, 4)).map((q) => (
                   <button
                     key={q}
                     type="button"
@@ -451,6 +453,15 @@ export default function ChatPanel({ onClose }: { onClose: () => void }) {
                   </button>
                 ))}
               </div>
+              {SUGGESTIONS.length > 4 && (
+                <button
+                  type="button"
+                  onClick={() => setShowAllSuggestions((prev) => !prev)}
+                  className="mono mt-2 px-1 text-[11px] font-semibold text-accent hover:underline cursor-pointer"
+                >
+                  {showAllSuggestions ? "Show Less" : `Show More (${SUGGESTIONS.length - 4})`}
+                </button>
+              )}
             </div>
           </div>
         )}
