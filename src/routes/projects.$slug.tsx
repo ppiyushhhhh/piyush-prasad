@@ -31,31 +31,42 @@ import { SITE_URL } from "@/lib/site";
 
 export const Route = createFileRoute("/projects/$slug")({
   head: ({ params }) => {
+    const matched = INITIAL_PORTFOLIO_PROJECTS.find(
+      (p) => p.is_published && p.slug.toLowerCase() === params.slug.toLowerCase(),
+    );
+    const title = matched
+      ? `${matched.title} | Piyush Prasad`
+      : `Case Study: ${params.slug} | Piyush Prasad`;
+    const description = matched
+      ? matched.short_description
+      : `In-depth cloud engineering case study and technical architecture for ${params.slug} by Piyush Prasad.`;
+    const ogImage = matched
+      ? `${SITE_URL}/og/projects/${matched.slug}.png`
+      : `${SITE_URL}/og/portfolio-preview-v2.png`;
+    const imageAlt = matched
+      ? `${matched.title} — ${matched.category} by Piyush Prasad`
+      : "Piyush Prasad — Cloud & DevOps Engineer Portfolio";
+
     return {
       meta: [
-        { title: `Case Study: ${params.slug} | Piyush Prasad` },
-        {
-          name: "description",
-          content: `In-depth cloud engineering case study and technical architecture for ${params.slug} by Piyush Prasad.`,
-        },
+        { title },
+        { name: "description", content: description },
         { property: "og:type", content: "article" },
-        { property: "og:title", content: `Case Study: ${params.slug} | Piyush Prasad` },
-        {
-          property: "og:description",
-          content: `In-depth cloud engineering case study and technical architecture for ${params.slug} by Piyush Prasad.`,
-        },
+        { property: "og:site_name", content: "Piyush Prasad" },
+        { property: "og:title", content: title },
+        { property: "og:description", content: description },
         { property: "og:url", content: `${SITE_URL}/projects/${params.slug}` },
-        { property: "og:image", content: `${SITE_URL}/og-image.png` },
+        { property: "og:image", content: ogImage },
+        { property: "og:image:secure_url", content: ogImage },
+        { property: "og:image:type", content: "image/png" },
+        { property: "og:image:width", content: "1200" },
+        { property: "og:image:height", content: "630" },
+        { property: "og:image:alt", content: imageAlt },
         { name: "twitter:card", content: "summary_large_image" },
-        {
-          name: "twitter:title",
-          content: `Case Study: ${params.slug} | Piyush Prasad`,
-        },
-        {
-          name: "twitter:description",
-          content: `In-depth cloud engineering case study and technical architecture for ${params.slug} by Piyush Prasad.`,
-        },
-        { name: "twitter:image", content: `${SITE_URL}/og-image.png` },
+        { name: "twitter:title", content: title },
+        { name: "twitter:description", content: description },
+        { name: "twitter:image", content: ogImage },
+        { name: "twitter:image:alt", content: imageAlt },
       ],
       links: [{ rel: "canonical", href: `${SITE_URL}/projects/${params.slug}` }],
     };
