@@ -22,16 +22,16 @@ export function ProjectCard({ project, className = "" }: ProjectCardProps) {
   const [tooltipOpen, setTooltipOpen] = useState(false);
   const statusConfig = STATUS_STYLES[project.status] || STATUS_STYLES["Personal Project"];
 
-  // Resolve top 4 technology logos for the branded fallback banner
+  // Resolve up to 5 technology logos for the branded fallback banner
   const bannerLogos = project.technologies
     .map((tech) => ({ tech, logo: resolveLogo(tech) }))
     .filter(
       (item): item is { tech: string; logo: NonNullable<typeof item.logo> } => item.logo !== null,
     )
-    .slice(0, 4);
+    .slice(0, 5);
 
-  // Maximum of 4 visible technology badges, with +N expanding/showing remainder
-  const maxPrimaryChips = 4;
+  // Maximum of 5 visible primary technology badges on AWS Hands-on Labs (4 on other cards), with +N showing remainder
+  const maxPrimaryChips = project.category === "AWS Hands-on Lab" ? 5 : 4;
   const displayTechs = project.technologies.slice(0, maxPrimaryChips);
   const remainingTechs = project.technologies.slice(maxPrimaryChips);
 
@@ -208,6 +208,14 @@ export function ProjectCard({ project, className = "" }: ProjectCardProps) {
             <Github className="h-3.5 w-3.5" />
             <span>Code</span>
           </a>
+        ) : project.started_at ? (
+          <span className="mono text-xs text-muted-foreground">
+            {new Date(`${project.started_at}T00:00:00Z`).toLocaleDateString("en-US", {
+              month: "short",
+              year: "numeric",
+              timeZone: "UTC",
+            })}
+          </span>
         ) : (
           <div className="h-8" />
         )}

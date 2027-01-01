@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "@tanstack/react-router";
 import { ContactForm } from "@/components/ContactForm";
 import { EMAIL, GITHUB, LINKEDIN, PHONE } from "@/lib/site";
 import {
@@ -11,6 +12,9 @@ import {
   Phone as PhoneIcon,
   MapPin,
   Clock,
+  QrCode,
+  UserPlus,
+  FileText,
 } from "lucide-react";
 
 export function ContactSection() {
@@ -205,6 +209,32 @@ export function ContactSection() {
                   Timezone: IST (UTC+05:30) &bull; Open to Remote &amp; Relocation
                 </div>
               </div>
+            </div>
+
+            {/* Compact Quick Actions: Save Contact, Digital Business Card, Recruiter View */}
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              <a
+                href="/api/contact/vcard"
+                download="Piyush-Prasad.vcf"
+                className="inline-flex items-center gap-1.5 rounded-[6px] border border-border bg-surface px-3 py-2 text-xs font-semibold text-text hover:border-accent hover:text-accent transition-colors shadow-2xs"
+              >
+                <UserPlus className="h-3.5 w-3.5 text-accent" />
+                <span>Save Contact</span>
+              </a>
+              <Link
+                to="/card"
+                className="inline-flex items-center gap-1.5 rounded-[6px] border border-border bg-surface px-3 py-2 text-xs font-semibold text-text hover:border-accent hover:text-accent transition-colors shadow-2xs"
+              >
+                <QrCode className="h-3.5 w-3.5 text-accent" />
+                <span>Digital Business Card</span>
+              </Link>
+              <Link
+                to="/recruiter"
+                className="inline-flex items-center gap-1.5 rounded-[6px] border border-border bg-surface px-3 py-2 text-xs font-semibold text-text hover:border-accent hover:text-accent transition-colors shadow-2xs"
+              >
+                <FileText className="h-3.5 w-3.5 text-accent" />
+                <span>Recruiter View</span>
+              </Link>
             </div>
           </div>
         </div>

@@ -1,5 +1,10 @@
-import { useState, useMemo, useEffect, useCallback } from "react";
+import { useState, useMemo, useEffect, useCallback, lazy, Suspense } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
+import type { SimulationScenarioId } from "@/lib/simulator/simulation-types";
+
+const InfrastructureSimulator = lazy(
+  () => import("@/components/simulator/InfrastructureSimulator"),
+);
 import { useQuery } from "@tanstack/react-query";
 import {
   Layers,
@@ -41,9 +46,13 @@ import {
 import { SITE_URL } from "@/lib/site";
 
 export const Route = createFileRoute("/architecture")({
-  validateSearch: (search: Record<string, unknown>): { diagram?: string; workspace?: string } => ({
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { diagram?: string; workspace?: string; mode?: string; scenario?: string } => ({
     diagram: typeof search.diagram === "string" ? search.diagram : undefined,
     workspace: typeof search.workspace === "string" ? search.workspace : undefined,
+    mode: typeof search.mode === "string" ? search.mode : undefined,
+    scenario: typeof search.scenario === "string" ? search.scenario : undefined,
   }),
   head: () => ({
     meta: [
@@ -93,8 +102,13 @@ const VIEW_MODES: { id: ArchitectureViewMode; label: string; icon: typeof Layers
 ];
 
 function ArchitectureExplorerPage() {
-  const { diagram, workspace } = Route.useSearch();
+  const { diagram, workspace, mode, scenario } = Route.useSearch();
   const navigate = Route.useNavigate();
+  const [simMode, setSimMode] = useState(() => mode === "simulation");
+
+  useEffect(() => {
+    setSimMode(mode === "simulation");
+  }, [mode]);
 
   const { data: architectures = INITIAL_ARCHITECTURES, isLoading } = useQuery({
     queryKey: ["published-architectures"],
@@ -102,16 +116,12 @@ function ArchitectureExplorerPage() {
     initialData: INITIAL_ARCHITECTURES,
   });
 
-  const [selectedSlug, setSelectedSlug] = useState<string>(
-    () => diagram || "personal-portfolio"
-  );
+  const [selectedSlug, setSelectedSlug] = useState<string>(() => diagram || "personal-portfolio");
   const [viewMode, setViewMode] = useState<ArchitectureViewMode>("topology");
   const [selectedNode, setSelectedNode] = useState<ArchitectureNode | null>(null);
   const [selectedEdge, setSelectedEdge] = useState<ArchitectureEdge | null>(null);
   const [isIsolated, setIsIsolated] = useState<boolean>(false);
-  const [isWorkspaceOpen, setIsWorkspaceOpen] = useState<boolean>(
-    () => workspace === "fullscreen"
-  );
+  const [isWorkspaceOpen, setIsWorkspaceOpen] = useState<boolean>(() => workspace === "fullscreen");
   const [isBrowserFullscreen, setIsBrowserFullscreen] = useState<boolean>(false);
 
   // Sync if URL query param changes
@@ -235,6 +245,29 @@ function ArchitectureExplorerPage() {
               <div className="flex flex-wrap items-center gap-3">
                 <button
                   type="button"
+                  onClick={() => {
+                    const next = !simMode;
+                    setSimMode(next);
+                    navigate({
+                      search: (prev) => ({
+                        ...prev,
+                        mode: next ? "simulation" : undefined,
+                      }),
+                      replace: true,
+                    });
+                  }}
+                  aria-pressed={simMode}
+                  className={`mono inline-flex items-center gap-1.5 border px-3.5 py-2 text-xs font-semibold transition-colors shadow-2xs cursor-pointer rounded-md ${
+                    simMode
+                      ? "border-amber-400 bg-amber-50 text-amber-800 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-300"
+                      : "border-border bg-surface text-text hover:border-accent hover:text-accent"
+                  }`}
+                >
+                  <Activity className="h-3.5 w-3.5" />
+                  <span>{simMode ? "Normal Operations" : "Simulate Failure"}</span>
+                </button>
+                <button
+                  type="button"
                   onClick={() => openWorkspace()}
                   className="mono inline-flex items-center gap-1.5 border border-accent bg-accent px-4 py-2 text-xs font-bold text-text-on-accent transition-all hover:bg-accent-hover shadow-xs cursor-pointer rounded-md"
                 >
@@ -250,6 +283,27 @@ function ArchitectureExplorerPage() {
                 </Link>
               </div>
             </div>
+
+            {simMode && (
+              <div className="mt-8">
+                <Suspense
+                  fallback={
+                    <div className="h-[360px] w-full animate-pulse rounded-[12px] border border-border bg-surface" />
+                  }
+                >
+                  <InfrastructureSimulator
+                    initialScenarioId={(scenario as SimulationScenarioId) || "ec2-failure"}
+                    onExit={() => {
+                      setSimMode(false);
+                      navigate({
+                        search: (prev) => ({ ...prev, mode: undefined, scenario: undefined }),
+                        replace: true,
+                      });
+                    }}
+                  />
+                </Suspense>
+              </div>
+            )}
 
             {/* Architecture Selector Pills */}
             <div className="mt-8 flex flex-wrap items-center gap-2 pt-6 border-t border-border/60">
@@ -337,7 +391,9 @@ function ArchitectureExplorerPage() {
           {/* Interactive Canvas + Inspector Workspace */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             {/* Main Interactive Diagram Canvas */}
-            <div className={`${selectedNode || selectedEdge ? "lg:col-span-8" : "lg:col-span-12"} transition-all`}>
+            <div
+              className={`${selectedNode || selectedEdge ? "lg:col-span-8" : "lg:col-span-12"} transition-all`}
+            >
               <ArchitectureCanvas
                 data={currentArchitecture.diagram_data}
                 viewMode={viewMode}
@@ -480,10 +536,10 @@ function ArchitectureExplorerPage() {
                 <tbody className="divide-y divide-border/60">
                   {currentArchitecture.diagram_data.edges.map((edge) => {
                     const sourceNode = currentArchitecture.diagram_data.nodes.find(
-                      (n) => n.id === edge.source
+                      (n) => n.id === edge.source,
                     );
                     const targetNode = currentArchitecture.diagram_data.nodes.find(
-                      (n) => n.id === edge.target
+                      (n) => n.id === edge.target,
                     );
                     const isSelected = selectedEdge?.id === edge.id;
 
@@ -511,9 +567,7 @@ function ArchitectureExplorerPage() {
                           </span>
                         </td>
                         <td className="p-3.5">
-                          <span className="text-text">
-                            {edge.label || edge.protocol}
-                          </span>
+                          <span className="text-text">{edge.label || edge.protocol}</span>
                           {edge.description && (
                             <span className="text-[11px] text-muted-foreground block line-clamp-1 mt-0.5">
                               {edge.description}
@@ -582,7 +636,8 @@ function ArchitectureExplorerPage() {
                     {currentArchitecture.architecture_type}
                   </span>
                   <span className="mono text-[9px] text-muted-foreground hidden lg:inline">
-                    &bull; {currentArchitecture.diagram_data.nodes.length} Components &bull; {currentArchitecture.diagram_data.edges.length} Connections
+                    &bull; {currentArchitecture.diagram_data.nodes.length} Components &bull;{" "}
+                    {currentArchitecture.diagram_data.edges.length} Connections
                   </span>
                 </div>
                 <h2 className="text-xs md:text-sm font-bold text-text truncate">

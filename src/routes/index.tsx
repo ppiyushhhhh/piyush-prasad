@@ -9,6 +9,7 @@ import { SkillsGrid } from "@/components/portfolio/SkillsGrid";
 import { SectionHeader } from "@/components/portfolio/SectionHeader";
 import { Certifications } from "@/components/portfolio/Certifications";
 import { InfrastructureStatus } from "@/components/portfolio/InfrastructureStatus";
+import { RecentDeployments } from "@/components/deployments/RecentDeployments";
 import { ContactSection } from "@/components/portfolio/ContactSection";
 import { Footer } from "@/components/portfolio/Footer";
 import { AskPiyushAI } from "@/components/portfolio/AskPiyushAI";
@@ -24,28 +25,36 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Explore Piyush Prasad's Cloud and DevOps portfolio, featuring AWS infrastructure, Terraform automation, Docker deployments, CI/CD pipelines and monitoring with Prometheus and Grafana.",
+          "Explore Piyush Prasad's Cloud and DevOps portfolio featuring AWS infrastructure, Terraform, Docker, Kubernetes, CI/CD automation and cloud monitoring.",
       },
+      { property: "og:type", content: "website" },
       { property: "og:title", content: "Piyush Prasad | Cloud & DevOps Engineer" },
       {
         property: "og:description",
         content:
-          "Explore Piyush Prasad's Cloud and DevOps portfolio, featuring AWS infrastructure, Terraform automation, Docker deployments, CI/CD pipelines and monitoring with Prometheus and Grafana.",
+          "Building reliable cloud infrastructure and automating deployments with AWS, Terraform, Docker and GitHub Actions. Explore my projects and certifications.",
       },
-      { property: "og:type", content: "website" },
       { property: "og:url", content: `${SITE_URL}/` },
-      { property: "og:image", content: `${SITE_URL}/og-image.png` },
+      { property: "og:site_name", content: "Piyush Prasad" },
+      { property: "og:image", content: `${SITE_URL}/og/portfolio-preview-v2.png` },
+      { property: "og:image:secure_url", content: `${SITE_URL}/og/portfolio-preview-v2.png` },
+      { property: "og:image:type", content: "image/png" },
       { property: "og:image:width", content: "1200" },
       { property: "og:image:height", content: "630" },
-      { property: "og:image:alt", content: "Piyush Prasad — Cloud & DevOps Engineer Portfolio" },
+      {
+        property: "og:image:alt",
+        content:
+          "Piyush Prasad — Cloud & DevOps Engineer specializing in AWS infrastructure and deployment automation.",
+      },
+      { property: "og:locale", content: "en_IN" },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "Piyush Prasad | Cloud & DevOps Engineer" },
       {
         name: "twitter:description",
         content:
-          "Explore Piyush Prasad's Cloud and DevOps portfolio, featuring AWS infrastructure, Terraform automation, Docker deployments, CI/CD pipelines and monitoring with Prometheus and Grafana.",
+          "Explore my AWS infrastructure, DevOps automation, containerization and cloud engineering projects.",
       },
-      { name: "twitter:image", content: `${SITE_URL}/og-image.png` },
+      { name: "twitter:image", content: `${SITE_URL}/og/portfolio-preview-v2.png` },
       { name: "twitter:image:alt", content: "Piyush Prasad — Cloud & DevOps Engineer Portfolio" },
     ],
     links: [{ rel: "canonical", href: `${SITE_URL}/` }],
@@ -95,7 +104,14 @@ function PortfolioPage() {
               <HowItRuns />
             </Suspense>
 
-            <div className="mt-5 flex justify-end">
+            <div className="mt-5 flex flex-wrap items-center justify-end gap-4">
+              <Link
+                to="/architecture"
+                search={{ mode: "simulation" }}
+                className="inline-flex items-center gap-1.5 rounded-[6px] border border-border bg-surface px-3.5 py-2 text-xs sm:text-sm font-semibold text-text hover:border-accent hover:text-accent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              >
+                <span>Simulate Failure</span>
+              </Link>
               <Link
                 to="/architecture"
                 className="inline-flex items-center gap-1.5 text-sm font-semibold text-accent hover:text-accent-hover hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-[4px]"
@@ -104,6 +120,8 @@ function PortfolioPage() {
                 <ArrowUpRight className="h-4 w-4" />
               </Link>
             </div>
+
+            <RecentDeployments />
           </div>
         </section>
 

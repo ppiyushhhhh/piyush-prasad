@@ -12,8 +12,11 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as SplatRouteImport } from './routes/$'
 import { Route as ArchitectureRouteImport } from './routes/architecture'
+import { Route as CardRouteImport } from './routes/card'
 import { Route as DashboardRouteImport } from './routes/dashboard'
+import { Route as DeploymentsRouteImport } from './routes/deployments'
 import { Route as GithubRouteImport } from './routes/github'
+import { Route as RecruiterRouteImport } from './routes/recruiter'
 import { Route as ResumeRouteImport } from './routes/resume'
 import { Route as ThankYouRouteImport } from './routes/thank-you'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
@@ -43,7 +46,9 @@ import { Route as GuidesDevsecopsPipelineRouteImport } from './routes/guides.dev
 import { Route as GuidesDevsecopsToolsRouteImport } from './routes/guides.devsecops-tools'
 import { Route as ProjectsIndexRouteImport } from './routes/projects.index'
 import { Route as ProjectsSlugRouteImport } from './routes/projects.$slug'
+import { Route as ApiContactVcardRouteImport } from './routes/api/contact/vcard'
 import { Route as ApiPublicDatabaseBackupRouteImport } from './routes/api/public/database-backup'
+import { Route as ApiPublicDeploymentsRouteImport } from './routes/api/public/deployments'
 import { Route as ApiPublicMonitoringRouteImport } from './routes/api/public/monitoring'
 import { Route as ApiPublicStatusRouteImport } from './routes/api/public/status'
 
@@ -62,14 +67,29 @@ const ArchitectureRoute = ArchitectureRouteImport.update({
   path: '/architecture',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CardRoute = CardRouteImport.update({
+  id: '/card',
+  path: '/card',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DashboardRoute = DashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DeploymentsRoute = DeploymentsRouteImport.update({
+  id: '/deployments',
+  path: '/deployments',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const GithubRoute = GithubRouteImport.update({
   id: '/github',
   path: '/github',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RecruiterRoute = RecruiterRouteImport.update({
+  id: '/recruiter',
+  path: '/recruiter',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ResumeRoute = ResumeRouteImport.update({
@@ -217,9 +237,19 @@ const ProjectsSlugRoute = ProjectsSlugRouteImport.update({
   path: '/projects/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiContactVcardRoute = ApiContactVcardRouteImport.update({
+  id: '/vcard',
+  path: '/vcard',
+  getParentRoute: () => ApiContactRoute,
+} as any)
 const ApiPublicDatabaseBackupRoute = ApiPublicDatabaseBackupRouteImport.update({
   id: '/api/public/database-backup',
   path: '/api/public/database-backup',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicDeploymentsRoute = ApiPublicDeploymentsRouteImport.update({
+  id: '/api/public/deployments',
+  path: '/api/public/deployments',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicMonitoringRoute = ApiPublicMonitoringRouteImport.update({
@@ -237,12 +267,15 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$': typeof SplatRoute
   '/architecture': typeof ArchitectureRoute
+  '/card': typeof CardRoute
   '/dashboard': typeof DashboardRouteWithChildren
+  '/deployments': typeof DeploymentsRoute
   '/github': typeof GithubRoute
+  '/recruiter': typeof RecruiterRoute
   '/resume': typeof ResumeRoute
   '/thank-you': typeof ThankYouRoute
   '/api/chat': typeof ApiChatRoute
-  '/api/contact': typeof ApiContactRoute
+  '/api/contact': typeof ApiContactRouteWithChildren
   '/api/resume': typeof ApiResumeRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/dashboard/ai-chat': typeof DashboardAiChatRoute
@@ -268,7 +301,9 @@ export interface FileRoutesByFullPath {
   '/blog/': typeof BlogIndexRoute
   '/dashboard/': typeof DashboardIndexRoute
   '/projects/': typeof ProjectsIndexRoute
+  '/api/contact/vcard': typeof ApiContactVcardRoute
   '/api/public/database-backup': typeof ApiPublicDatabaseBackupRoute
+  '/api/public/deployments': typeof ApiPublicDeploymentsRoute
   '/api/public/monitoring': typeof ApiPublicMonitoringRoute
   '/api/public/status': typeof ApiPublicStatusRoute
 }
@@ -276,11 +311,14 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/$': typeof SplatRoute
   '/architecture': typeof ArchitectureRoute
+  '/card': typeof CardRoute
+  '/deployments': typeof DeploymentsRoute
   '/github': typeof GithubRoute
+  '/recruiter': typeof RecruiterRoute
   '/resume': typeof ResumeRoute
   '/thank-you': typeof ThankYouRoute
   '/api/chat': typeof ApiChatRoute
-  '/api/contact': typeof ApiContactRoute
+  '/api/contact': typeof ApiContactRouteWithChildren
   '/api/resume': typeof ApiResumeRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/dashboard/ai-chat': typeof DashboardAiChatRoute
@@ -306,7 +344,9 @@ export interface FileRoutesByTo {
   '/blog': typeof BlogIndexRoute
   '/dashboard': typeof DashboardIndexRoute
   '/projects': typeof ProjectsIndexRoute
+  '/api/contact/vcard': typeof ApiContactVcardRoute
   '/api/public/database-backup': typeof ApiPublicDatabaseBackupRoute
+  '/api/public/deployments': typeof ApiPublicDeploymentsRoute
   '/api/public/monitoring': typeof ApiPublicMonitoringRoute
   '/api/public/status': typeof ApiPublicStatusRoute
 }
@@ -315,12 +355,15 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/$': typeof SplatRoute
   '/architecture': typeof ArchitectureRoute
+  '/card': typeof CardRoute
   '/dashboard': typeof DashboardRouteWithChildren
+  '/deployments': typeof DeploymentsRoute
   '/github': typeof GithubRoute
+  '/recruiter': typeof RecruiterRoute
   '/resume': typeof ResumeRoute
   '/thank-you': typeof ThankYouRoute
   '/api/chat': typeof ApiChatRoute
-  '/api/contact': typeof ApiContactRoute
+  '/api/contact': typeof ApiContactRouteWithChildren
   '/api/resume': typeof ApiResumeRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/dashboard/ai-chat': typeof DashboardAiChatRoute
@@ -346,7 +389,9 @@ export interface FileRoutesById {
   '/blog/': typeof BlogIndexRoute
   '/dashboard/': typeof DashboardIndexRoute
   '/projects/': typeof ProjectsIndexRoute
+  '/api/contact/vcard': typeof ApiContactVcardRoute
   '/api/public/database-backup': typeof ApiPublicDatabaseBackupRoute
+  '/api/public/deployments': typeof ApiPublicDeploymentsRoute
   '/api/public/monitoring': typeof ApiPublicMonitoringRoute
   '/api/public/status': typeof ApiPublicStatusRoute
 }
@@ -356,8 +401,11 @@ export interface FileRouteTypes {
     | '/'
     | '/$'
     | '/architecture'
+    | '/card'
     | '/dashboard'
+    | '/deployments'
     | '/github'
+    | '/recruiter'
     | '/resume'
     | '/thank-you'
     | '/api/chat'
@@ -387,7 +435,9 @@ export interface FileRouteTypes {
     | '/blog/'
     | '/dashboard/'
     | '/projects/'
+    | '/api/contact/vcard'
     | '/api/public/database-backup'
+    | '/api/public/deployments'
     | '/api/public/monitoring'
     | '/api/public/status'
   fileRoutesByTo: FileRoutesByTo
@@ -395,7 +445,10 @@ export interface FileRouteTypes {
     | '/'
     | '/$'
     | '/architecture'
+    | '/card'
+    | '/deployments'
     | '/github'
+    | '/recruiter'
     | '/resume'
     | '/thank-you'
     | '/api/chat'
@@ -425,7 +478,9 @@ export interface FileRouteTypes {
     | '/blog'
     | '/dashboard'
     | '/projects'
+    | '/api/contact/vcard'
     | '/api/public/database-backup'
+    | '/api/public/deployments'
     | '/api/public/monitoring'
     | '/api/public/status'
   id:
@@ -433,8 +488,11 @@ export interface FileRouteTypes {
     | '/'
     | '/$'
     | '/architecture'
+    | '/card'
     | '/dashboard'
+    | '/deployments'
     | '/github'
+    | '/recruiter'
     | '/resume'
     | '/thank-you'
     | '/api/chat'
@@ -464,7 +522,9 @@ export interface FileRouteTypes {
     | '/blog/'
     | '/dashboard/'
     | '/projects/'
+    | '/api/contact/vcard'
     | '/api/public/database-backup'
+    | '/api/public/deployments'
     | '/api/public/monitoring'
     | '/api/public/status'
   fileRoutesById: FileRoutesById
@@ -473,12 +533,15 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   SplatRoute: typeof SplatRoute
   ArchitectureRoute: typeof ArchitectureRoute
+  CardRoute: typeof CardRoute
   DashboardRoute: typeof DashboardRouteWithChildren
+  DeploymentsRoute: typeof DeploymentsRoute
   GithubRoute: typeof GithubRoute
+  RecruiterRoute: typeof RecruiterRoute
   ResumeRoute: typeof ResumeRoute
   ThankYouRoute: typeof ThankYouRoute
   ApiChatRoute: typeof ApiChatRoute
-  ApiContactRoute: typeof ApiContactRoute
+  ApiContactRoute: typeof ApiContactRouteWithChildren
   ApiResumeRoute: typeof ApiResumeRoute
   BlogSlugRoute: typeof BlogSlugRoute
   GuidesDevsecopsPipelineRoute: typeof GuidesDevsecopsPipelineRoute
@@ -487,6 +550,7 @@ export interface RootRouteChildren {
   BlogIndexRoute: typeof BlogIndexRoute
   ProjectsIndexRoute: typeof ProjectsIndexRoute
   ApiPublicDatabaseBackupRoute: typeof ApiPublicDatabaseBackupRoute
+  ApiPublicDeploymentsRoute: typeof ApiPublicDeploymentsRoute
   ApiPublicMonitoringRoute: typeof ApiPublicMonitoringRoute
   ApiPublicStatusRoute: typeof ApiPublicStatusRoute
 }
@@ -514,6 +578,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ArchitectureRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/card': {
+      id: '/card'
+      path: '/card'
+      fullPath: '/card'
+      preLoaderRoute: typeof CardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/dashboard': {
       id: '/dashboard'
       path: '/dashboard'
@@ -521,11 +592,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/deployments': {
+      id: '/deployments'
+      path: '/deployments'
+      fullPath: '/deployments'
+      preLoaderRoute: typeof DeploymentsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/github': {
       id: '/github'
       path: '/github'
       fullPath: '/github'
       preLoaderRoute: typeof GithubRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/recruiter': {
+      id: '/recruiter'
+      path: '/recruiter'
+      fullPath: '/recruiter'
+      preLoaderRoute: typeof RecruiterRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/resume': {
@@ -731,11 +816,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProjectsSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/contact/vcard': {
+      id: '/api/contact/vcard'
+      path: '/vcard'
+      fullPath: '/api/contact/vcard'
+      preLoaderRoute: typeof ApiContactVcardRouteImport
+      parentRoute: typeof ApiContactRoute
+    }
     '/api/public/database-backup': {
       id: '/api/public/database-backup'
       path: '/api/public/database-backup'
       fullPath: '/api/public/database-backup'
       preLoaderRoute: typeof ApiPublicDatabaseBackupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/deployments': {
+      id: '/api/public/deployments'
+      path: '/api/public/deployments'
+      fullPath: '/api/public/deployments'
+      preLoaderRoute: typeof ApiPublicDeploymentsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/monitoring': {
@@ -801,16 +900,31 @@ const DashboardRouteWithChildren = DashboardRoute._addFileChildren(
   DashboardRouteChildren,
 )
 
+interface ApiContactRouteChildren {
+  ApiContactVcardRoute: typeof ApiContactVcardRoute
+}
+
+const ApiContactRouteChildren: ApiContactRouteChildren = {
+  ApiContactVcardRoute: ApiContactVcardRoute,
+}
+
+const ApiContactRouteWithChildren = ApiContactRoute._addFileChildren(
+  ApiContactRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   SplatRoute: SplatRoute,
   ArchitectureRoute: ArchitectureRoute,
+  CardRoute: CardRoute,
   DashboardRoute: DashboardRouteWithChildren,
+  DeploymentsRoute: DeploymentsRoute,
   GithubRoute: GithubRoute,
+  RecruiterRoute: RecruiterRoute,
   ResumeRoute: ResumeRoute,
   ThankYouRoute: ThankYouRoute,
   ApiChatRoute: ApiChatRoute,
-  ApiContactRoute: ApiContactRoute,
+  ApiContactRoute: ApiContactRouteWithChildren,
   ApiResumeRoute: ApiResumeRoute,
   BlogSlugRoute: BlogSlugRoute,
   GuidesDevsecopsPipelineRoute: GuidesDevsecopsPipelineRoute,
@@ -819,6 +933,7 @@ const rootRouteChildren: RootRouteChildren = {
   BlogIndexRoute: BlogIndexRoute,
   ProjectsIndexRoute: ProjectsIndexRoute,
   ApiPublicDatabaseBackupRoute: ApiPublicDatabaseBackupRoute,
+  ApiPublicDeploymentsRoute: ApiPublicDeploymentsRoute,
   ApiPublicMonitoringRoute: ApiPublicMonitoringRoute,
   ApiPublicStatusRoute: ApiPublicStatusRoute,
 }

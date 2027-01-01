@@ -349,6 +349,7 @@ function ProjectsIndexPage() {
                   <option value="UAT">UAT</option>
                   <option value="Personal Project">Personal Project</option>
                   <option value="In Progress">In Progress</option>
+                  <option value="Lab Exploration">Lab Exploration</option>
                   <option value="Development">Development</option>
                   <option value="Archived">Archived</option>
                 </select>

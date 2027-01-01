@@ -355,6 +355,38 @@ export function Footer() {
                   </div>
                   <ArrowUpRight className="h-3.5 w-3.5 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-accent" />
                 </a>
+
+                {/* Compact Secondary Feature Links */}
+                <div className="grid grid-cols-2 gap-2 pt-1 text-xs font-mono">
+                  <a
+                    href="/deployments"
+                    className="flex items-center justify-between rounded-xs border border-border bg-surface px-3 py-2 text-text hover:border-accent hover:text-accent transition-colors"
+                  >
+                    <span>Deployments</span>
+                    <ArrowUpRight className="h-3 w-3 shrink-0" />
+                  </a>
+                  <a
+                    href="/card"
+                    className="flex items-center justify-between rounded-xs border border-border bg-surface px-3 py-2 text-text hover:border-accent hover:text-accent transition-colors"
+                  >
+                    <span>Digital Card</span>
+                    <ArrowUpRight className="h-3 w-3 shrink-0" />
+                  </a>
+                  <a
+                    href="/recruiter"
+                    className="flex items-center justify-between rounded-xs border border-border bg-surface px-3 py-2 text-text hover:border-accent hover:text-accent transition-colors"
+                  >
+                    <span>Recruiter View</span>
+                    <ArrowUpRight className="h-3 w-3 shrink-0" />
+                  </a>
+                  <a
+                    href="/architecture?mode=simulation"
+                    className="flex items-center justify-between rounded-xs border border-border bg-surface px-3 py-2 text-text hover:border-accent hover:text-accent transition-colors"
+                  >
+                    <span>Failure Simulator</span>
+                    <ArrowUpRight className="h-3 w-3 shrink-0" />
+                  </a>
+                </div>
               </div>
             </div>
 
