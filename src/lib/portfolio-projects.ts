@@ -6,7 +6,13 @@ type DbProjectInsert = Database["public"]["Tables"]["portfolio_projects"]["Inser
 type DbProjectUpdate = Database["public"]["Tables"]["portfolio_projects"]["Update"];
 
 export type ProjectStatus =
-  "Production" | "UAT" | "Personal Project" | "In Progress" | "Development" | "Archived";
+  | "Production"
+  | "UAT"
+  | "Personal Project"
+  | "In Progress"
+  | "Lab Exploration"
+  | "Development"
+  | "Archived";
 
 export interface IncidentRecord {
   title: string;
@@ -171,6 +177,7 @@ export const PROJECT_STATUSES: ProjectStatus[] = [
   "UAT",
   "Personal Project",
   "In Progress",
+  "Lab Exploration",
   "Development",
   "Archived",
 ];
@@ -213,6 +220,13 @@ export const STATUS_STYLES: Record<
     text: "text-cyan-700 dark:text-cyan-300",
     border: "border-cyan-200 dark:border-cyan-800",
     dot: "bg-cyan-500",
+  },
+  "Lab Exploration": {
+    label: "Lab Exploration",
+    bg: "bg-violet-50 dark:bg-violet-950/40",
+    text: "text-violet-700 dark:text-violet-300",
+    border: "border-violet-200 dark:border-violet-800",
+    dot: "bg-violet-500",
   },
   Archived: {
     label: "Archived",
@@ -1147,12 +1161,722 @@ export const INITIAL_PORTFOLIO_PROJECTS: PortfolioProject[] = [
     created_at: "2024-02-01T00:00:00Z",
     updated_at: "2026-09-01T00:00:00Z",
   },
+  {
+    id: "init-aws-serverless-shipment-tracking",
+    title: "AWS Serverless Shipment Tracking Platform",
+    slug: "aws-serverless-shipment-tracking",
+    category: "AWS Hands-on Lab",
+    status: "Development",
+    short_description:
+      "Investigated and restored components of a serverless shipment-tracking platform using AWS Lambda, DynamoDB, EventBridge, SQS and Step Functions, focusing on asynchronous event processing and operational troubleshooting.",
+    overview:
+      "This hands-on AWS lab involved troubleshooting a serverless logistics application designed to process shipment events, retrieve tracking information, handle delivery exceptions, and generate shipment ETA narratives. The objective was to investigate existing configuration issues, restore communication between AWS services, and validate event-driven application workflows.",
+    problem_solved:
+      "A distributed serverless logistics application exhibited configuration and integration issues across shipment data retrieval, Lambda environment variables, exception workflow routing, S3 archival permissions, asynchronous SQS processing, and ETA generation dependencies.",
+    objectives:
+      "Investigate AWS Lambda execution and configuration issues, validate DynamoDB GetItem/Scan/Query and Global Secondary Index access patterns, restore EventBridge and SQS event routing, validate Step Functions and SNS exception handling, and review Amazon Bedrock ETA narrative dependencies.",
+    solution:
+      "Systematically inspected Lambda environment variables, DynamoDB index/query logic, EventBridge rules, SQS consumer triggers, Step Functions state transitions, SNS notification integration, IAM permissions for S3 event archival, and Parameter Store model configuration using CloudWatch logs and X-Ray tracing.",
+    technologies: [
+      "AWS Lambda",
+      "Amazon DynamoDB",
+      "Amazon EventBridge",
+      "AWS Step Functions",
+      "Amazon SQS",
+      "Amazon API Gateway",
+      "Amazon SNS",
+      "Amazon Cognito",
+      "Amazon Kinesis Data Streams",
+      "Amazon S3",
+      "AWS IAM",
+      "Amazon CloudWatch",
+      "AWS X-Ray",
+      "AWS Systems Manager Parameter Store",
+      "Amazon Bedrock",
+    ],
+    key_features: [
+      "Application Request Flow: User -> Amazon Cognito -> API Gateway -> AWS Lambda -> DynamoDB",
+      "Event Processing Flow: Carrier Events -> Kinesis Data Streams -> Event Processing Lambda -> EventBridge",
+      "Exception Processing Flow: EventBridge -> SQS -> Exception Handler Lambda -> Step Functions -> SNS",
+      "AI-Powered ETA Flow: Shipment Lambda -> ETA Generation Lambda -> Amazon Bedrock -> DynamoDB Cache",
+      "DynamoDB GetItem, Query, Scan, and Global Secondary Index access pattern inspection",
+      "IAM permission review for S3 archival, Parameter Store model config, CloudWatch logs, and X-Ray tracing",
+    ],
+    architecture_description:
+      "Event-driven serverless architecture spanning Cognito/API Gateway request handling, Kinesis/EventBridge event ingestion, SQS/Step Functions/SNS exception orchestration, and Amazon Bedrock ETA narrative generation backed by DynamoDB, S3 archival, IAM, CloudWatch, X-Ray, and Parameter Store.",
+    architecture_data: {
+      title: "AWS Serverless Shipment Tracking Architecture (Training Lab)",
+      summary:
+        "Four-flow serverless architecture covering synchronous API requests, Kinesis/EventBridge ingestion, SQS/Step Functions exception handling, and Bedrock ETA generation.",
+      components: [
+        {
+          id: "user",
+          name: "Users",
+          type: "edge",
+          description: "Shipment tracking clients and operations users",
+          tech: "Amazon Cognito",
+        },
+        {
+          id: "cognito",
+          name: "Amazon Cognito",
+          type: "security",
+          description: "User authentication and API authorization",
+          tech: "Amazon Cognito",
+        },
+        {
+          id: "apigw",
+          name: "Amazon API Gateway",
+          type: "edge",
+          description: "REST API entry point for shipment tracking",
+          tech: "Amazon API Gateway",
+        },
+        {
+          id: "shipment-lambda",
+          name: "Shipment Lambda",
+          type: "compute",
+          description: "Handles tracking lookups and shipment queries",
+          tech: "AWS Lambda",
+        },
+        {
+          id: "dynamodb",
+          name: "Amazon DynamoDB",
+          type: "database",
+          description: "Shipment records, GSIs, and ETA cache",
+          tech: "Amazon DynamoDB",
+        },
+        {
+          id: "kinesis",
+          name: "Kinesis Data Streams",
+          type: "network",
+          description: "Ingests carrier shipment status events",
+          tech: "Amazon Kinesis Data Streams",
+        },
+        {
+          id: "event-lambda",
+          name: "Event Processing Lambda",
+          type: "compute",
+          description: "Processes incoming stream records",
+          tech: "AWS Lambda",
+        },
+        {
+          id: "eventbridge",
+          name: "Amazon EventBridge",
+          type: "network",
+          description: "Routes shipment events to downstream targets",
+          tech: "Amazon EventBridge",
+        },
+        {
+          id: "sqs",
+          name: "Amazon SQS",
+          type: "network",
+          description: "Buffers delivery exception messages",
+          tech: "Amazon SQS",
+        },
+        {
+          id: "exception-lambda",
+          name: "Exception Handler Lambda",
+          type: "compute",
+          description: "Consumes SQS exception events",
+          tech: "AWS Lambda",
+        },
+        {
+          id: "step-functions",
+          name: "AWS Step Functions",
+          type: "cicd",
+          description: "Orchestrates exception handling workflows",
+          tech: "AWS Step Functions",
+        },
+        {
+          id: "sns",
+          name: "Amazon SNS",
+          type: "observability",
+          description: "Dispatches delivery exception notifications",
+          tech: "Amazon SNS",
+        },
+        {
+          id: "eta-lambda",
+          name: "ETA Generation Lambda",
+          type: "compute",
+          description: "Invokes Bedrock using Parameter Store config",
+          tech: "AWS Lambda",
+        },
+        {
+          id: "bedrock",
+          name: "Amazon Bedrock",
+          type: "compute",
+          description: "Generates AI shipment ETA narratives",
+          tech: "Amazon Bedrock",
+        },
+        {
+          id: "s3",
+          name: "Amazon S3",
+          type: "storage",
+          description: "Event archival storage (IAM-scoped)",
+          tech: "Amazon S3",
+        },
+        {
+          id: "observability",
+          name: "CloudWatch & X-Ray",
+          type: "observability",
+          description: "Execution logs, metrics, and distributed traces",
+          tech: "Amazon CloudWatch",
+        },
+      ],
+      connections: [
+        {
+          from: "user",
+          to: "cognito",
+          label: "Authenticate",
+          protocol: "Cognito Auth",
+          category: "security",
+        },
+        {
+          from: "cognito",
+          to: "apigw",
+          label: "Authorized API Call",
+          protocol: "HTTPS / JWT",
+          category: "network",
+        },
+        {
+          from: "apigw",
+          to: "shipment-lambda",
+          label: "Invoke Handler",
+          protocol: "API Gateway -> Lambda",
+          category: "data",
+        },
+        {
+          from: "shipment-lambda",
+          to: "dynamodb",
+          label: "GetItem / Query / GSI",
+          protocol: "DynamoDB API",
+          category: "data",
+        },
+        {
+          from: "kinesis",
+          to: "event-lambda",
+          label: "Stream Batch",
+          protocol: "Event Source Mapping",
+          category: "data",
+        },
+        {
+          from: "event-lambda",
+          to: "eventbridge",
+          label: "Publish Event",
+          protocol: "PutEvents",
+          category: "data",
+        },
+        {
+          from: "eventbridge",
+          to: "sqs",
+          label: "Route Exception",
+          protocol: "EventBridge Rule",
+          category: "network",
+        },
+        {
+          from: "sqs",
+          to: "exception-lambda",
+          label: "Poll Messages",
+          protocol: "SQS Trigger",
+          category: "data",
+        },
+        {
+          from: "exception-lambda",
+          to: "step-functions",
+          label: "Start Workflow",
+          protocol: "StartExecution",
+          category: "deployment",
+        },
+        {
+          from: "step-functions",
+          to: "sns",
+          label: "Notify (Conceptual)",
+          protocol: "SNS Publish",
+          category: "telemetry",
+          secondary: true,
+        },
+        {
+          from: "shipment-lambda",
+          to: "eta-lambda",
+          label: "Request ETA (Conceptual)",
+          protocol: "Lambda Invoke",
+          category: "data",
+          secondary: true,
+        },
+        {
+          from: "eta-lambda",
+          to: "bedrock",
+          label: "Generate Narrative",
+          protocol: "Bedrock Runtime",
+          category: "data",
+        },
+        {
+          from: "eta-lambda",
+          to: "dynamodb",
+          label: "Cache ETA (Conceptual)",
+          protocol: "DynamoDB PutItem",
+          category: "data",
+          secondary: true,
+        },
+        {
+          from: "event-lambda",
+          to: "s3",
+          label: "Archive Events",
+          protocol: "S3 PutObject (IAM)",
+          category: "storage" as never,
+        },
+        {
+          from: "shipment-lambda",
+          to: "observability",
+          label: "Logs & Traces",
+          protocol: "CloudWatch / X-Ray",
+          category: "telemetry",
+          secondary: true,
+        },
+      ],
+    },
+    implementation_details:
+      "Serverless Architecture & Event-Driven Computing (AWS Training Lab, December 2026). Investigated Lambda handlers, environment variables, DynamoDB GetItem/Scan/Query operations and GSI access patterns, EventBridge routing, SQS consumer triggers, Step Functions workflows, SNS notifications, and SSM Parameter Store model configuration.",
+    security_details:
+      "Reviewed AWS IAM execution role permissions affecting S3 event archival and Amazon Cognito API Gateway authorization.",
+    challenges:
+      "Investigated: (1) shipment data retrieval and DynamoDB access patterns, (2) missing Lambda environment variable configuration, (3) incorrect exception workflow configuration, (4) S3 object access permissions, (5) asynchronous SQS message processing, and (6) shipment ETA generation dependencies.",
+    results:
+      "Gained practical experience troubleshooting a distributed serverless application, reviewing AWS service integrations, and validating event-driven workflows in an AWS Training Lab environment.",
+    repository_url: null,
+    live_demo_url: null,
+    cover_image_url: null,
+    screenshots: [],
+    deployment_environment: "AWS Training Lab (Serverless)",
+    started_at: "2026-12-01",
+    updated_at_date: "2026-12-01",
+    is_featured: false,
+    is_published: true,
+    display_order: 7,
+    created_at: "2026-12-01T00:00:00Z",
+    updated_at: "2026-12-01T00:00:00Z",
+  },
+  {
+    id: "init-aws-multi-tier-service-desk",
+    title: "AWS Multi-Tier Service Desk & Incident Response",
+    slug: "aws-multi-tier-service-desk",
+    category: "AWS Hands-on Lab",
+    status: "Development",
+    short_description:
+      "Investigated a multi-tier service desk application hosted on AWS, covering CloudFront content delivery, Application Load Balancing, ECS workloads, API integrations, and Amazon RDS MySQL database connectivity.",
+    overview:
+      "This hands-on lab focused on investigating application availability and infrastructure issues within a distributed AWS-hosted service desk application. The objective was to understand how requests travel through multiple infrastructure layers, inspect service health, investigate application errors, and validate database connectivity.",
+    problem_solved:
+      "A multi-tier service desk application required end-to-end incident investigation across CloudFront edge delivery, Application Load Balancer routing, ECS services and tasks, API Gateway/Lambda integrations, security group rules, and Amazon RDS MySQL connectivity.",
+    objectives:
+      "Review CloudFormation solution outputs, validate CloudFront and ALB routing, inspect ECS clusters and running tasks, test API Gateway/Lambda endpoints, verify RDS MySQL availability and security groups, and review CloudWatch logs and SNS alerts.",
+    solution:
+      "Followed a structured 6-stage investigation process covering Infrastructure Discovery, Application Validation, Compute Investigation, API Investigation, Database Investigation, and Operational Validation.",
+    technologies: [
+      "Amazon CloudFront",
+      "Application Load Balancer",
+      "Amazon ECS",
+      "Amazon RDS for MySQL",
+      "Amazon CloudWatch",
+      "Amazon API Gateway",
+      "AWS Lambda",
+      "Amazon VPC",
+      "Security Groups",
+      "Amazon S3",
+      "Amazon SNS",
+      "AWS CloudFormation",
+      "AWS IAM",
+      "MySQL",
+    ],
+    key_features: [
+      "Presentation Layer: Users -> Amazon CloudFront -> Application Load Balancer -> Frontend Application",
+      "Application Layer: API Gateway -> Lambda API Proxy -> Backend ECS Service",
+      "Database Layer: Backend ECS Application -> Amazon RDS for MySQL",
+      "Networking Layer: Amazon VPC, Subnets, Security Groups, and Application Load Balancer",
+      "Monitoring Layer: Amazon CloudWatch, Amazon SNS, and Amazon S3 Access Logs",
+      "CloudFormation stack discovery, ECS task inspection, and SQL query verification",
+    ],
+    architecture_description:
+      "Multi-tier AWS architecture organized across Presentation (CloudFront, ALB, Frontend), Application (API Gateway, Lambda API Proxy, Backend ECS), Database (Amazon RDS for MySQL), Networking (VPC, Subnets, Security Groups), and Monitoring (CloudWatch, SNS, S3 Access Logs).",
+    architecture_data: {
+      title: "AWS Multi-Tier Service Desk Architecture (Training Lab)",
+      summary:
+        "Multi-tier request flow across CloudFront, ALB, ECS, API Gateway/Lambda, and Amazon RDS for MySQL inside an Amazon VPC.",
+      components: [
+        {
+          id: "users",
+          name: "Users",
+          type: "edge",
+          description: "End users accessing the service desk portal",
+          tech: "Amazon CloudFront",
+        },
+        {
+          id: "cloudfront",
+          name: "Amazon CloudFront",
+          type: "edge",
+          description: "CDN distribution and edge entry point",
+          tech: "Amazon CloudFront",
+        },
+        {
+          id: "alb",
+          name: "Application Load Balancer",
+          type: "network",
+          description: "Routes HTTP/HTTPS traffic to frontend targets",
+          tech: "Application Load Balancer",
+        },
+        {
+          id: "ecs-frontend",
+          name: "Frontend ECS Workload",
+          type: "compute",
+          description: "Containerized service desk frontend",
+          tech: "Amazon ECS",
+        },
+        {
+          id: "apigw",
+          name: "Amazon API Gateway",
+          type: "edge",
+          description: "Exposes service desk backend API endpoints",
+          tech: "Amazon API Gateway",
+        },
+        {
+          id: "lambda-proxy",
+          name: "Lambda API Proxy",
+          type: "compute",
+          description: "Proxies and validates API requests",
+          tech: "AWS Lambda",
+        },
+        {
+          id: "ecs-backend",
+          name: "Backend ECS Service",
+          type: "compute",
+          description: "Containerized backend service desk tasks",
+          tech: "Amazon ECS",
+        },
+        {
+          id: "rds-mysql",
+          name: "Amazon RDS for MySQL",
+          type: "database",
+          description: "Managed relational database for service desk data",
+          tech: "Amazon RDS for MySQL",
+        },
+        {
+          id: "vpc-sg",
+          name: "VPC & Security Groups",
+          type: "security",
+          description: "Network isolation and tier-to-tier firewall rules",
+          tech: "Amazon VPC",
+        },
+        {
+          id: "monitoring",
+          name: "CloudWatch, SNS & S3 Logs",
+          type: "observability",
+          description: "Application logs, alerting, and access logs",
+          tech: "Amazon CloudWatch",
+        },
+      ],
+      connections: [
+        {
+          from: "users",
+          to: "cloudfront",
+          label: "HTTPS Request",
+          protocol: "CloudFront Edge",
+          category: "network",
+        },
+        {
+          from: "cloudfront",
+          to: "alb",
+          label: "Origin Forward",
+          protocol: "HTTP/HTTPS",
+          category: "network",
+        },
+        {
+          from: "alb",
+          to: "ecs-frontend",
+          label: "Target Group",
+          protocol: "ALB -> ECS",
+          category: "network",
+        },
+        {
+          from: "ecs-frontend",
+          to: "apigw",
+          label: "API Calls",
+          protocol: "HTTPS REST",
+          category: "data",
+        },
+        {
+          from: "apigw",
+          to: "lambda-proxy",
+          label: "Invoke Proxy",
+          protocol: "API Gateway -> Lambda",
+          category: "data",
+        },
+        {
+          from: "lambda-proxy",
+          to: "ecs-backend",
+          label: "Backend Request",
+          protocol: "VPC / HTTP",
+          category: "data",
+        },
+        {
+          from: "ecs-backend",
+          to: "rds-mysql",
+          label: "SQL Queries",
+          protocol: "MySQL :3306",
+          category: "data",
+        },
+        {
+          from: "vpc-sg",
+          to: "ecs-backend",
+          label: "Security Group Rules",
+          protocol: "VPC / SG",
+          category: "security",
+          secondary: true,
+        },
+        {
+          from: "ecs-backend",
+          to: "monitoring",
+          label: "Logs & Alerts",
+          protocol: "CloudWatch / SNS",
+          category: "telemetry",
+          secondary: true,
+        },
+        {
+          from: "cloudfront",
+          to: "monitoring",
+          label: "Access Logs",
+          protocol: "S3 Bucket",
+          category: "telemetry",
+          secondary: true,
+        },
+      ],
+    },
+    implementation_details:
+      "Cloud Infrastructure, Troubleshooting & Incident Response (AWS Training Lab, December 2026). Executed a 6-stage investigation covering CloudFormation resource discovery, CloudFront validation, ECS cluster/task inspection, API endpoint testing, RDS MySQL security group and SQL validation, and CloudWatch log analysis.",
+    security_details:
+      "Inspected Amazon VPC security group rules between application tiers and Amazon RDS for MySQL, along with AWS IAM roles defined in CloudFormation.",
+    challenges:
+      "Investigated: (1) application availability, (2) frontend and backend communication, (3) ECS service health verification, (4) API endpoint troubleshooting, (5) RDS MySQL connectivity validation, (6) security group configuration review, and (7) application log analysis.",
+    results:
+      "Developed practical experience investigating distributed AWS application infrastructure and diagnosing issues across networking, compute, API, and database layers.",
+    repository_url: null,
+    live_demo_url: null,
+    cover_image_url: null,
+    screenshots: [],
+    deployment_environment: "AWS Training Lab (Multi-Tier VPC / ECS / RDS)",
+    started_at: "2026-12-01",
+    updated_at_date: "2026-12-01",
+    is_featured: false,
+    is_published: true,
+    display_order: 8,
+    created_at: "2026-12-01T00:00:00Z",
+    updated_at: "2026-12-01T00:00:00Z",
+  },
+  {
+    id: "init-aws-sagemaker-mlops-pipeline",
+    title: "AWS MLOps Pipeline with Amazon SageMaker",
+    slug: "aws-sagemaker-mlops-pipeline",
+    category: "AWS Hands-on Lab",
+    status: "Lab Exploration",
+    short_description:
+      "Explored an end-to-end machine learning workflow using Amazon SageMaker, including data preprocessing, model fine-tuning, model registration, inference endpoint configuration, and data capture.",
+    overview:
+      "This hands-on AWS lab focused on understanding the operational lifecycle of machine learning models using Amazon SageMaker. The project covered dataset preparation, processing jobs, model training configuration, containerized inference, model registry workflows, and endpoint monitoring configuration.",
+    problem_solved:
+      "Operationalizing machine learning models requires coordinating dataset storage, Scikit-learn preprocessing jobs, Hugging Face/PyTorch training containers, ECR inference images, IAM execution roles, Model Registry artifacts, and endpoint configurations.",
+    objectives:
+      "Explore Amazon SageMaker Studio, review Scikit-learn processing jobs and S3 storage, configure/investigate Hugging Face and PyTorch training jobs, review Model Registry and ECR inference containers, and investigate endpoint validation errors and S3 data capture.",
+    solution:
+      "Walked through dataset preparation, SageMaker Processing, SageMaker Training, Model Registry, inference endpoint configuration, and S3 data capture inspection. Final endpoint deployment and inference validation remain unconfirmed and are marked as Lab Exploration.",
+    technologies: [
+      "Amazon SageMaker",
+      "Amazon S3",
+      "Amazon ECR",
+      "Python",
+      "Amazon CloudWatch",
+      "SageMaker Studio",
+      "SageMaker Processing",
+      "SageMaker Training",
+      "SageMaker Model Registry",
+      "SageMaker Endpoints",
+      "AWS IAM",
+      "Hugging Face",
+      "PyTorch",
+      "Scikit-learn",
+    ],
+    key_features: [
+      "Workflow: Training Dataset -> Amazon S3 -> SageMaker Processing -> SageMaker Training -> Model Artifacts -> Model Registry",
+      "Inference Investigation: Model Deployment -> SageMaker Inference Endpoint -> S3 Data Capture",
+      "Containerized ML using Amazon ECR, Hugging Face, PyTorch, and Scikit-learn",
+      "IAM execution role permission review and CloudWatch monitoring integration",
+      "Explicitly separates completed exploration stages from unconfirmed endpoint deployment",
+    ],
+    architecture_description:
+      "Amazon SageMaker MLOps workflow covering S3 dataset preparation, Scikit-learn processing, Hugging Face/PyTorch training, Model Registry, ECR training/inference containers, IAM execution roles, CloudWatch logging, and S3 data capture (with endpoint deployment marked as investigated/unconfirmed).",
+    architecture_data: {
+      title: "Amazon SageMaker MLOps Workflow (Lab Exploration)",
+      summary:
+        "End-to-end MLOps pipeline from S3 dataset preparation through SageMaker Processing, Training, Model Registry, and Endpoint/Data Capture investigation.",
+      components: [
+        {
+          id: "s3-data",
+          name: "Training Dataset (S3)",
+          type: "storage",
+          description: "Raw datasets, processed splits, and model artifacts",
+          tech: "Amazon S3",
+        },
+        {
+          id: "processing",
+          name: "SageMaker Processing",
+          type: "compute",
+          description: "Dataset preprocessing with Scikit-learn containers",
+          tech: "Scikit-learn",
+        },
+        {
+          id: "training",
+          name: "SageMaker Training",
+          type: "compute",
+          description: "Model fine-tuning with Hugging Face & PyTorch",
+          tech: "PyTorch",
+        },
+        {
+          id: "ecr",
+          name: "Amazon ECR",
+          type: "storage",
+          description: "Stores training and inference container images",
+          tech: "Amazon ECR",
+        },
+        {
+          id: "registry",
+          name: "SageMaker Model Registry",
+          type: "cicd",
+          description: "Tracks versioned model artifacts and metadata",
+          tech: "Amazon SageMaker",
+        },
+        {
+          id: "endpoint",
+          name: "SageMaker Endpoint (Unconfirmed)",
+          type: "edge",
+          description: "Investigated endpoint configuration & hosting options",
+          tech: "Amazon SageMaker",
+        },
+        {
+          id: "s3-capture",
+          name: "S3 Data Capture (Planned)",
+          type: "storage",
+          description: "Inference request/response capture configuration",
+          tech: "Amazon S3",
+        },
+        {
+          id: "iam-cw",
+          name: "IAM & CloudWatch",
+          type: "security",
+          description: "SageMaker execution role permissions and job logs",
+          tech: "AWS IAM",
+        },
+      ],
+      connections: [
+        {
+          from: "s3-data",
+          to: "processing",
+          label: "Input Dataset",
+          protocol: "S3 -> Processing",
+          category: "data",
+        },
+        {
+          from: "processing",
+          to: "training",
+          label: "Processed Features",
+          protocol: "S3 Artifacts",
+          category: "data",
+        },
+        {
+          from: "ecr",
+          to: "training",
+          label: "Training Image",
+          protocol: "ECR Pull",
+          category: "deployment",
+        },
+        {
+          from: "training",
+          to: "registry",
+          label: "Register Model",
+          protocol: "Model Artifacts",
+          category: "deployment",
+        },
+        {
+          from: "ecr",
+          to: "endpoint",
+          label: "Inference Image (Investigated)",
+          protocol: "ECR Pull",
+          category: "deployment",
+          secondary: true,
+        },
+        {
+          from: "registry",
+          to: "endpoint",
+          label: "Endpoint Config (Unconfirmed)",
+          protocol: "SageMaker Deploy",
+          category: "deployment",
+          secondary: true,
+        },
+        {
+          from: "endpoint",
+          to: "s3-capture",
+          label: "Data Capture (Planned)",
+          protocol: "S3 PutObject",
+          category: "telemetry",
+          secondary: true,
+        },
+        {
+          from: "iam-cw",
+          to: "training",
+          label: "Execution Role & Logs",
+          protocol: "IAM / CloudWatch",
+          category: "security",
+          secondary: true,
+        },
+      ],
+    },
+    implementation_details:
+      "MLOps, Machine Learning Infrastructure & Model Deployment (AWS Training Lab, December 2026). Explored SageMaker Studio, Scikit-learn processing jobs, Hugging Face and PyTorch training containers, Model Registry, ECR inference images, and endpoint/data capture configuration. Final successful SageMaker endpoint deployment and inference validation are not confirmed.",
+    security_details:
+      "Reviewed Amazon SageMaker execution role IAM permissions and S3 bucket access policies for training data, model artifacts, and data capture.",
+    challenges:
+      "Investigated: (1) SageMaker execution role permissions, (2) endpoint configuration validation errors, (3) existing endpoint configuration conflicts, (4) model artifact configuration requirements, (5) inference container configuration, (6) data capture storage configuration, and (7) endpoint deployment/update troubleshooting.",
+    results:
+      "Gained hands-on exposure to the machine learning lifecycle and operational challenges involved in configuring, registering, and troubleshooting ML models on AWS. Endpoint deployment and live inference remain unconfirmed (Lab Exploration).",
+    repository_url: null,
+    live_demo_url: null,
+    cover_image_url: null,
+    screenshots: [],
+    deployment_environment: "AWS Training Lab (Amazon SageMaker Studio)",
+    started_at: "2026-12-01",
+    updated_at_date: "2026-12-01",
+    is_featured: false,
+    is_published: true,
+    display_order: 9,
+    created_at: "2026-12-01T00:00:00Z",
+    updated_at: "2026-12-01T00:00:00Z",
+  },
 ];
+
+function mergeWithInitialProjects(
+  dbProjects: PortfolioProject[],
+  onlyPublished: boolean,
+): PortfolioProject[] {
+  const seenSlugs = new Set(dbProjects.map((p) => p.slug.toLowerCase()));
+  const missingInitials = INITIAL_PORTFOLIO_PROJECTS.filter((p) => {
+    if (seenSlugs.has(p.slug.toLowerCase())) return false;
+    return onlyPublished ? p.is_published !== false : true;
+  });
+  return [...dbProjects, ...missingInitials].sort(
+    (a, b) => (a.display_order ?? 999) - (b.display_order ?? 999),
+  );
+}
 
 /**
  * Fetch all published projects for public display.
- * Reads from Supabase if table exists and returns data;
- * falls back to INITIAL_PORTFOLIO_PROJECTS if table is empty or unmigrated.
+ * Reads from Supabase if table exists and merges any missing INITIAL_PORTFOLIO_PROJECTS
+ * entries by unique slug so new curated records remain visible even before DB seeding.
  */
 export async function fetchPublishedProjects(): Promise<PortfolioProject[]> {
   try {
@@ -1165,14 +1889,15 @@ export async function fetchPublishedProjects(): Promise<PortfolioProject[]> {
 
     if (error || !data || data.length === 0) {
       return INITIAL_PORTFOLIO_PROJECTS.filter((p) => p.is_published).sort(
-        (a, b) => a.display_order - b.display_order,
+        (a, b) => (a.display_order ?? 999) - (b.display_order ?? 999),
       );
     }
 
-    return (data as unknown[]).map(formatDbProject);
+    const dbProjects = (data as unknown[]).map(formatDbProject);
+    return mergeWithInitialProjects(dbProjects, true);
   } catch {
     return INITIAL_PORTFOLIO_PROJECTS.filter((p) => p.is_published).sort(
-      (a, b) => a.display_order - b.display_order,
+      (a, b) => (a.display_order ?? 999) - (b.display_order ?? 999),
     );
   }
 }
@@ -1240,13 +1965,79 @@ export async function fetchAllProjectsAdmin(): Promise<PortfolioProject[]> {
       .order("created_at", { ascending: false });
 
     if (error || !data || data.length === 0) {
-      return INITIAL_PORTFOLIO_PROJECTS.slice().sort((a, b) => a.display_order - b.display_order);
+      return INITIAL_PORTFOLIO_PROJECTS.slice().sort(
+        (a, b) => (a.display_order ?? 999) - (b.display_order ?? 999),
+      );
     }
 
-    return (data as unknown[]).map(formatDbProject);
+    const dbProjects = (data as unknown[]).map(formatDbProject);
+    return mergeWithInitialProjects(dbProjects, false);
   } catch {
-    return INITIAL_PORTFOLIO_PROJECTS.slice().sort((a, b) => a.display_order - b.display_order);
+    return INITIAL_PORTFOLIO_PROJECTS.slice().sort(
+      (a, b) => (a.display_order ?? 999) - (b.display_order ?? 999),
+    );
   }
+}
+
+/**
+ * Idempotently seed any missing INITIAL_PORTFOLIO_PROJECTS records into Supabase
+ * keyed by unique project slug (never creates duplicates).
+ */
+export async function seedMissingInitialProjects(): Promise<{ inserted: number; skipped: number }> {
+  const { data: existing, error: fetchError } = await supabase
+    .from("portfolio_projects")
+    .select("slug");
+  if (fetchError) {
+    throw new Error(fetchError.message || "Failed to query existing project slugs");
+  }
+
+  const existingSlugs = new Set(
+    (existing ?? []).map((row) => String((row as { slug: string }).slug).toLowerCase()),
+  );
+  const missing = INITIAL_PORTFOLIO_PROJECTS.filter(
+    (p) => !existingSlugs.has(p.slug.toLowerCase()),
+  );
+
+  if (missing.length === 0) {
+    return { inserted: 0, skipped: INITIAL_PORTFOLIO_PROJECTS.length };
+  }
+
+  let inserted = 0;
+  for (const project of missing) {
+    await createProject({
+      title: project.title,
+      slug: project.slug,
+      category: project.category,
+      status: project.status,
+      short_description: project.short_description,
+      overview: project.overview,
+      problem_solved: project.problem_solved,
+      objectives: project.objectives,
+      solution: project.solution,
+      technologies: project.technologies,
+      key_features: project.key_features,
+      architecture_description: project.architecture_description,
+      architecture_data: project.architecture_data,
+      implementation_details: project.implementation_details,
+      cicd_details: project.cicd_details,
+      security_details: project.security_details,
+      challenges: project.challenges,
+      results: project.results,
+      repository_url: project.repository_url,
+      live_demo_url: project.live_demo_url,
+      cover_image_url: project.cover_image_url,
+      screenshots: project.screenshots,
+      deployment_environment: project.deployment_environment,
+      started_at: project.started_at,
+      updated_at_date: project.updated_at_date,
+      is_featured: project.is_featured,
+      is_published: project.is_published,
+      display_order: project.display_order,
+    });
+    inserted++;
+  }
+
+  return { inserted, skipped: INITIAL_PORTFOLIO_PROJECTS.length - inserted };
 }
 
 /**

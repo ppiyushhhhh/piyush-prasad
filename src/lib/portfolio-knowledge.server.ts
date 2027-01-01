@@ -36,6 +36,7 @@ import {
   EDUCATION_DATA,
   calculateExperienceDuration,
 } from "@/data/portfolio-data";
+import { INITIAL_PORTFOLIO_PROJECTS } from "@/lib/portfolio-projects";
 
 export interface ServerCredlyBadge {
   id: string;
@@ -343,6 +344,19 @@ ${proj.repo ? `- GitHub Repository: ${proj.repo.href}` : ""}`.trim();
     return `${idx + 1}. ${c.name} — ${c.issuer}${verify}`;
   }).join("\n");
 
+  const awsLabsSection = INITIAL_PORTFOLIO_PROJECTS.filter(
+    (p) => p.category === "AWS Hands-on Lab" && p.is_published,
+  )
+    .map(
+      (lab) => `## ${lab.title} (${lab.status})
+- Category: Guided AWS Training Lab (NOT commercial production client work)
+- Link: [View Case Study](/projects/${lab.slug})
+- Summary: ${lab.short_description}
+- Services Explored: ${lab.technologies.join(", ")}
+- Outcome & Accuracy Note: ${lab.results ?? lab.overview}`,
+    )
+    .join("\n\n");
+
   // Compile full dynamic knowledge base
   const knowledgeText = `
 # PERSONAL PROFILE & CONTACT
@@ -369,6 +383,10 @@ ${experienceSection}
 
 # FEATURED PROJECTS
 ${projectsSection}
+
+# AWS HANDS-ON LABS (GUIDED TRAINING LABS)
+Always clearly distinguish guided AWS training labs from Piyush's production work and personal projects. For the Amazon SageMaker lab, explicitly note that final endpoint deployment and inference validation are unconfirmed (Lab Exploration). Provide clickable markdown links to /projects/<slug> when discussing these labs.
+${awsLabsSection}
 
 # TECHNICAL SKILLS & COMPETENCIES
 ### Core Priority Technologies:

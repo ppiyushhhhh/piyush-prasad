@@ -324,100 +324,177 @@ export const PROJECT_ENGINEERING_DETAILS: Record<string, ProjectEngineeringDetai
       { title: "AWS Cloud Infrastructure Guide", to: "/blog/aws-cloud-infrastructure-guide" },
     ],
   },
+  "aws-serverless-shipment-tracking": {
+    implementationStages: [
+      {
+        step: "01",
+        title: "API & DynamoDB Lookup Investigation",
+        description:
+          "Reviewed API Gateway, Lambda environment variables, and DynamoDB GetItem/Query/Scan and Global Secondary Index access patterns.",
+        technology: "API Gateway · Lambda · DynamoDB",
+        status: "Completed",
+      },
+      {
+        step: "02",
+        title: "EventBridge & SQS Routing Review",
+        description:
+          "Investigated Kinesis Data Streams ingestion, EventBridge event rules, and SQS consumer triggers for delivery exception workflows.",
+        technology: "Kinesis · EventBridge · SQS",
+        status: "Completed",
+      },
+      {
+        step: "03",
+        title: "Step Functions, SNS & S3 Archival",
+        description:
+          "Validated Step Functions workflow activity, SNS notification integration, and IAM permissions affecting S3 event archival.",
+        technology: "Step Functions · SNS · S3 · IAM",
+        status: "Completed",
+      },
+      {
+        step: "04",
+        title: "Bedrock ETA & Parameter Store Review",
+        description:
+          "Explored AI-generated shipment ETA narratives via Amazon Bedrock and model configuration stored in SSM Parameter Store.",
+        technology: "Amazon Bedrock · Parameter Store · CloudWatch",
+        status: "Completed",
+      },
+    ],
+    incidentRecords: [
+      {
+        title: "Serverless Configuration & Event Integration Investigation",
+        component: "Lambda / DynamoDB / SQS / IAM",
+        symptoms:
+          "Shipment lookup, S3 event archival, exception workflow triggers, and ETA generation dependencies exhibited configuration errors.",
+        investigation:
+          "Inspected CloudWatch Logs, X-Ray traces, Lambda environment variables, DynamoDB GSI access patterns, and IAM execution policies.",
+        rootCause:
+          "Misconfigured Lambda environment variables, DynamoDB query/index access patterns, SQS/Step Functions exception routing, and S3 IAM permissions.",
+        resolution:
+          "Investigated and restored service configuration and integration paths across the training lab workflows.",
+        verification: "Validated workflow activity through lab testing and CloudWatch monitoring.",
+        prevention: "Standardize Parameter Store config keys and least-privilege IAM policies.",
+        lessonsLearned:
+          "Distributed serverless workflows require verifying IAM, event schemas, and environment configuration at each service boundary.",
+      },
+    ],
+    relatedArticles: [
+      { title: "AWS Cloud Infrastructure Guide", to: "/blog/aws-cloud-infrastructure-guide" },
+    ],
+  },
+  "aws-multi-tier-service-desk": {
+    implementationStages: [
+      {
+        step: "01",
+        title: "Infrastructure Discovery",
+        description:
+          "Reviewed AWS CloudFormation outputs and identified resources supporting the multi-tier service desk application.",
+        technology: "AWS CloudFormation",
+        status: "Completed",
+      },
+      {
+        step: "02",
+        title: "Application Validation",
+        description:
+          "Accessed the Amazon CloudFront endpoint and investigated Application Load Balancer routing and application behavior.",
+        technology: "CloudFront · ALB",
+        status: "Completed",
+      },
+      {
+        step: "03",
+        title: "Compute Investigation",
+        description:
+          "Reviewed Amazon ECS clusters, running tasks, and frontend/backend service status.",
+        technology: "Amazon ECS",
+        status: "Completed",
+      },
+      {
+        step: "04",
+        title: "API Investigation",
+        description:
+          "Inspected API Gateway and Lambda API proxy integrations and tested backend application endpoints.",
+        technology: "API Gateway · Lambda",
+        status: "Completed",
+      },
+      {
+        step: "05",
+        title: "Database Investigation",
+        description:
+          "Reviewed Amazon RDS for MySQL configuration, VPC security group rules, and SQL query results.",
+        technology: "Amazon RDS · MySQL · VPC",
+        status: "Completed",
+      },
+      {
+        step: "06",
+        title: "Operational Validation",
+        description:
+          "Reviewed CloudWatch logs, SNS alerting resources, and S3 access logs to confirm investigated component behavior.",
+        technology: "CloudWatch · SNS · S3",
+        status: "Completed",
+      },
+    ],
+    relatedArticles: [
+      { title: "AWS Cloud Infrastructure Guide", to: "/blog/aws-cloud-infrastructure-guide" },
+    ],
+  },
+  "aws-sagemaker-mlops-pipeline": {
+    implementationStages: [
+      {
+        step: "01",
+        title: "Dataset Preparation",
+        description: "Reviewed the training dataset and associated Amazon S3 storage layout.",
+        technology: "Amazon S3",
+        status: "Completed",
+      },
+      {
+        step: "02",
+        title: "Data Processing",
+        description:
+          "Worked with SageMaker Processing and Scikit-learn container storage configuration.",
+        technology: "SageMaker Processing · Scikit-learn",
+        status: "Completed",
+      },
+      {
+        step: "03",
+        title: "Model Training",
+        description:
+          "Investigated model fine-tuning using Hugging Face and PyTorch training containers.",
+        technology: "SageMaker Training · Hugging Face · PyTorch",
+        status: "Completed",
+      },
+      {
+        step: "04",
+        title: "Model Registration",
+        description: "Reviewed model artifacts and SageMaker Model Registry workflows.",
+        technology: "SageMaker Model Registry",
+        status: "Completed",
+      },
+      {
+        step: "05",
+        title: "Inference Configuration",
+        description:
+          "Investigated ECR inference images, endpoint configuration validation errors, and hosting options.",
+        technology: "Amazon ECR · SageMaker Endpoints",
+        status: "In Progress",
+      },
+      {
+        step: "06",
+        title: "Data Capture",
+        description:
+          "Reviewed S3 data capture configuration for inference monitoring (endpoint deployment unconfirmed).",
+        technology: "Amazon S3 · CloudWatch",
+        status: "In Progress",
+      },
+    ],
+    relatedArticles: [
+      { title: "AWS Cloud Infrastructure Guide", to: "/blog/aws-cloud-infrastructure-guide" },
+    ],
+  },
 };
 
 /**
- * Unverified AWS Hands-on Lab templates kept strictly as unpublished drafts (is_published: false)
- * so they remain out of public views until verified evidence and lab screenshots are supplied.
+ * Unverified AWS Hands-on Lab template kept strictly as an unpublished draft (is_published: false).
  */
 export const DRAFT_AWS_LABS: PortfolioProject[] = [
-  {
-    id: "draft-aws-serverless-shipment",
-    title: "Serverless Shipment Tracking & Event-Driven Architecture",
-    slug: "aws-serverless-shipment-tracking",
-    category: "AWS Hands-on Lab",
-    status: "In Progress",
-    short_description:
-      "Investigated and improved a serverless shipment-tracking application using AWS event-driven services, asynchronous communication, workflow orchestration, and operational troubleshooting.",
-    overview:
-      "Guided AWS lab exploring event-driven shipment tracking with API Gateway, Lambda, DynamoDB, EventBridge, SQS, Step Functions, SNS, Cognito, Kinesis Data Streams, S3, CloudWatch, X-Ray, Systems Manager Parameter Store, and Bedrock ETA narratives.",
-    technologies: [
-      "AWS Lambda",
-      "Amazon API Gateway",
-      "Amazon DynamoDB",
-      "Amazon EventBridge",
-      "Amazon SQS",
-      "AWS Step Functions",
-      "Amazon SNS",
-      "Amazon Cognito",
-      "Amazon S3",
-      "Amazon CloudWatch",
-      "AWS X-Ray",
-      "Amazon Bedrock",
-    ],
-    key_features: ["Draft — awaiting verified lab evidence before public publishing"],
-    screenshots: [],
-    is_featured: false,
-    is_published: false,
-    display_order: 101,
-    created_at: "2027-01-01T00:00:00Z",
-    updated_at: "2027-01-01T00:00:00Z",
-  },
-  {
-    id: "draft-aws-service-desk",
-    title: "Multi-Tier Service Desk Application on AWS",
-    slug: "aws-multi-tier-service-desk",
-    category: "AWS Hands-on Lab",
-    status: "In Progress",
-    short_description:
-      "Investigated and validated a multi-tier service desk application hosted on AWS, including CloudFront delivery, load balancing, ECS containers, and RDS MySQL connectivity.",
-    overview:
-      "Guided AWS lab covering CloudFront, Application Load Balancer, Amazon ECS, API Gateway, Lambda, RDS for MySQL, VPC, Security Groups, S3, CloudWatch, and SNS.",
-    technologies: [
-      "Amazon CloudFront",
-      "Application Load Balancer",
-      "Amazon ECS",
-      "Amazon API Gateway",
-      "AWS Lambda",
-      "Amazon RDS",
-      "Amazon VPC",
-      "Amazon CloudWatch",
-      "Amazon SNS",
-    ],
-    key_features: ["Draft — awaiting verified lab evidence before public publishing"],
-    screenshots: [],
-    is_featured: false,
-    is_published: false,
-    display_order: 102,
-    created_at: "2027-01-01T00:00:00Z",
-    updated_at: "2027-01-01T00:00:00Z",
-  },
-  {
-    id: "draft-aws-mlops-sagemaker",
-    title: "Machine Learning Operations with Amazon SageMaker",
-    slug: "aws-mlops-sagemaker",
-    category: "AWS Hands-on Lab",
-    status: "In Progress",
-    short_description:
-      "Explored an end-to-end machine learning workflow using Amazon SageMaker, including data preprocessing, training, model registration, and inference endpoint configuration.",
-    overview:
-      "Guided AWS MLOps lab exploring SageMaker Processing, Training, Model Registry, Endpoints, S3, ECR, IAM, and CloudWatch.",
-    technologies: [
-      "Amazon SageMaker",
-      "Amazon S3",
-      "Amazon ECR",
-      "AWS IAM",
-      "Amazon CloudWatch",
-      "Python",
-    ],
-    key_features: ["Draft — awaiting verified lab evidence before public publishing"],
-    screenshots: [],
-    is_featured: false,
-    is_published: false,
-    display_order: 103,
-    created_at: "2027-01-01T00:00:00Z",
-    updated_at: "2027-01-01T00:00:00Z",
-  },
   {
     id: "draft-aws-incident-response",
     title: "AWS Incident Response & Root Cause Investigation",

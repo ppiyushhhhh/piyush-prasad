@@ -79,6 +79,24 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://www.piyushprasad.in/projects/aws-serverless-shipment-tracking</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.piyushprasad.in/projects/aws-multi-tier-service-desk</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://www.piyushprasad.in/projects/aws-sagemaker-mlops-pipeline</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://www.piyushprasad.in/architecture</loc>
     <lastmod>2027-01-01</lastmod>
     <changefreq>weekly</changefreq>
