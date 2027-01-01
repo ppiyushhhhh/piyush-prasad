@@ -5,7 +5,60 @@ import { GITHUB } from "@/lib/site";
 type DbProjectInsert = Database["public"]["Tables"]["portfolio_projects"]["Insert"];
 type DbProjectUpdate = Database["public"]["Tables"]["portfolio_projects"]["Update"];
 
-export type ProjectStatus = "Production" | "UAT" | "Personal Project" | "Development" | "Archived";
+export type ProjectStatus =
+  "Production" | "UAT" | "Personal Project" | "In Progress" | "Development" | "Archived";
+
+export interface IncidentRecord {
+  title: string;
+  component: string;
+  symptoms: string;
+  investigation: string;
+  rootCause: string;
+  resolution: string;
+  verification: string;
+  prevention: string;
+  lessonsLearned: string;
+}
+
+export interface CostProfile {
+  provider: string;
+  region: string;
+  compute: string;
+  storage?: string;
+  database?: string;
+  networking?: string;
+  monitoring?: string;
+  estimatedMonthly?: string;
+  currency?: "INR" | "USD";
+  estimationNote?: string;
+  optimizations: string[];
+}
+
+export interface PipelineStage {
+  stage: string;
+  tool: string;
+  purpose: string;
+  output: string;
+  verification: string;
+}
+
+export interface ImplementationStage {
+  step: string;
+  title: string;
+  description: string;
+  technology: string;
+  status: "Completed" | "In Progress";
+  outcome?: string;
+}
+
+export interface ArchitectureDecision {
+  title: string;
+  requirement: string;
+  selected: string;
+  alternatives: string[];
+  rationale: string;
+  tradeoffs: string;
+}
 
 export interface ArchitectureComponent {
   id: string;
@@ -105,6 +158,7 @@ export interface PortfolioProjectInput {
 
 export const PROJECT_CATEGORIES = [
   "AWS & Cloud Infrastructure",
+  "AWS Hands-on Lab",
   "CI/CD & Automation",
   "DevSecOps & Security",
   "Docker & Monitoring",
@@ -116,6 +170,7 @@ export const PROJECT_STATUSES: ProjectStatus[] = [
   "Production",
   "UAT",
   "Personal Project",
+  "In Progress",
   "Development",
   "Archived",
 ];
@@ -144,6 +199,13 @@ export const STATUS_STYLES: Record<
     text: "text-accent dark:text-accent",
     border: "border-accent/30 dark:border-accent/40",
     dot: "bg-accent",
+  },
+  "In Progress": {
+    label: "In Progress",
+    bg: "bg-amber-50 dark:bg-amber-950/40",
+    text: "text-amber-700 dark:text-amber-300",
+    border: "border-amber-200 dark:border-amber-800",
+    dot: "bg-amber-500",
   },
   Development: {
     label: "Development",

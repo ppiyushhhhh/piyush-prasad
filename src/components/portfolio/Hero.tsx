@@ -195,6 +195,28 @@ export function Hero() {
                     I enjoy understanding how applications move from source code to reliable running
                     systems and how automation can simplify everyday infrastructure operations.
                   </p>
+                  <div className="pt-2 border-t border-border/70">
+                    <div className="mono text-[11px] font-bold uppercase tracking-widest text-accent mb-2">
+                      Currently Exploring
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {[
+                        "Kubernetes & Amazon EKS",
+                        "Terraform modules & remote state",
+                        "AWS serverless architecture",
+                        "AWS MLOps & Amazon SageMaker",
+                        "Cloud cost optimization",
+                        "Advanced monitoring & observability",
+                      ].map((topic) => (
+                        <span
+                          key={topic}
+                          className="mono rounded-md border border-border bg-surface-muted px-2.5 py-1 text-xs font-medium text-text/90"
+                        >
+                          {topic}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
                 </div>
               )}
             </div>

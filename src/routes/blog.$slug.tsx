@@ -43,13 +43,17 @@ export const Route = createFileRoute("/blog/$slug")({
 
     if (slug === "dns-explained") {
       title = "DNS Explained: How Domain Names Connect to Websites — Piyush Prasad";
-      desc = "Understand DNS, records, domain resolution, and how domain names connect to web hosting in simple terms.";
+      desc =
+        "Understand DNS, records, domain resolution, and how domain names connect to web hosting in simple terms.";
     } else if (slug === "aws-cloud-infrastructure-guide") {
-      title = "AWS Explained: How EC2, S3, RDS, VPC and Load Balancers Work Together — Piyush Prasad";
-      desc = "Beginner guide to AWS cloud computing: how EC2, S3, RDS, VPC, and load balancers collaborate to host applications.";
+      title =
+        "AWS Explained: How EC2, S3, RDS, VPC and Load Balancers Work Together — Piyush Prasad";
+      desc =
+        "Beginner guide to AWS cloud computing: how EC2, S3, RDS, VPC, and load balancers collaborate to host applications.";
     } else if (slug === "linux-server-administration") {
       title = "Linux Server Basics: How to Manage and Host a Website — Piyush Prasad";
-      desc = "Beginner tutorial for Ubuntu servers: SSH access, essential terminal commands, Nginx web hosting, and SSL certificates.";
+      desc =
+        "Beginner tutorial for Ubuntu servers: SSH access, essential terminal commands, Nginx web hosting, and SSL certificates.";
     }
 
     return {
@@ -294,11 +298,7 @@ function BlogArticlePage() {
             {/* Author Byline */}
             <div className="mt-6 flex items-center gap-3 pt-6 border-t border-border">
               <div className="flex h-10 items-center justify-center rounded-sm border border-border bg-surface px-2.5 shadow-2xs">
-                <img
-                  src={brandLogo}
-                  alt="Piyush Prasad"
-                  className="h-5 w-auto object-contain"
-                />
+                <img src={brandLogo} alt="Piyush Prasad" className="h-5 w-auto object-contain" />
               </div>
               <div>
                 <div className="text-xs font-bold text-text">{post.author}</div>
@@ -383,11 +383,14 @@ function BlogArticlePage() {
                     </div>
                     <div>
                       <div className="text-xs font-bold text-text">Piyush Prasad</div>
-                      <div className="mono text-[10px] text-accent">Cloud &amp; DevOps Engineer</div>
+                      <div className="mono text-[10px] text-accent">
+                        Cloud &amp; DevOps Engineer
+                      </div>
                     </div>
                   </div>
                   <p className="text-xs text-text-muted leading-relaxed">
-                    Building resilient cloud architectures, CI/CD automation, and practical engineering guides for developers.
+                    Building resilient cloud architectures, CI/CD automation, and practical
+                    engineering guides for developers.
                   </p>
                   <a
                     href="/#contact"
@@ -396,6 +399,38 @@ function BlogArticlePage() {
                     <span>Get in touch</span>
                     <ArrowRight className="h-3 w-3" />
                   </a>
+                </div>
+
+                {/* Related Engineering Projects */}
+                <div className="border border-border bg-surface p-4 space-y-2.5 shadow-2xs">
+                  <div className="mono text-[10px] font-bold uppercase tracking-widest text-accent">
+                    Related Case Studies
+                  </div>
+                  <div className="flex flex-col gap-1.5 text-xs">
+                    <Link
+                      to="/projects/$slug"
+                      params={{ slug: "kamlesh-prasad" }}
+                      className="font-medium text-text hover:text-accent hover:underline"
+                    >
+                      Kamlesh Prasad Production Portfolio →
+                    </Link>
+                    <Link
+                      to="/projects/$slug"
+                      params={{ slug: "onixmall" }}
+                      className="font-medium text-text hover:text-accent hover:underline"
+                    >
+                      OnixMall Cloud &amp; Observability Stack →
+                    </Link>
+                    {slug === "aws-cloud-infrastructure-guide" && (
+                      <Link
+                        to="/projects/$slug"
+                        params={{ slug: "aws-infra-templates" }}
+                        className="font-medium text-text hover:text-accent hover:underline"
+                      >
+                        AWS Infrastructure-as-Code Templates →
+                      </Link>
+                    )}
+                  </div>
                 </div>
 
                 {/* Return to Blog */}
@@ -463,13 +498,18 @@ function DnsExplainedContent() {
           1. What is it?
         </h2>
         <p>
-          <strong>DNS</strong> stands for <strong>Domain Name System</strong>. In simple terms, it is the phonebook of the entire internet.
+          <strong>DNS</strong> stands for <strong>Domain Name System</strong>. In simple terms, it
+          is the phonebook of the entire internet.
         </p>
         <p>
-          Every computer, server, and phone connected to the internet has a unique numerical address called an <strong>IP address</strong> (such as <code>76.76.21.21</code>). Computers need these numbers to route data to the right place.
+          Every computer, server, and phone connected to the internet has a unique numerical address
+          called an <strong>IP address</strong> (such as <code>76.76.21.21</code>). Computers need
+          these numbers to route data to the right place.
         </p>
         <p>
-          However, humans find words much easier to remember than long strings of random numbers. DNS bridges this gap: it translates human-friendly names like <code>piyushprasad.in</code> into computer-friendly IP addresses.
+          However, humans find words much easier to remember than long strings of random numbers.
+          DNS bridges this gap: it translates human-friendly names like <code>piyushprasad.in</code>{" "}
+          into computer-friendly IP addresses.
         </p>
       </section>
 
@@ -479,13 +519,17 @@ function DnsExplainedContent() {
           2. Why do we need it?
         </h2>
         <p>
-          Imagine if you had to memorize 10-digit phone numbers for every single friend, store, and website you visit every day. You would quickly run out of memory!
+          Imagine if you had to memorize 10-digit phone numbers for every single friend, store, and
+          website you visit every day. You would quickly run out of memory!
         </p>
         <p>
-          DNS allows website owners to change their hosting providers or move to different servers at any time. Even if your server moves to a new IP address, visitors continue typing the exact same domain name seamlessly.
+          DNS allows website owners to change their hosting providers or move to different servers
+          at any time. Even if your server moves to a new IP address, visitors continue typing the
+          exact same domain name seamlessly.
         </p>
         <Callout type="note" title="Core Purpose">
-          DNS solves one major problem: it lets humans browse the internet using friendly names while computers communicate using precise numerical addresses.
+          DNS solves one major problem: it lets humans browse the internet using friendly names
+          while computers communicate using precise numerical addresses.
         </Callout>
       </section>
 
@@ -495,10 +539,12 @@ function DnsExplainedContent() {
           3. How does it work?
         </h2>
         <p>
-          When you enter <code>piyushprasad.in</code> in your browser and press Enter, your computer needs to discover where the website lives.
+          When you enter <code>piyushprasad.in</code> in your browser and press Enter, your computer
+          needs to discover where the website lives.
         </p>
         <p>
-          It is essential to understand that loading a website consists of two completely separate stages:
+          It is essential to understand that loading a website consists of two completely separate
+          stages:
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 my-4">
           <div className="border border-sky-500/30 bg-sky-500/5 p-4 rounded-xs">
@@ -506,7 +552,9 @@ function DnsExplainedContent() {
               Stage 1: DNS Resolution
             </span>
             <p className="text-xs text-text">
-              Your browser asks DNS: <em>&ldquo;What is the IP address for piyushprasad.in?&rdquo;</em> DNS responds with <code>76.76.21.21</code>.
+              Your browser asks DNS:{" "}
+              <em>&ldquo;What is the IP address for piyushprasad.in?&rdquo;</em> DNS responds with{" "}
+              <code>76.76.21.21</code>.
             </p>
           </div>
           <div className="border border-emerald-500/30 bg-emerald-500/5 p-4 rounded-xs">
@@ -514,7 +562,8 @@ function DnsExplainedContent() {
               Stage 2: Web Request (HTTPS)
             </span>
             <p className="text-xs text-text">
-              Now that the browser has the address, it connects directly to the server at <code>76.76.21.21</code> and downloads the website files.
+              Now that the browser has the address, it connects directly to the server at{" "}
+              <code>76.76.21.21</code> and downloads the website files.
             </p>
           </div>
         </div>
@@ -525,15 +574,16 @@ function DnsExplainedContent() {
         <h2 className="text-xl sm:text-2xl font-bold text-text border-b border-border pb-2">
           4. Real-World Example: piyushprasad.in
         </h2>
-        <p>
-          Let&apos;s see how this portfolio website is set up in real life:
-        </p>
+        <p>Let&apos;s see how this portfolio website is set up in real life:</p>
         <ul className="list-disc pl-6 space-y-1 text-xs sm:text-sm">
           <li>
-            <strong>Root Domain (@):</strong> <code>piyushprasad.in</code> is connected to the hosting server IP using an <strong>A Record</strong>.
+            <strong>Root Domain (@):</strong> <code>piyushprasad.in</code> is connected to the
+            hosting server IP using an <strong>A Record</strong>.
           </li>
           <li>
-            <strong>Subdomain (www):</strong> <code>www.piyushprasad.in</code> is pointed to the primary domain using a <strong>CNAME Record</strong> so both addresses open the exact same portfolio.
+            <strong>Subdomain (www):</strong> <code>www.piyushprasad.in</code> is pointed to the
+            primary domain using a <strong>CNAME Record</strong> so both addresses open the exact
+            same portfolio.
           </li>
         </ul>
 
@@ -572,7 +622,8 @@ function DnsExplainedContent() {
           5. Try DNS Records
         </h2>
         <p>
-          Try adding, inspecting, and looking up DNS records below on a practice domain before opening a real DNS control panel:
+          Try adding, inspecting, and looking up DNS records below on a practice domain before
+          opening a real DNS control panel:
         </p>
 
         <DnsPlayground />
@@ -584,7 +635,8 @@ function DnsExplainedContent() {
           6. Practical Implementation: DNS Record Types
         </h2>
         <p>
-          When you purchase a domain and open your DNS control panel, you will see a table where you add <strong>records</strong>. Here are the 6 records you need to know:
+          When you purchase a domain and open your DNS control panel, you will see a table where you
+          add <strong>records</strong>. Here are the 6 records you need to know:
         </p>
         <div className="space-y-3 my-4">
           <div className="border border-border bg-surface p-3.5 rounded-xs">
@@ -596,7 +648,9 @@ function DnsExplainedContent() {
             </p>
           </div>
           <div className="border border-border bg-surface p-3.5 rounded-xs">
-            <span className="font-mono font-bold text-accent text-xs">AAAA Record (IPv6 Address)</span>
+            <span className="font-mono font-bold text-accent text-xs">
+              AAAA Record (IPv6 Address)
+            </span>
             <p className="text-xs text-text-muted mt-1">
               Connects a domain to a modern <strong>IPv6 address</strong>.
               <br />
@@ -604,7 +658,9 @@ function DnsExplainedContent() {
             </p>
           </div>
           <div className="border border-border bg-surface p-3.5 rounded-xs">
-            <span className="font-mono font-bold text-accent text-xs">CNAME Record (Canonical Name)</span>
+            <span className="font-mono font-bold text-accent text-xs">
+              CNAME Record (Canonical Name)
+            </span>
             <p className="text-xs text-text-muted mt-1">
               Points one domain name to another domain name instead of a number.
               <br />
@@ -612,7 +668,9 @@ function DnsExplainedContent() {
             </p>
           </div>
           <div className="border border-border bg-surface p-3.5 rounded-xs">
-            <span className="font-mono font-bold text-accent text-xs">MX Record (Mail Exchange)</span>
+            <span className="font-mono font-bold text-accent text-xs">
+              MX Record (Mail Exchange)
+            </span>
             <p className="text-xs text-text-muted mt-1">
               Tells email services where to deliver incoming emails sent to your domain.
               <br />
@@ -620,9 +678,12 @@ function DnsExplainedContent() {
             </p>
           </div>
           <div className="border border-border bg-surface p-3.5 rounded-xs">
-            <span className="font-mono font-bold text-accent text-xs">TXT Record (Text Information)</span>
+            <span className="font-mono font-bold text-accent text-xs">
+              TXT Record (Text Information)
+            </span>
             <p className="text-xs text-text-muted mt-1">
-              Stores readable text used to prove domain ownership and prevent email spam (SPF and DKIM).
+              Stores readable text used to prove domain ownership and prevent email spam (SPF and
+              DKIM).
               <br />
               <em>Example:</em> <code>&quot;v=spf1 include:_spf.google.com ~all&quot;</code>
             </p>
@@ -630,7 +691,8 @@ function DnsExplainedContent() {
           <div className="border border-border bg-surface p-3.5 rounded-xs">
             <span className="font-mono font-bold text-accent text-xs">NS Record (Name Server)</span>
             <p className="text-xs text-text-muted mt-1">
-              Identifies which DNS servers manage your records (e.g., Cloudflare, Route 53, or GoDaddy).
+              Identifies which DNS servers manage your records (e.g., Cloudflare, Route 53, or
+              GoDaddy).
               <br />
               <em>Example:</em> <code>ns1.vercel-dns.com</code>
             </p>
@@ -640,10 +702,13 @@ function DnsExplainedContent() {
         {/* Collapsible Technical Details */}
         <TechnicalDetails title="Technical Details: TTL & Diagnostic Tools">
           <p>
-            <strong>TTL (Time To Live):</strong> Specifies how many seconds (e.g. <code>300</code> = 5 minutes) DNS resolvers should cache your record before asking the nameserver again. Setting a low TTL before migrations helps updates appear quickly.
+            <strong>TTL (Time To Live):</strong> Specifies how many seconds (e.g. <code>300</code> =
+            5 minutes) DNS resolvers should cache your record before asking the nameserver again.
+            Setting a low TTL before migrations helps updates appear quickly.
           </p>
           <p>
-            You can verify DNS records directly from your terminal using the <code>nslookup</code> command:
+            You can verify DNS records directly from your terminal using the <code>nslookup</code>{" "}
+            command:
           </p>
           <CodeSnippet
             lang="bash"
@@ -665,19 +730,25 @@ nslookup -type=mx piyushprasad.in`}
           <div className="flex items-start gap-2 border border-rose-500/20 bg-rose-500/5 p-3 rounded-xs">
             <XCircle className="h-4 w-4 text-rose-500 shrink-0 mt-0.5" />
             <div>
-              <strong>Expecting instant updates:</strong> When you change a DNS record, old records stay cached in intermediate resolvers until the TTL expires. Always allow a few minutes for changes to propagate.
+              <strong>Expecting instant updates:</strong> When you change a DNS record, old records
+              stay cached in intermediate resolvers until the TTL expires. Always allow a few
+              minutes for changes to propagate.
             </div>
           </div>
           <div className="flex items-start gap-2 border border-rose-500/20 bg-rose-500/5 p-3 rounded-xs">
             <XCircle className="h-4 w-4 text-rose-500 shrink-0 mt-0.5" />
             <div>
-              <strong>Creating a CNAME on the root domain (@):</strong> DNS standards do not allow a CNAME on root domains if other records (like MX) exist. Use an A record or an ALIAS record instead.
+              <strong>Creating a CNAME on the root domain (@):</strong> DNS standards do not allow a
+              CNAME on root domains if other records (like MX) exist. Use an A record or an ALIAS
+              record instead.
             </div>
           </div>
           <div className="flex items-start gap-2 border border-rose-500/20 bg-rose-500/5 p-3 rounded-xs">
             <XCircle className="h-4 w-4 text-rose-500 shrink-0 mt-0.5" />
             <div>
-              <strong>Typos in the target IP address:</strong> Even a single wrong digit in an A record will prevent visitors from reaching your website. Always double-check with your hosting provider.
+              <strong>Typos in the target IP address:</strong> Even a single wrong digit in an A
+              record will prevent visitors from reaching your website. Always double-check with your
+              hosting provider.
             </div>
           </div>
         </div>
@@ -695,15 +766,22 @@ nslookup -type=mx piyushprasad.in`}
           </div>
           <div className="flex items-center gap-2">
             <CheckCircle2 className="h-4 w-4 text-accent shrink-0" />
-            <span>DNS resolution (finding the address) is separate from loading the web files.</span>
+            <span>
+              DNS resolution (finding the address) is separate from loading the web files.
+            </span>
           </div>
           <div className="flex items-center gap-2">
             <CheckCircle2 className="h-4 w-4 text-accent shrink-0" />
-            <span>Use <strong>A records</strong> for IP addresses and <strong>CNAME records</strong> for aliases like <code>www</code>.</span>
+            <span>
+              Use <strong>A records</strong> for IP addresses and <strong>CNAME records</strong> for
+              aliases like <code>www</code>.
+            </span>
           </div>
           <div className="flex items-center gap-2">
             <CheckCircle2 className="h-4 w-4 text-accent shrink-0" />
-            <span>Keep your TTL reasonable (e.g. 300 seconds) so updates take effect smoothly.</span>
+            <span>
+              Keep your TTL reasonable (e.g. 300 seconds) so updates take effect smoothly.
+            </span>
           </div>
         </div>
       </section>
@@ -724,13 +802,18 @@ function AwsCloudInfraContent() {
           1. What is it?
         </h2>
         <p>
-          <strong>Amazon Web Services (AWS)</strong> is the world&apos;s leading cloud computing platform.
+          <strong>Amazon Web Services (AWS)</strong> is the world&apos;s leading cloud computing
+          platform.
         </p>
         <p>
-          In traditional computing, if you wanted to launch a website or business application, you had to buy expensive physical computer servers, set them up in an air-conditioned room, connect cables, and pay for 24/7 electricity.
+          In traditional computing, if you wanted to launch a website or business application, you
+          had to buy expensive physical computer servers, set them up in an air-conditioned room,
+          connect cables, and pay for 24/7 electricity.
         </p>
         <p>
-          With AWS, you rent computing power, storage, and databases over the internet on demand. You can launch a high-powered virtual server in 30 seconds and delete it when you no longer need it.
+          With AWS, you rent computing power, storage, and databases over the internet on demand.
+          You can launch a high-powered virtual server in 30 seconds and delete it when you no
+          longer need it.
         </p>
       </section>
 
@@ -739,18 +822,19 @@ function AwsCloudInfraContent() {
         <h2 className="text-xl sm:text-2xl font-bold text-text border-b border-border pb-2">
           2. Why do we need it?
         </h2>
-        <p>
-          Cloud computing provides three huge benefits to developers and businesses:
-        </p>
+        <p>Cloud computing provides three huge benefits to developers and businesses:</p>
         <ul className="list-disc pl-6 space-y-1.5 text-xs sm:text-sm">
           <li>
-            <strong>Scalability:</strong> If your website goes viral and gets 100,000 visitors today, AWS can automatically add more servers to handle the traffic.
+            <strong>Scalability:</strong> If your website goes viral and gets 100,000 visitors
+            today, AWS can automatically add more servers to handle the traffic.
           </li>
           <li>
-            <strong>Cost Efficiency:</strong> You only pay for what you use by the second. No expensive upfront hardware purchases.
+            <strong>Cost Efficiency:</strong> You only pay for what you use by the second. No
+            expensive upfront hardware purchases.
           </li>
           <li>
-            <strong>Reliability:</strong> AWS maintains secure data centers globally with redundant power, backup generators, and automatic hardware repairs.
+            <strong>Reliability:</strong> AWS maintains secure data centers globally with redundant
+            power, backup generators, and automatic hardware repairs.
           </li>
         </ul>
       </section>
@@ -761,48 +845,75 @@ function AwsCloudInfraContent() {
           3. How does it work? Core Services Explained
         </h2>
         <p>
-          AWS has hundreds of services, but modern applications are built using five fundamental building blocks:
+          AWS has hundreds of services, but modern applications are built using five fundamental
+          building blocks:
         </p>
 
         <div className="space-y-3 my-4">
           <div className="border border-border bg-surface p-3.5 rounded-xs">
-            <span className="font-mono font-bold text-accent text-xs">1. EC2 (Your Cloud Computer)</span>
+            <span className="font-mono font-bold text-accent text-xs">
+              1. EC2 (Your Cloud Computer)
+            </span>
             <p className="text-xs text-text-muted mt-1">
-              <strong>EC2 (Elastic Compute Cloud)</strong> is a virtual server running in AWS data centers. You choose the operating system (like Ubuntu) and run your web applications, APIs, and backend scripts.
+              <strong>EC2 (Elastic Compute Cloud)</strong> is a virtual server running in AWS data
+              centers. You choose the operating system (like Ubuntu) and run your web applications,
+              APIs, and backend scripts.
             </p>
           </div>
           <div className="border border-border bg-surface p-3.5 rounded-xs">
-            <span className="font-mono font-bold text-accent text-xs">2. S3 (Your Cloud Storage)</span>
+            <span className="font-mono font-bold text-accent text-xs">
+              2. S3 (Your Cloud Storage)
+            </span>
             <p className="text-xs text-text-muted mt-1">
-              <strong>S3 (Simple Storage Service)</strong> is practically unlimited file storage. You store images, PDFs, user uploads, and backups in named containers called <em>buckets</em>.
+              <strong>S3 (Simple Storage Service)</strong> is practically unlimited file storage.
+              You store images, PDFs, user uploads, and backups in named containers called{" "}
+              <em>buckets</em>.
             </p>
           </div>
           <div className="border border-border bg-surface p-3.5 rounded-xs">
-            <span className="font-mono font-bold text-accent text-xs">3. RDS (Your Managed Database)</span>
+            <span className="font-mono font-bold text-accent text-xs">
+              3. RDS (Your Managed Database)
+            </span>
             <p className="text-xs text-text-muted mt-1">
-              <strong>RDS (Relational Database Service)</strong> manages databases like PostgreSQL and MySQL. It automatically handles backups, security patches, and hardware maintenance so your user accounts and order data stay safe.
+              <strong>RDS (Relational Database Service)</strong> manages databases like PostgreSQL
+              and MySQL. It automatically handles backups, security patches, and hardware
+              maintenance so your user accounts and order data stay safe.
             </p>
           </div>
           <div className="border border-border bg-surface p-3.5 rounded-xs">
-            <span className="font-mono font-bold text-accent text-xs">4. VPC (Your Private Cloud Network)</span>
+            <span className="font-mono font-bold text-accent text-xs">
+              4. VPC (Your Private Cloud Network)
+            </span>
             <p className="text-xs text-text-muted mt-1">
-              <strong>VPC (Virtual Private Cloud)</strong> is an isolated virtual network dedicated to your account. Think of it like a secure office building:
+              <strong>VPC (Virtual Private Cloud)</strong> is an isolated virtual network dedicated
+              to your account. Think of it like a secure office building:
             </p>
             <ul className="list-disc pl-5 mt-1 text-xs text-text-muted space-y-0.5">
-              <li><strong>Public Subnet (The Front Lobby):</strong> Accessible from the public internet (used for load balancers).</li>
-              <li><strong>Private Subnet (Staff Only):</strong> Shielded away from internet access (where your EC2 servers and RDS databases live safely).</li>
+              <li>
+                <strong>Public Subnet (The Front Lobby):</strong> Accessible from the public
+                internet (used for load balancers).
+              </li>
+              <li>
+                <strong>Private Subnet (Staff Only):</strong> Shielded away from internet access
+                (where your EC2 servers and RDS databases live safely).
+              </li>
             </ul>
           </div>
           <div className="border border-border bg-surface p-3.5 rounded-xs">
-            <span className="font-mono font-bold text-accent text-xs">5. Load Balancer (Traffic Distributor)</span>
+            <span className="font-mono font-bold text-accent text-xs">
+              5. Load Balancer (Traffic Distributor)
+            </span>
             <p className="text-xs text-text-muted mt-1">
-              Distributes incoming visitor requests across multiple EC2 servers so no single server gets overloaded.
+              Distributes incoming visitor requests across multiple EC2 servers so no single server
+              gets overloaded.
             </p>
           </div>
         </div>
 
         <Callout type="note" title="Single-Server Simplicity">
-          A small or personal website does not require a load balancer or multiple servers! A single small EC2 instance running Ubuntu and Nginx can easily handle thousands of visitors each day.
+          A small or personal website does not require a load balancer or multiple servers! A single
+          small EC2 instance running Ubuntu and Nginx can easily handle thousands of visitors each
+          day.
         </Callout>
       </section>
 
@@ -812,14 +923,29 @@ function AwsCloudInfraContent() {
           4. Real-World Example: An Online Store
         </h2>
         <p>
-          Here is how all 5 services collaborate when a customer purchases an item on an online store:
+          Here is how all 5 services collaborate when a customer purchases an item on an online
+          store:
         </p>
         <ol className="list-decimal pl-6 space-y-1.5 text-xs sm:text-sm">
-          <li>The customer opens <code>shop.example.com</code> in their browser.</li>
-          <li>The <strong>Load Balancer</strong> receives the request in the public subnet and forwards it to an active <strong>EC2 Server</strong> in the private subnet.</li>
-          <li>The <strong>EC2 Server</strong> queries the <strong>RDS Database</strong> to fetch customer account and order details.</li>
-          <li>The <strong>EC2 Server</strong> loads product photos stored in an <strong>S3 Bucket</strong>.</li>
-          <li>The final webpage is assembled and sent back to the customer&apos;s phone in milliseconds.</li>
+          <li>
+            The customer opens <code>shop.example.com</code> in their browser.
+          </li>
+          <li>
+            The <strong>Load Balancer</strong> receives the request in the public subnet and
+            forwards it to an active <strong>EC2 Server</strong> in the private subnet.
+          </li>
+          <li>
+            The <strong>EC2 Server</strong> queries the <strong>RDS Database</strong> to fetch
+            customer account and order details.
+          </li>
+          <li>
+            The <strong>EC2 Server</strong> loads product photos stored in an{" "}
+            <strong>S3 Bucket</strong>.
+          </li>
+          <li>
+            The final webpage is assembled and sent back to the customer&apos;s phone in
+            milliseconds.
+          </li>
         </ol>
       </section>
 
@@ -829,7 +955,8 @@ function AwsCloudInfraContent() {
           5. Simple Architecture Diagram
         </h2>
         <p>
-          Press <strong>Play</strong> below to follow a visitor request through the Load Balancer, EC2 virtual server, RDS database, and S3 file storage:
+          Press <strong>Play</strong> below to follow a visitor request through the Load Balancer,
+          EC2 virtual server, RDS database, and S3 file storage:
         </p>
 
         <AwsArchitectureDiagram />
@@ -840,15 +967,16 @@ function AwsCloudInfraContent() {
         <h2 className="text-xl sm:text-2xl font-bold text-text border-b border-border pb-2">
           6. Practical Implementation: Getting Started on AWS
         </h2>
-        <p>
-          To launch your first cloud application on AWS, follow these standard steps:
-        </p>
+        <p>To launch your first cloud application on AWS, follow these standard steps:</p>
         <ol className="list-decimal pl-6 space-y-2 text-xs sm:text-sm">
           <li>
-            <strong>Launch an EC2 Instance:</strong> In the AWS Console, choose Ubuntu 24.04 LTS and select the free-tier eligible <code>t4g.nano</code> or <code>t2.micro</code> instance size.
+            <strong>Launch an EC2 Instance:</strong> In the AWS Console, choose Ubuntu 24.04 LTS and
+            select the free-tier eligible <code>t4g.nano</code> or <code>t2.micro</code> instance
+            size.
           </li>
           <li>
-            <strong>Download your Key Pair (.pem file):</strong> AWS creates a cryptographic key file so you can log into your server securely without needing a password.
+            <strong>Download your Key Pair (.pem file):</strong> AWS creates a cryptographic key
+            file so you can log into your server securely without needing a password.
           </li>
           <li>
             <strong>Connect via SSH:</strong>
@@ -859,17 +987,21 @@ ssh -i ~/.ssh/my-aws-key.pem ubuntu@your-ec2-ip`}
             />
           </li>
           <li>
-            <strong>Create an S3 Bucket:</strong> Create a bucket (e.g. <code>my-portfolio-assets-2026</code>) to upload photos and files.
+            <strong>Create an S3 Bucket:</strong> Create a bucket (e.g.{" "}
+            <code>my-portfolio-assets-2026</code>) to upload photos and files.
           </li>
         </ol>
 
         {/* Collapsible Technical Details */}
         <TechnicalDetails title="Technical Details: Security Groups & IAM Roles">
           <p>
-            <strong>Security Groups:</strong> Act as virtual firewalls for your EC2 instances. Only open port <code>80</code> (HTTP), port <code>443</code> (HTTPS), and port <code>22</code> (SSH from your IP address).
+            <strong>Security Groups:</strong> Act as virtual firewalls for your EC2 instances. Only
+            open port <code>80</code> (HTTP), port <code>443</code> (HTTPS), and port{" "}
+            <code>22</code> (SSH from your IP address).
           </p>
           <p>
-            <strong>IAM Roles:</strong> Always attach an IAM role to your EC2 instance when it needs to access S3. Never hardcode AWS secret access keys inside your code.
+            <strong>IAM Roles:</strong> Always attach an IAM role to your EC2 instance when it needs
+            to access S3. Never hardcode AWS secret access keys inside your code.
           </p>
         </TechnicalDetails>
       </section>
@@ -883,19 +1015,24 @@ ssh -i ~/.ssh/my-aws-key.pem ubuntu@your-ec2-ip`}
           <div className="flex items-start gap-2 border border-rose-500/20 bg-rose-500/5 p-3 rounded-xs">
             <XCircle className="h-4 w-4 text-rose-500 shrink-0 mt-0.5" />
             <div>
-              <strong>Forgetting to terminate test resources:</strong> Load balancers, NAT Gateways, and databases charge by the hour. Stop or terminate learning instances when you finish testing.
+              <strong>Forgetting to terminate test resources:</strong> Load balancers, NAT Gateways,
+              and databases charge by the hour. Stop or terminate learning instances when you finish
+              testing.
             </div>
           </div>
           <div className="flex items-start gap-2 border border-rose-500/20 bg-rose-500/5 p-3 rounded-xs">
             <XCircle className="h-4 w-4 text-rose-500 shrink-0 mt-0.5" />
             <div>
-              <strong>Putting databases in the public subnet:</strong> Databases should never have public IP addresses. Keep RDS inside private subnets and only allow connections from EC2.
+              <strong>Putting databases in the public subnet:</strong> Databases should never have
+              public IP addresses. Keep RDS inside private subnets and only allow connections from
+              EC2.
             </div>
           </div>
           <div className="flex items-start gap-2 border border-rose-500/20 bg-rose-500/5 p-3 rounded-xs">
             <XCircle className="h-4 w-4 text-rose-500 shrink-0 mt-0.5" />
             <div>
-              <strong>Committing AWS credentials to GitHub:</strong> Automated bots scan public repositories for leaked AWS keys. Use IAM roles and environment variables instead.
+              <strong>Committing AWS credentials to GitHub:</strong> Automated bots scan public
+              repositories for leaked AWS keys. Use IAM roles and environment variables instead.
             </div>
           </div>
         </div>
@@ -909,19 +1046,29 @@ ssh -i ~/.ssh/my-aws-key.pem ubuntu@your-ec2-ip`}
         <div className="border border-accent/40 bg-accent/5 p-4 rounded-xs space-y-2 text-xs sm:text-sm">
           <div className="flex items-center gap-2">
             <CheckCircle2 className="h-4 w-4 text-accent shrink-0" />
-            <span><strong>EC2</strong> is your virtual server; <strong>S3</strong> stores files; <strong>RDS</strong> stores database records.</span>
+            <span>
+              <strong>EC2</strong> is your virtual server; <strong>S3</strong> stores files;{" "}
+              <strong>RDS</strong> stores database records.
+            </span>
           </div>
           <div className="flex items-center gap-2">
             <CheckCircle2 className="h-4 w-4 text-accent shrink-0" />
-            <span><strong>VPC</strong> isolates your infrastructure; <strong>Load Balancer</strong> distributes visitor traffic.</span>
+            <span>
+              <strong>VPC</strong> isolates your infrastructure; <strong>Load Balancer</strong>{" "}
+              distributes visitor traffic.
+            </span>
           </div>
           <div className="flex items-center gap-2">
             <CheckCircle2 className="h-4 w-4 text-accent shrink-0" />
-            <span>Keep databases in private subnets shielded from direct public internet access.</span>
+            <span>
+              Keep databases in private subnets shielded from direct public internet access.
+            </span>
           </div>
           <div className="flex items-center gap-2">
             <CheckCircle2 className="h-4 w-4 text-accent shrink-0" />
-            <span>Simple personal websites can start happily with a single affordable EC2 instance!</span>
+            <span>
+              Simple personal websites can start happily with a single affordable EC2 instance!
+            </span>
           </div>
         </div>
       </section>
@@ -942,13 +1089,17 @@ function LinuxAdminContent() {
           1. What is it?
         </h2>
         <p>
-          <strong>Linux</strong> is a free, secure, and open-source operating system that powers over 90% of all cloud web servers and public websites across the world.
+          <strong>Linux</strong> is a free, secure, and open-source operating system that powers
+          over 90% of all cloud web servers and public websites across the world.
         </p>
         <p>
-          Unlike Windows or macOS on your laptop, a Linux server usually does not have a desktop screen, icons, or mouse pointer. It runs in &ldquo;headless&rdquo; mode and is controlled entirely using written text commands in a terminal window.
+          Unlike Windows or macOS on your laptop, a Linux server usually does not have a desktop
+          screen, icons, or mouse pointer. It runs in &ldquo;headless&rdquo; mode and is controlled
+          entirely using written text commands in a terminal window.
         </p>
         <p>
-          <strong>Ubuntu Server</strong> is the most popular Linux distribution for beginners and professionals because it is well-supported, reliable, and straightforward to manage.
+          <strong>Ubuntu Server</strong> is the most popular Linux distribution for beginners and
+          professionals because it is well-supported, reliable, and straightforward to manage.
         </p>
       </section>
 
@@ -958,17 +1109,21 @@ function LinuxAdminContent() {
           2. Why do we need it?
         </h2>
         <p>
-          Web servers need to run continuously 24 hours a day, 365 days a year without crashing, freezing, or requiring random restarts.
+          Web servers need to run continuously 24 hours a day, 365 days a year without crashing,
+          freezing, or requiring random restarts.
         </p>
         <ul className="list-disc pl-6 space-y-1.5 text-xs sm:text-sm">
           <li>
-            <strong>Rock-Solid Stability:</strong> Linux servers can run for years without needing to be rebooted.
+            <strong>Rock-Solid Stability:</strong> Linux servers can run for years without needing
+            to be rebooted.
           </li>
           <li>
-            <strong>Security:</strong> Linux has a strict user permission system that protects system files from unauthorized changes.
+            <strong>Security:</strong> Linux has a strict user permission system that protects
+            system files from unauthorized changes.
           </li>
           <li>
-            <strong>Lightweight:</strong> Because there are no graphics or desktop windows, all CPU and memory power is reserved for serving your website fast.
+            <strong>Lightweight:</strong> Because there are no graphics or desktop windows, all CPU
+            and memory power is reserved for serving your website fast.
           </li>
         </ul>
       </section>
@@ -983,25 +1138,29 @@ function LinuxAdminContent() {
           <div className="border border-border bg-surface p-3.5 rounded-xs">
             <span className="font-mono font-bold text-accent text-xs">SSH (Secure Shell)</span>
             <p className="text-xs text-text-muted mt-1">
-              A secure encrypted connection that lets you log into your remote server from your laptop terminal as if you were sitting right in front of it.
+              A secure encrypted connection that lets you log into your remote server from your
+              laptop terminal as if you were sitting right in front of it.
             </p>
           </div>
           <div className="border border-border bg-surface p-3.5 rounded-xs">
             <span className="font-mono font-bold text-accent text-xs">Nginx (Web Server)</span>
             <p className="text-xs text-text-muted mt-1">
-              High-speed software that listens for incoming website visitors on ports 80 and 443, and serves your website files or passes requests to your backend application.
+              High-speed software that listens for incoming website visitors on ports 80 and 443,
+              and serves your website files or passes requests to your backend application.
             </p>
           </div>
           <div className="border border-border bg-surface p-3.5 rounded-xs">
             <span className="font-mono font-bold text-accent text-xs">UFW (Firewall)</span>
             <p className="text-xs text-text-muted mt-1">
-              The digital security guard on your server that only opens safe ports (like 443 for HTTPS and 22 for SSH) and blocks everything else.
+              The digital security guard on your server that only opens safe ports (like 443 for
+              HTTPS and 22 for SSH) and blocks everything else.
             </p>
           </div>
           <div className="border border-border bg-surface p-3.5 rounded-xs">
             <span className="font-mono font-bold text-accent text-xs">SSL &amp; HTTPS</span>
             <p className="text-xs text-text-muted mt-1">
-              Encrypts all communication between the visitor&apos;s browser and your server so passwords and data cannot be intercepted.
+              Encrypts all communication between the visitor&apos;s browser and your server so
+              passwords and data cannot be intercepted.
             </p>
           </div>
         </div>
@@ -1013,14 +1172,18 @@ function LinuxAdminContent() {
           4. Real-World Example: Deploying a Website
         </h2>
         <p>
-          In modern web engineering, website deployment and live visitor traffic are two separate streams that meet on the Linux server:
+          In modern web engineering, website deployment and live visitor traffic are two separate
+          streams that meet on the Linux server:
         </p>
         <ul className="list-disc pl-6 space-y-1.5 text-xs sm:text-sm">
           <li>
-            <strong>Stream 1 (Deployment):</strong> Developer writes code on laptop → pushes commits to GitHub → Ubuntu server pulls updated code into <code>/var/www/website</code> → Nginx reloads.
+            <strong>Stream 1 (Deployment):</strong> Developer writes code on laptop → pushes commits
+            to GitHub → Ubuntu server pulls updated code into <code>/var/www/website</code> → Nginx
+            reloads.
           </li>
           <li>
-            <strong>Stream 2 (Visitor Traffic):</strong> Visitor enters domain in browser → DNS provides IP → request hits Nginx over HTTPS (port 443) → Nginx delivers the page.
+            <strong>Stream 2 (Visitor Traffic):</strong> Visitor enters domain in browser → DNS
+            provides IP → request hits Nginx over HTTPS (port 443) → Nginx delivers the page.
           </li>
         </ul>
       </section>
@@ -1031,7 +1194,8 @@ function LinuxAdminContent() {
           5. Simple Architecture Diagram
         </h2>
         <p>
-          Press <strong>Play</strong> below to follow both the deployment process and the visitor request process:
+          Press <strong>Play</strong> below to follow both the deployment process and the visitor
+          request process:
         </p>
 
         <LinuxArchitectureDiagram />
@@ -1046,33 +1210,51 @@ function LinuxAdminContent() {
 
         <div className="space-y-4 my-4">
           <div>
-            <span className="mono text-xs font-bold text-text">1. Update the software package lists:</span>
+            <span className="mono text-xs font-bold text-text">
+              1. Update the software package lists:
+            </span>
             <CodeSnippet lang="bash" code="sudo apt update" />
-            <p className="text-xs text-text-muted">Checks Ubuntu servers to see what software updates are available.</p>
+            <p className="text-xs text-text-muted">
+              Checks Ubuntu servers to see what software updates are available.
+            </p>
           </div>
 
           <div>
-            <span className="mono text-xs font-bold text-text">2. Install the Nginx web server:</span>
+            <span className="mono text-xs font-bold text-text">
+              2. Install the Nginx web server:
+            </span>
             <CodeSnippet lang="bash" code="sudo apt install -y nginx" />
-            <p className="text-xs text-text-muted">Installs Nginx so your server can start accepting website visitors.</p>
+            <p className="text-xs text-text-muted">
+              Installs Nginx so your server can start accepting website visitors.
+            </p>
           </div>
 
           <div>
-            <span className="mono text-xs font-bold text-text">3. Verify that Nginx is running:</span>
+            <span className="mono text-xs font-bold text-text">
+              3. Verify that Nginx is running:
+            </span>
             <CodeSnippet lang="bash" code="sudo systemctl status nginx" />
-            <p className="text-xs text-text-muted">Shows whether Nginx is active, running, or has any errors.</p>
+            <p className="text-xs text-text-muted">
+              Shows whether Nginx is active, running, or has any errors.
+            </p>
           </div>
 
           <div>
-            <span className="mono text-xs font-bold text-text">4. Check available hard drive disk space:</span>
+            <span className="mono text-xs font-bold text-text">
+              4. Check available hard drive disk space:
+            </span>
             <CodeSnippet lang="bash" code="df -h" />
-            <p className="text-xs text-text-muted">Displays hard drive usage in human-readable gigabytes (e.g. 15GB free).</p>
+            <p className="text-xs text-text-muted">
+              Displays hard drive usage in human-readable gigabytes (e.g. 15GB free).
+            </p>
           </div>
 
           <div>
             <span className="mono text-xs font-bold text-text">5. Check available RAM memory:</span>
             <CodeSnippet lang="bash" code="free -h" />
-            <p className="text-xs text-text-muted">Displays how much RAM memory your applications are using.</p>
+            <p className="text-xs text-text-muted">
+              Displays how much RAM memory your applications are using.
+            </p>
           </div>
 
           <div>
@@ -1095,7 +1277,8 @@ sudo ufw enable`}
         {/* Collapsible Technical Details */}
         <TechnicalDetails title="Technical Details: Nginx Configuration & Certbot SSL">
           <p>
-            Nginx configuration files live in <code>/etc/nginx/sites-available/</code>. A minimal configuration to serve a static website looks like this:
+            Nginx configuration files live in <code>/etc/nginx/sites-available/</code>. A minimal
+            configuration to serve a static website looks like this:
           </p>
           <CodeSnippet
             lang="nginx"
@@ -1110,9 +1293,7 @@ sudo ufw enable`}
     }
 }`}
           />
-          <p>
-            To enable free automated SSL certificates using Let&apos;s Encrypt:
-          </p>
+          <p>To enable free automated SSL certificates using Let&apos;s Encrypt:</p>
           <CodeSnippet
             lang="bash"
             code={`# Install Certbot and obtain HTTPS certificate
@@ -1131,19 +1312,24 @@ sudo certbot --nginx -d piyushprasad.in -d www.piyushprasad.in`}
           <div className="flex items-start gap-2 border border-rose-500/20 bg-rose-500/5 p-3 rounded-xs">
             <XCircle className="h-4 w-4 text-rose-500 shrink-0 mt-0.5" />
             <div>
-              <strong>Enabling the firewall without allowing SSH:</strong> If you run <code>sudo ufw enable</code> before running <code>sudo ufw allow 22</code>, you will be locked out of your server!
+              <strong>Enabling the firewall without allowing SSH:</strong> If you run{" "}
+              <code>sudo ufw enable</code> before running <code>sudo ufw allow 22</code>, you will
+              be locked out of your server!
             </div>
           </div>
           <div className="flex items-start gap-2 border border-rose-500/20 bg-rose-500/5 p-3 rounded-xs">
             <XCircle className="h-4 w-4 text-rose-500 shrink-0 mt-0.5" />
             <div>
-              <strong>Running daily commands as the root user:</strong> Always log in as a standard user (like <code>ubuntu</code>) and use <code>sudo</code> only when administrator privileges are needed.
+              <strong>Running daily commands as the root user:</strong> Always log in as a standard
+              user (like <code>ubuntu</code>) and use <code>sudo</code> only when administrator
+              privileges are needed.
             </div>
           </div>
           <div className="flex items-start gap-2 border border-rose-500/20 bg-rose-500/5 p-3 rounded-xs">
             <XCircle className="h-4 w-4 text-rose-500 shrink-0 mt-0.5" />
             <div>
-              <strong>Loose permissions on SSH key files:</strong> OpenSSH will reject your key if other users on your laptop can read it. Run <code>chmod 400 ~/.ssh/my-key.pem</code>.
+              <strong>Loose permissions on SSH key files:</strong> OpenSSH will reject your key if
+              other users on your laptop can read it. Run <code>chmod 400 ~/.ssh/my-key.pem</code>.
             </div>
           </div>
         </div>
@@ -1157,19 +1343,29 @@ sudo certbot --nginx -d piyushprasad.in -d www.piyushprasad.in`}
         <div className="border border-accent/40 bg-accent/5 p-4 rounded-xs space-y-2 text-xs sm:text-sm">
           <div className="flex items-center gap-2">
             <CheckCircle2 className="h-4 w-4 text-accent shrink-0" />
-            <span>Linux powers the modern cloud because it is reliable, lightweight, and secure.</span>
+            <span>
+              Linux powers the modern cloud because it is reliable, lightweight, and secure.
+            </span>
           </div>
           <div className="flex items-center gap-2">
             <CheckCircle2 className="h-4 w-4 text-accent shrink-0" />
-            <span>Connect to your server using <strong>SSH</strong> and manage services using clear terminal commands.</span>
+            <span>
+              Connect to your server using <strong>SSH</strong> and manage services using clear
+              terminal commands.
+            </span>
           </div>
           <div className="flex items-center gap-2">
             <CheckCircle2 className="h-4 w-4 text-accent shrink-0" />
-            <span><strong>Nginx</strong> serves your website files and encrypts connections with free SSL certificates.</span>
+            <span>
+              <strong>Nginx</strong> serves your website files and encrypts connections with free
+              SSL certificates.
+            </span>
           </div>
           <div className="flex items-center gap-2">
             <CheckCircle2 className="h-4 w-4 text-accent shrink-0" />
-            <span>Always keep your firewall active with only essential ports (22, 80, 443) open.</span>
+            <span>
+              Always keep your firewall active with only essential ports (22, 80, 443) open.
+            </span>
           </div>
         </div>
       </section>

@@ -1,38 +1,23 @@
-# Portfolio Verification & Test Results
+# Test Results
 
-**Execution Date:** 2027-01-01  
-**Target:** Local production build (`vite build`) & Vite dev server (`http://127.0.0.1:4183`) in headless Chromium (Playwright)
+## 1. Lint, Typecheck & Production Build
+- `npx.cmd eslint --fix` on all 17 modified/created source files: **0 errors** (1 pre-existing `react-refresh/only-export-components` warning in `src/components/portfolio/HowItRuns.tsx` line 233).
+- `npm.cmd run build` (`vite build`): **Passed** (built in 2.83s, generated `.output/` Nitro bundle).
+- `npm.cmd run typecheck` (`tsc --noEmit`): **Passed** (0 TypeScript errors).
 
----
+## 2. Playwright Verification (`verify-portfolio.mjs` against `vite dev --port 4173`)
+**Result: 42 / 42 checks passed**
 
-## 1. Static Checks & Build
-| Check | Command | Result |
-| --- | --- | --- |
-| ESLint | `npx eslint --fix` on all 9 newly modified TS/TSX files | **0 errors**, 0 warnings |
-| TypeScript | `npm run typecheck` (`tsc --noEmit`) | **Passed** (`exit 0`) |
-| Production Build | `npm run build` (`vite build` + Nitro Cloudflare preset) | **Passed** (`built in 3.18s`, `exit 0`) |
-
----
-
-## 2. Automated Browser Audit (Playwright — Chromium)
-All **28/28** checks passed:
-- **SEO Title:** Verified exact title `Piyush Prasad | Cloud & DevOps Engineer`.
-- **Desktop Navigation Order:** Verified `Home -> Projects -> Experience -> Skills -> Certifications -> Contact -> View Résumé`.
-- **Skills Logos (16/16):** Verified all 16 SVG logos in `#skills` loaded (`complete && naturalWidth > 0`), including `Cloudflare`, `Ubuntu`, `PostgreSQL`, and `Let's Encrypt`.
-- **Footer Numbering:** Verified `00`–`06` (`00 Home` .. `06 Contact`).
-- **Résumé API:** Verified `HEAD /api/resume` returns `200` with `Content-Type: application/pdf`.
-- **Console / Runtime Errors:** `0` critical console or uncaught page errors.
-
-### Responsive Breakpoints Verified (Zero Horizontal Overflow)
-`320px`, `360px`, `375px`, `390px`, `414px`, `430px`, `768px`, `820px`, `1024px`, `1280px`, `1366px`, `1440px`, `1536px`, `1920px`, `2560px` — **15/15 passed**.
-
-### Browser Zoom Levels Verified (Zero Horizontal Overflow)
-`80%`, `90%`, `100%`, `110%`, `125%`, `150%`, `200%` — **7/7 passed**.
-
----
-
-## 3. Not Executed in This Environment
-- **Firefox & WebKit cross-browser runs**: Not executed (only Chromium installed in Playwright harness).
-- **Live Lighthouse CLI run**: Not executed against `https://www.piyushprasad.in`; core optimizations (eager hero portrait, below-the-fold lazy `HowItRuns`, disabled `CustomCursor`, SVG dimensions) were verified in build output.
-- **`npm run check:architecture`**: Not re-run after final edits (`ArchitectureDiagram.tsx` was not modified).
-- **Physical mobile soft-keyboard test**: `visualViewport` handling was verified in constrained desktop viewports; physical iOS/Android testing recommended.
+- **API `/api/public/status`**: HTTP 200, returned sanitized JSON (`websiteStatus=unknown` without `SUPABASE_SERVICE_ROLE_KEY` in local dev).
+- **Responsive Overflow & Console Errors (`320px`, `390px`, `768px`, `1024px`, `1440px`)**:
+  - Zero horizontal overflow (`scrollWidth <= innerWidth + 1`) across `/`, `/projects`, `/projects/onixmall`, `/architecture`, and `/resume` at all 5 viewports (25/25).
+  - Zero uncaught `pageerror` exceptions across all 5 viewports (5/5).
+- **Interactive Feature Checks (`1440×900`)**:
+  - `Hero` "About Me" expands and displays "Currently Exploring".
+  - `InfrastructureStatus` bar renders inside `#architecture`.
+  - `HowItRuns` node click opens the component inspector (`Close component inspector` visible and dismissible), and `Replay` / `Download SVG` buttons are visible.
+  - `CommandPalette` opens on `Control+k`.
+  - `ChatPanel` `Show More (1)` reveals the 5th suggested question (`Where can I download his résumé?`).
+  - `/projects` `Production` filter syncs URL to `?status=Production` and `Clear Filters` resets it.
+  - `/projects/onixmall` displays `Download Case Study` PDF button and expands `Deployment Pipeline`.
+  - `/resume` `Recruiter Summary` toggles cleanly.

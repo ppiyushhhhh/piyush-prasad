@@ -31,6 +31,7 @@ import {
   CommandShortcut,
 } from "@/components/ui/command";
 import { EMAIL, PHONE, GITHUB, LINKEDIN } from "@/lib/site";
+import { INITIAL_PORTFOLIO_PROJECTS } from "@/lib/portfolio-projects";
 
 export function CommandPalette() {
   const [open, setOpen] = useState(false);
@@ -126,6 +127,42 @@ export function CommandPalette() {
           </CommandItem>
 
           <CommandItem
+            onSelect={() => runCommand(() => navigateTo("/projects"))}
+            className="cursor-pointer"
+          >
+            <FolderGit2 className="mr-2 h-4 w-4 text-accent" />
+            <span>All Engineering Projects</span>
+            <CommandShortcut className="font-mono text-xs">/projects</CommandShortcut>
+          </CommandItem>
+
+          <CommandItem
+            onSelect={() => runCommand(() => navigateTo("/projects?status=Production"))}
+            className="cursor-pointer"
+          >
+            <Folder className="mr-2 h-4 w-4 text-accent" />
+            <span>Production Deployments</span>
+            <CommandShortcut className="font-mono text-xs">Production</CommandShortcut>
+          </CommandItem>
+
+          <CommandItem
+            onSelect={() => runCommand(() => navigateTo("/projects?category=AWS+Hands-on+Lab"))}
+            className="cursor-pointer"
+          >
+            <Sparkles className="mr-2 h-4 w-4 text-accent" />
+            <span>AWS Hands-on Labs</span>
+            <CommandShortcut className="font-mono text-xs">AWS Labs</CommandShortcut>
+          </CommandItem>
+
+          <CommandItem
+            onSelect={() => runCommand(() => navigateTo("/#architecture"))}
+            className="cursor-pointer"
+          >
+            <Network className="mr-2 h-4 w-4 text-accent" />
+            <span>Live Infrastructure Status &amp; How It Runs</span>
+            <CommandShortcut className="font-mono text-xs">#architecture</CommandShortcut>
+          </CommandItem>
+
+          <CommandItem
             onSelect={() => runCommand(() => navigateTo("/architecture"))}
             className="cursor-pointer"
           >
@@ -187,6 +224,27 @@ export function CommandPalette() {
             <span>Contact & Get In Touch</span>
             <CommandShortcut className="font-mono text-xs">#contact</CommandShortcut>
           </CommandItem>
+        </CommandGroup>
+
+        <CommandSeparator className="my-1" />
+
+        {/* Published Case Studies */}
+        <CommandGroup heading="Engineering Case Studies">
+          {INITIAL_PORTFOLIO_PROJECTS.filter((p) => p.is_published).map((project) => (
+            <CommandItem
+              key={project.slug}
+              onSelect={() => runCommand(() => navigateTo(`/projects/${project.slug}`))}
+              className="cursor-pointer"
+            >
+              <FolderGit2 className="mr-2 h-4 w-4 text-accent" />
+              <div className="flex flex-col">
+                <span className="font-medium">{project.title}</span>
+                <span className="mono text-xs text-muted-foreground">
+                  {project.category} · {project.status}
+                </span>
+              </div>
+            </CommandItem>
+          ))}
         </CommandGroup>
 
         <CommandSeparator className="my-1" />

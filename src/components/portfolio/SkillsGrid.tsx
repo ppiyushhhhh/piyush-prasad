@@ -1,4 +1,5 @@
 import { motion, useReducedMotion } from "framer-motion";
+import { Link } from "@tanstack/react-router";
 import { SectionHeader } from "./SectionHeader";
 import {
   Cloud,
@@ -11,6 +12,7 @@ import {
   Boxes,
 } from "lucide-react";
 import { TechLogo } from "./TechLogos";
+import { SKILL_PROJECT_LINKS } from "@/data/project-engineering-details";
 
 interface TechItem {
   name: string;
@@ -141,21 +143,46 @@ export function SkillsGrid() {
                 </div>
 
                 <div className="space-y-2.5">
-                  {cat.items.map((item) => (
-                    <div key={item.name} className="flex items-start gap-2.5">
-                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] border border-border bg-surface-muted p-1.5 mt-0.5">
-                        <TechLogo name={item.logoName || item.name} className="h-5 w-5" />
-                      </div>
-                      <div className="min-w-0">
-                        <div className="text-sm font-semibold text-text leading-tight">
-                          {item.name}
+                  {cat.items.map((item) => {
+                    const linkTarget =
+                      SKILL_PROJECT_LINKS[item.name] ??
+                      (item.logoName ? SKILL_PROJECT_LINKS[item.logoName] : undefined);
+                    const content = (
+                      <>
+                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] border border-border bg-surface-muted p-1.5 mt-0.5 transition-colors group-hover:border-accent/60">
+                          <TechLogo name={item.logoName || item.name} className="h-5 w-5" />
                         </div>
-                        <div className="text-xs text-text-muted leading-snug mt-0.5">
-                          {item.detail}
+                        <div className="min-w-0">
+                          <div className="text-sm font-semibold text-text leading-tight group-hover:text-accent transition-colors">
+                            {item.name}
+                          </div>
+                          <div className="text-xs text-text-muted leading-snug mt-0.5">
+                            {item.detail}
+                          </div>
                         </div>
+                      </>
+                    );
+
+                    if (linkTarget) {
+                      return (
+                        <Link
+                          key={item.name}
+                          to={linkTarget.to}
+                          search={linkTarget.search}
+                          className="group flex items-start gap-2.5 rounded-[6px] -mx-1.5 px-1.5 py-1 transition-colors hover:bg-surface-muted/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                          title={`View projects using ${item.name}`}
+                        >
+                          {content}
+                        </Link>
+                      );
+                    }
+
+                    return (
+                      <div key={item.name} className="flex items-start gap-2.5">
+                        {content}
                       </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </motion.div>
             );
