@@ -97,8 +97,15 @@ export function RecentDeployments() {
       .sort((a, b) => new Date(b.occurredAt).getTime() - new Date(a.occurredAt).getTime());
   }, [data?.deployments]);
 
-  const latestDeployments = sortedDeployments.slice(0, 1);
-  const remainingDeployments = sortedDeployments.slice(1);
+  const { latestDeployments, remainingDeployments } = useMemo(() => {
+    const primaryProd = sortedDeployments.find((d) => d.environment === "Production");
+    const first = primaryProd ?? sortedDeployments[0];
+    if (!first) return { latestDeployments: [], remainingDeployments: [] };
+    return {
+      latestDeployments: [first],
+      remainingDeployments: sortedDeployments.filter((d) => d.id !== first.id),
+    };
+  }, [sortedDeployments]);
 
   return (
     <div className="mt-6 rounded-[10px] border border-border bg-surface p-4 sm:p-5 shadow-2xs">

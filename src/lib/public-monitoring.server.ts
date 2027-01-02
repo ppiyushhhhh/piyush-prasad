@@ -10,6 +10,8 @@ export type NormalizedPipelineStatus =
   | "cancelled"
   | "timed_out"
   | "skipped"
+  | "action_required"
+  | "not_configured"
   | "unknown";
 
 export type NormalizedDeploymentStatus =
@@ -185,31 +187,57 @@ export function mapVercelDeploymentState(stateRaw: string | null | undefined): {
   return { status: "Unknown", label: "Unknown" };
 }
 
-export function isNonDeploymentWorkflow(name: string | null | undefined): boolean {
+// Verified workflow IDs & paths explicitly excluded from all public portfolio displays
+export const EXCLUDED_WORKFLOW_IDS = new Set<number>([335089173, 375337025]);
+export const EXCLUDED_WORKFLOW_PATHS = new Set<string>([
+  ".github/workflows/ci.yml",
+  ".github/workflows/database-backup.yml",
+  ".github/workflows/daily-report.yml",
+  ".github/workflows/codeql.yml",
+  ".github/workflows/uptime-monitor.yml",
+]);
+
+export function isNonDeploymentWorkflow(
+  name: string | null | undefined,
+  workflowId?: number | null,
+  workflowPath?: string | null,
+): boolean {
+  if (typeof workflowId === "number" && EXCLUDED_WORKFLOW_IDS.has(workflowId)) return true;
+  if (workflowPath && EXCLUDED_WORKFLOW_PATHS.has(workflowPath.toLowerCase().trim())) return true;
   if (!name) return false;
-  const lower = name.toLowerCase();
+  const lower = name.toLowerCase().trim();
   return (
+    lower.includes("enterprise devsecops") ||
+    lower.includes("automated database backup") ||
     lower.includes("health") ||
     lower.includes("report") ||
     lower.includes("backup") ||
     lower.includes("lighthouse") ||
     lower.includes("codeql") ||
+    lower.includes("dependabot") ||
+    lower.includes("copilot") ||
     lower.includes("trivy") ||
     lower.includes("uptime") ||
-    lower.includes("security scan")
+    lower.includes("security scan") ||
+    lower === "ci"
   );
 }
 
-function isCiWorkflow(name: string | null | undefined): boolean {
-  if (!name) return false;
-  if (isNonDeploymentWorkflow(name)) return false;
-  const lower = name.toLowerCase();
+function isEligiblePublicCiWorkflow(wf: {
+  id?: number;
+  name?: string;
+  path?: string;
+  state?: string;
+}): boolean {
+  if (wf.state !== "active") return false;
+  if (isNonDeploymentWorkflow(wf.name, wf.id, wf.path)) return false;
+  const lower = (wf.name ?? "").toLowerCase();
   return (
     lower.includes("ci") ||
     lower.includes("cd") ||
-    lower.includes("pipeline") ||
     lower.includes("deploy") ||
-    lower.includes("build")
+    lower.includes("build") ||
+    lower.includes("release")
   );
 }
 
@@ -262,6 +290,12 @@ export async function probeProductionWebsite(): Promise<HealthCheckSample | null
     ]);
     const elapsedMs = Math.max(1, Math.round(performance.now() - started));
     const html = await res.text();
+
+    // Do not record Cloudflare/edge bot-protection challenges (HTTP 403) as website outages
+    if (res.status === 403 && (res.headers.has("cf-ray") || res.headers.has("cf-mitigated"))) {
+      return null;
+    }
+
     const isExpectedApp =
       res.status >= 200 &&
       res.status < 400 &&
@@ -302,20 +336,19 @@ export async function fetchLiveGithubPipeline(): Promise<PipelineSnapshot> {
   const timer = setTimeout(() => controller.abort(), 8000);
 
   try {
-    const res = await fetch(
-      `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/actions/workflows/ci.yml/runs?branch=${encodeURIComponent(
-        GH_BRANCH,
-      )}&per_page=10`,
+    // Discover active, non-excluded CI/build/deploy workflows (explicitly excluding ci.yml & database-backup.yml)
+    const wfRes = await fetch(
+      `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/actions/workflows`,
       { headers, signal: controller.signal },
     );
 
-    if (!res.ok) {
+    if (!wfRes.ok) {
       const errMsg =
-        res.status === 401
+        wfRes.status === 401
           ? "GitHub authentication is unavailable."
-          : res.status === 403 || res.status === 429
+          : wfRes.status === 403 || wfRes.status === 429
             ? "GitHub API rate limit reached."
-            : `GitHub API returned HTTP ${res.status}.`;
+            : `GitHub API returned HTTP ${wfRes.status}.`;
       return {
         status: "unknown",
         label: "Unavailable",
@@ -323,6 +356,42 @@ export async function fetchLiveGithubPipeline(): Promise<PipelineSnapshot> {
         updatedAt: null,
         htmlUrl: null,
         error: errMsg,
+      };
+    }
+
+    const wfJson = (await wfRes.json()) as {
+      workflows?: Array<{ id?: number; name?: string; path?: string; state?: string }>;
+    };
+    const eligibleWorkflow = (wfJson.workflows ?? []).find(isEligiblePublicCiWorkflow);
+
+    if (!eligibleWorkflow?.id) {
+      const snapshot: PipelineSnapshot = {
+        status: "not_configured",
+        label: "Not configured",
+        workflow: null,
+        updatedAt: null,
+        htmlUrl: null,
+        error: null,
+      };
+      cachedGithubPipeline = { at: now, data: snapshot };
+      return snapshot;
+    }
+
+    const res = await fetch(
+      `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/actions/workflows/${eligibleWorkflow.id}/runs?branch=${encodeURIComponent(
+        GH_BRANCH,
+      )}&per_page=10`,
+      { headers, signal: controller.signal },
+    );
+
+    if (!res.ok) {
+      return {
+        status: "unknown",
+        label: "Unavailable",
+        workflow: eligibleWorkflow.name ?? null,
+        updatedAt: null,
+        htmlUrl: null,
+        error: `GitHub API returned HTTP ${res.status}.`,
       };
     }
 
@@ -341,12 +410,12 @@ export async function fetchLiveGithubPipeline(): Promise<PipelineSnapshot> {
     const latest = runs[0];
     if (!latest) {
       return {
-        status: "unknown",
-        label: "Unavailable",
-        workflow: null,
+        status: "not_configured",
+        label: "Not configured",
+        workflow: eligibleWorkflow.name ?? null,
         updatedAt: null,
         htmlUrl: null,
-        error: "No CI workflow runs found on main.",
+        error: null,
       };
     }
 
@@ -605,8 +674,7 @@ export async function fetchUnifiedDeployments(): Promise<{
                   : stLower === "inactive"
                     ? "Cancelled"
                     : "Unknown";
-        const env =
-          (d.environment || "").toLowerCase().includes("prod") ? "Production" : "Preview";
+        const env = (d.environment || "").toLowerCase().includes("prod") ? "Production" : "Preview";
         const sha = d.sha ?? null;
         const isVercel = (d.creator?.login || "").toLowerCase().includes("vercel");
         pushUnique({
@@ -621,12 +689,11 @@ export async function fetchUnifiedDeployments(): Promise<{
           commitSha: sha,
           commitMessage: d.description || `${env} Deployment`,
           durationSeconds: null,
-          publicUrl:
-            logUrl?.startsWith("https://")
-              ? logUrl
-              : sha
-                ? `https://github.com/${GH_OWNER}/${GH_REPO}/commit/${sha}`
-                : null,
+          publicUrl: logUrl?.startsWith("https://")
+            ? logUrl
+            : sha
+              ? `https://github.com/${GH_OWNER}/${GH_REPO}/commit/${sha}`
+              : null,
           triggerType: "deployment",
         });
       }
@@ -635,89 +702,7 @@ export async function fetchUnifiedDeployments(): Promise<{
     }
   })();
 
-  // 4. GitHub Actions CI/CD workflow runs (ci.yml)
-  const githubRunsPromise = (async () => {
-    configuredAny = true;
-    const headers: Record<string, string> = {
-      "user-agent": "piyush-portfolio-monitoring",
-      accept: "application/vnd.github.v3+json",
-    };
-    if (process.env["GITHUB_TOKEN"]) {
-      headers["authorization"] = `Bearer ${process.env["GITHUB_TOKEN"]}`;
-    }
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 8000);
-    try {
-      const res = await fetch(
-        `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/actions/workflows/ci.yml/runs?per_page=10`,
-        { headers, signal: controller.signal },
-      );
-      if (!res.ok) return;
-      const json = (await res.json()) as {
-        workflow_runs?: Array<{
-          id?: number;
-          name?: string;
-          head_branch?: string;
-          head_sha?: string;
-          display_title?: string;
-          status?: string;
-          conclusion?: string | null;
-          created_at?: string;
-          updated_at?: string;
-          run_started_at?: string;
-          html_url?: string;
-          event?: string;
-        }>;
-      };
-      for (const r of json.workflow_runs ?? []) {
-        if (!r.id || !isCiWorkflow(r.name)) continue;
-        if (r.head_branch !== "main" && r.head_branch !== "staging") continue;
-        const mapped = mapGithubRunState(r.status, r.conclusion);
-        const normStatus: NormalizedDeploymentStatus =
-          mapped.status === "passing"
-            ? "Success"
-            : mapped.status === "failed" || mapped.status === "timed_out"
-              ? "Failed"
-              : mapped.status === "running"
-                ? "Running"
-                : mapped.status === "pending" || mapped.status === "waiting"
-                  ? "Queued"
-                  : mapped.status === "cancelled"
-                    ? "Cancelled"
-                    : "Unknown";
-        const started = r.run_started_at
-          ? new Date(r.run_started_at).getTime()
-          : new Date(r.created_at ?? Date.now()).getTime();
-        const updated = r.updated_at ? new Date(r.updated_at).getTime() : started;
-        const sha = r.head_sha ?? null;
-
-        pushUnique({
-          id: `gh-${r.id}`,
-          occurredAt: r.created_at ?? new Date().toISOString(),
-          provider: "GitHub Actions",
-          workflowName: r.name || "CI/CD Pipeline",
-          status: normStatus,
-          branch: r.head_branch || "main",
-          environment: r.head_branch === "main" ? "Production" : "Staging",
-          shortSha: sha ? sha.slice(0, 7) : null,
-          commitSha: sha,
-          commitMessage: r.display_title?.split(/\r?\n/)[0]?.slice(0, 120) ?? r.name ?? null,
-          durationSeconds: Math.max(1, Math.round((updated - started) / 1000)),
-          publicUrl: r.html_url ?? null,
-          triggerType: r.event ?? "push",
-        });
-      }
-    } finally {
-      clearTimeout(timer);
-    }
-  })();
-
-  await Promise.allSettled([
-    vercelPromise,
-    supabasePromise,
-    githubDeploymentsPromise,
-    githubRunsPromise,
-  ]);
+  await Promise.allSettled([vercelPromise, supabasePromise, githubDeploymentsPromise]);
 
   results.sort((a, b) => new Date(b.occurredAt).getTime() - new Date(a.occurredAt).getTime());
 
@@ -835,18 +820,23 @@ export async function computeLivePublicStatus(): Promise<PublicInfrastructureSta
         };
 
   const deploys = deploymentsResult.status === "fulfilled" ? deploymentsResult.value.records : [];
+  // Homepage production deployment status uses ONLY Production environment records
   const prodDeploys = deploys.filter((d) => d.environment === "Production");
-  const latestDeploy = prodDeploys[0] ?? deploys[0] ?? null;
-  const lastSuccessfulDeploy =
-    prodDeploys.find((d) => d.status === "Success") ??
-    deploys.find((d) => d.status === "Success") ??
-    null;
+  const latestProdDeploy = prodDeploys[0] ?? null;
+  const lastSuccessfulProdDeploy = prodDeploys.find((d) => d.status === "Success") ?? null;
 
-  const deployLabel = latestDeploy
-    ? latestDeploy.status === "Success"
-      ? "Successful"
-      : latestDeploy.status
-    : "Unavailable";
+  // Active production deployment takes precedence over a newer failed attempt for live site status
+  const activeProdDeploy = lastSuccessfulProdDeploy ?? latestProdDeploy;
+  const deployLabel =
+    latestProdDeploy?.status === "Running"
+      ? "Building"
+      : latestProdDeploy?.status === "Queued"
+        ? "Queued"
+        : activeProdDeploy
+          ? activeProdDeploy.status === "Success"
+            ? "Successful"
+            : activeProdDeploy.status
+          : "Unavailable";
 
   const responseTimeMs =
     activeCheck &&
@@ -870,11 +860,11 @@ export async function computeLivePublicStatus(): Promise<PublicInfrastructureSta
     responseTimeMs,
     sslValid: activeCheck?.ssl_valid ?? null,
     sslExpiresAt: activeCheck?.ssl_expires_at ?? null,
-    lastDeploymentAt: lastSuccessfulDeploy?.occurredAt ?? latestDeploy?.occurredAt ?? null,
+    lastDeploymentAt: activeProdDeploy?.occurredAt ?? null,
     deploymentStatus: deployLabel,
-    deploymentCommit: latestDeploy?.shortSha ?? null,
-    deploymentProvider: latestDeploy?.provider ?? null,
-    deploymentWorkflowName: latestDeploy?.workflowName ?? null,
+    deploymentCommit: activeProdDeploy?.shortSha ?? null,
+    deploymentProvider: activeProdDeploy?.provider ?? null,
+    deploymentWorkflowName: activeProdDeploy?.workflowName ?? null,
     pipelineStatus: pipeline.status,
     pipelineLabel: pipeline.label,
     pipelineUrl: pipeline.htmlUrl,
@@ -899,9 +889,9 @@ export async function computeLivePublicStatus(): Promise<PublicInfrastructureSta
     },
     deployment: {
       status: deployLabel.toLowerCase(),
-      commit: latestDeploy?.shortSha ?? null,
-      deployedAt: lastSuccessfulDeploy?.occurredAt ?? latestDeploy?.occurredAt ?? null,
-      provider: latestDeploy?.provider ?? null,
+      commit: activeProdDeploy?.shortSha ?? null,
+      deployedAt: activeProdDeploy?.occurredAt ?? null,
+      provider: activeProdDeploy?.provider ?? null,
     },
     pipeline: {
       status: pipeline.status,

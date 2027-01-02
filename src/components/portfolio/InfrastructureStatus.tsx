@@ -169,19 +169,23 @@ export function InfrastructureStatus() {
             <GitBranch className="h-3.5 w-3.5 text-accent shrink-0" />
             <span>
               Deploy: <strong className="font-semibold text-text">{deployDisplay}</strong>
-              <span className="mx-1.5 text-border">·</span>
-              Pipeline:{" "}
-              {data?.pipelineUrl ? (
-                <a
-                  href={data.pipelineUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-semibold text-text hover:text-accent hover:underline"
-                >
-                  {pipelineLabel}
-                </a>
-              ) : (
-                <strong className="font-semibold text-text">{pipelineLabel}</strong>
+              {data?.pipelineStatus !== "not_configured" && (
+                <>
+                  <span className="mx-1.5 text-border">·</span>
+                  Pipeline:{" "}
+                  {data?.pipelineUrl ? (
+                    <a
+                      href={data.pipelineUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-semibold text-text hover:text-accent hover:underline"
+                    >
+                      {pipelineLabel}
+                    </a>
+                  ) : (
+                    <strong className="font-semibold text-text">{pipelineLabel}</strong>
+                  )}
+                </>
               )}
             </span>
           </span>
