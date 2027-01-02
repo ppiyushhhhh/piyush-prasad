@@ -8,8 +8,6 @@ import { ExperienceTimeline } from "@/components/portfolio/ExperienceTimeline";
 import { SkillsGrid } from "@/components/portfolio/SkillsGrid";
 import { SectionHeader } from "@/components/portfolio/SectionHeader";
 import { Certifications } from "@/components/portfolio/Certifications";
-import { InfrastructureStatus } from "@/components/portfolio/InfrastructureStatus";
-import { RecentDeployments } from "@/components/deployments/RecentDeployments";
 import { ContactSection } from "@/components/portfolio/ContactSection";
 import { Footer } from "@/components/portfolio/Footer";
 import { AskPiyushAI } from "@/components/portfolio/AskPiyushAI";
@@ -95,7 +93,6 @@ function PortfolioPage() {
               title="How This Portfolio Works"
               description="Reference AWS Cloud & DevOps deployment workflow (GitHub Actions, Terraform, Ansible, Docker, Prometheus & Grafana). Live portfolio hosting runs via Vercel, Cloudflare, Supabase, and GitHub Actions."
             />
-            <InfrastructureStatus />
             <Suspense
               fallback={
                 <div className="h-[420px] w-full animate-pulse rounded-[12px] border border-border bg-surface-muted" />
@@ -120,8 +117,6 @@ function PortfolioPage() {
                 <ArrowUpRight className="h-4 w-4" />
               </Link>
             </div>
-
-            <RecentDeployments />
           </div>
         </section>
 
