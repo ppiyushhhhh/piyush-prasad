@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Activity, ShieldCheck, Clock, GitBranch, RefreshCw } from "lucide-react";
 import type { PublicInfrastructureStatus } from "@/routes/api/public/status";
 
@@ -8,12 +8,25 @@ function formatRelativeTime(iso: string | null): string {
   const ts = new Date(iso).getTime();
   if (Number.isNaN(ts)) return "Unavailable";
   const diffMin = Math.floor((Date.now() - ts) / 60_000);
-  if (diffMin < 1) return "Just now";
-  if (diffMin < 60) return `${diffMin}m ago`;
+  if (diffMin < 1) return "just now";
+  if (diffMin === 1) return "1 min ago";
+  if (diffMin < 60) return `${diffMin} min ago`;
   const diffHr = Math.floor(diffMin / 60);
+  if (diffHr === 1) return "1 hour ago";
   if (diffHr < 24) return `${diffHr}h ago`;
   const diffDay = Math.floor(diffHr / 24);
   return `${diffDay}d ago`;
+}
+
+function formatIstTooltip(iso: string | null): string {
+  if (!iso) return "Timestamp unavailable";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "Timestamp unavailable";
+  return `${new Intl.DateTimeFormat("en-IN", {
+    timeZone: "Asia/Kolkata",
+    dateStyle: "medium",
+    timeStyle: "medium",
+  }).format(d)} IST`;
 }
 
 const STATUS_META = {
@@ -25,15 +38,10 @@ const STATUS_META = {
 
 export function InfrastructureStatus() {
   const [tabVisible, setTabVisible] = useState(true);
+  const [manualRefreshing, setManualRefreshing] = useState(false);
+  const queryClient = useQueryClient();
 
-  useEffect(() => {
-    if (typeof document === "undefined") return;
-    const onVisibility = () => setTabVisible(document.visibilityState === "visible");
-    document.addEventListener("visibilitychange", onVisibility);
-    return () => document.removeEventListener("visibilitychange", onVisibility);
-  }, []);
-
-  const { data, isLoading } = useQuery<PublicInfrastructureStatus>({
+  const { data, isLoading, isFetching, refetch } = useQuery<PublicInfrastructureStatus>({
     queryKey: ["public-infrastructure-status"],
     queryFn: async () => {
       const res = await fetch("/api/public/status");
@@ -41,9 +49,36 @@ export function InfrastructureStatus() {
       return res.json();
     },
     staleTime: 60_000,
-    refetchInterval: tabVisible ? 120_000 : false,
+    refetchInterval: tabVisible ? 60_000 : false,
     retry: 1,
   });
+
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    const onVisibility = () => {
+      const visible = document.visibilityState === "visible";
+      setTabVisible(visible);
+      if (visible && data?.isStale) {
+        void refetch();
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
+  }, [data?.isStale, refetch]);
+
+  const handleManualRefresh = async () => {
+    if (manualRefreshing || isFetching) return;
+    setManualRefreshing(true);
+    try {
+      const res = await fetch("/api/public/status?refresh=1");
+      if (res.ok) {
+        const fresh = (await res.json()) as PublicInfrastructureStatus;
+        queryClient.setQueryData(["public-infrastructure-status"], fresh);
+      }
+    } finally {
+      setManualRefreshing(false);
+    }
+  };
 
   if (isLoading) {
     return (
@@ -63,14 +98,13 @@ export function InfrastructureStatus() {
 
   const statusKey = data?.websiteStatus ?? "unknown";
   const statusMeta = STATUS_META[statusKey];
-  const pipelineLabel =
-    data?.pipelineStatus === "passing"
-      ? "Passing"
-      : data?.pipelineStatus === "failed"
-        ? "Failed"
-        : data?.pipelineStatus === "running"
-          ? "Running"
-          : "Unavailable";
+  const pipelineLabel = data?.pipelineLabel ?? "Unavailable";
+  const deployDisplay =
+    data?.deploymentStatus && data.deploymentStatus !== "Unavailable"
+      ? data.lastDeploymentAt
+        ? `${data.deploymentStatus} (${formatRelativeTime(data.lastDeploymentAt)})`
+        : data.deploymentStatus
+      : "Unavailable";
 
   return (
     <div
@@ -93,8 +127,8 @@ export function InfrastructureStatus() {
               Uptime:{" "}
               <strong className="font-semibold text-text">
                 {data?.uptimePercent !== null && data?.uptimePercent !== undefined
-                  ? `${data.uptimePercent}%`
-                  : "Unavailable"}
+                  ? `${data.uptimePercent.toFixed(2)}%`
+                  : "Insufficient data"}
               </strong>
               {data?.sampleCount ? (
                 <span className="text-xs text-text-muted"> ({data.measurementWindow})</span>
@@ -134,19 +168,47 @@ export function InfrastructureStatus() {
           <span className="inline-flex items-center gap-1.5 text-text-muted">
             <GitBranch className="h-3.5 w-3.5 text-accent shrink-0" />
             <span>
-              Deploy:{" "}
-              <strong className="font-semibold text-text">
-                {formatRelativeTime(data?.lastDeploymentAt ?? null)}
-              </strong>
+              Deploy: <strong className="font-semibold text-text">{deployDisplay}</strong>
               <span className="mx-1.5 text-border">·</span>
-              Pipeline: <strong className="font-semibold text-text">{pipelineLabel}</strong>
+              Pipeline:{" "}
+              {data?.pipelineUrl ? (
+                <a
+                  href={data.pipelineUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-text hover:text-accent hover:underline"
+                >
+                  {pipelineLabel}
+                </a>
+              ) : (
+                <strong className="font-semibold text-text">{pipelineLabel}</strong>
+              )}
             </span>
           </span>
         </div>
 
-        <div className="inline-flex items-center gap-1.5 text-xs text-text-muted">
-          <RefreshCw className="h-3 w-3 text-text-muted/70" aria-hidden="true" />
-          <span>Updated {formatRelativeTime(data?.lastUpdatedAt ?? null)}</span>
+        <div className="inline-flex items-center gap-2 text-xs text-text-muted">
+          {data?.isStale && (
+            <span className="mono rounded border border-amber-300 bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800">
+              Monitoring data is stale
+            </span>
+          )}
+          <button
+            type="button"
+            onClick={handleManualRefresh}
+            disabled={manualRefreshing || isFetching}
+            title={`Refresh status (${formatIstTooltip(data?.lastUpdatedAt ?? null)})`}
+            aria-label="Refresh infrastructure status"
+            className="inline-flex items-center gap-1.5 rounded px-1.5 py-0.5 hover:bg-surface-muted hover:text-text transition-colors cursor-pointer disabled:opacity-50"
+          >
+            <RefreshCw
+              className={`h-3 w-3 ${manualRefreshing || isFetching ? "animate-spin text-accent" : "text-text-muted/70"}`}
+              aria-hidden="true"
+            />
+            <span title={formatIstTooltip(data?.lastUpdatedAt ?? null)}>
+              Updated {formatRelativeTime(data?.lastUpdatedAt ?? null)}
+            </span>
+          </button>
         </div>
       </div>
     </div>

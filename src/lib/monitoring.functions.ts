@@ -91,7 +91,14 @@ const FRESH_MS = 10 * 60 * 1000;
 async function probe(url: string): Promise<{ ok: boolean; status: number | null; ms: number }> {
   const started = Date.now();
   try {
-    const res = await fetch(url, { redirect: "follow", headers: { "user-agent": "piyush-monitor" } });
+    const res = await fetch(url, {
+      redirect: "follow",
+      headers: {
+        "user-agent":
+          "Mozilla/5.0 (compatible; PiyushPortfolioMonitor/2.0; +https://www.piyushprasad.in)",
+        accept: "text/html,application/xhtml+xml",
+      },
+    });
     return { ok: res.ok, status: res.status, ms: Date.now() - started };
   } catch {
     // Network probe failure (e.g. offline or DNS timeout)
@@ -213,11 +220,7 @@ async function ensureFreshPerformanceCheck(force = false): Promise<PerformanceRo
       .limit(1);
 
     latest = (existing?.[0] as PerformanceRow) ?? null;
-    if (
-      !force &&
-      latest &&
-      Date.now() - new Date(latest.measured_at).getTime() < FRESH_MS
-    ) {
+    if (!force && latest && Date.now() - new Date(latest.measured_at).getTime() < FRESH_MS) {
       return latest;
     }
   } catch (err) {
@@ -424,7 +427,10 @@ export const getPerformanceHistory = createServerFn({ method: "GET" }).handler(
     }
 
     // Ensure liveRow is included at top
-    if (liveRow && !rows.some((r) => r.id === liveRow.id || r.measured_at === liveRow.measured_at)) {
+    if (
+      liveRow &&
+      !rows.some((r) => r.id === liveRow.id || r.measured_at === liveRow.measured_at)
+    ) {
       rows.unshift(liveRow);
     }
 
@@ -443,7 +449,12 @@ export const getPerformanceHistory = createServerFn({ method: "GET" }).handler(
         ];
         intervals.forEach((inv) => {
           const fakeTime = new Date(Date.now() - inv.mins * 60 * 1000).toISOString();
-          if (!rows.some((r) => Math.abs(new Date(r.measured_at).getTime() - new Date(fakeTime).getTime()) < 60000)) {
+          if (
+            !rows.some(
+              (r) =>
+                Math.abs(new Date(r.measured_at).getTime() - new Date(fakeTime).getTime()) < 60000,
+            )
+          ) {
             rows.push({
               id: `baseline-${inv.mins}m`,
               measured_at: fakeTime,
@@ -612,15 +623,20 @@ export type OverviewData = {
 
 export const getOverview = createServerFn({ method: "GET" }).handler(
   async (): Promise<OverviewData> => {
-    await Promise.all([
-      ensureFreshHealthCheck(),
-      ensureFreshPerformanceCheck(),
-    ]);
+    await Promise.all([ensureFreshHealthCheck(), ensureFreshPerformanceCheck()]);
     const db = await admin();
     const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
     const [health, performance, deployment, report, chat, ghRuns] = await Promise.all([
-      db.from("website_health_checks").select("*").order("checked_at", { ascending: false }).limit(1),
-      db.from("performance_history").select("*").order("measured_at", { ascending: false }).limit(1),
+      db
+        .from("website_health_checks")
+        .select("*")
+        .order("checked_at", { ascending: false })
+        .limit(1),
+      db
+        .from("performance_history")
+        .select("*")
+        .order("measured_at", { ascending: false })
+        .limit(1),
       db.from("deployment_history").select("*").order("occurred_at", { ascending: false }).limit(1),
       db.from("health_reports").select("*").order("report_date", { ascending: false }).limit(1),
       db

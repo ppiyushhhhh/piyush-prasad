@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, ExternalLink, GitBranch } from "lucide-react";
+import { ArrowRight, ExternalLink, GitBranch, RefreshCw } from "lucide-react";
 import type {
   PublicDeploymentRecord,
   PublicDeploymentsResponse,
@@ -31,10 +31,10 @@ export function RecentDeployments() {
     return () => document.removeEventListener("visibilitychange", onVis);
   }, []);
 
-  const { data, isLoading } = useQuery<PublicDeploymentsResponse>({
+  const { data, isLoading, isError, isFetching, refetch } = useQuery<PublicDeploymentsResponse>({
     queryKey: ["public-deployments-recent"],
     queryFn: async () => {
-      const res = await fetch("/api/public/deployments?days=30&limit=3&page=1");
+      const res = await fetch("/api/public/deployments?days=30&limit=5&page=1");
       if (!res.ok) throw new Error("Failed to fetch deployments");
       return res.json();
     },
@@ -43,7 +43,7 @@ export function RecentDeployments() {
     retry: 1,
   });
 
-  const deployments = data?.deployments?.slice(0, 3) ?? [];
+  const deployments = data?.deployments?.slice(0, 5) ?? [];
 
   return (
     <div className="mt-6 rounded-[10px] border border-border bg-surface p-4 sm:p-5 shadow-2xs">
@@ -52,6 +52,11 @@ export function RecentDeployments() {
           <div className="flex items-center gap-2">
             <GitBranch className="h-4 w-4 text-accent" />
             <h3 className="text-sm sm:text-base font-bold text-text">Recent Deployments</h3>
+            {data?.stale && (
+              <span className="mono rounded border border-amber-300 bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800">
+                Cached
+              </span>
+            )}
           </div>
           <p className="text-xs text-text-muted mt-0.5">
             Recent verified deployment activity for this portfolio.
@@ -72,9 +77,26 @@ export function RecentDeployments() {
           <div className="h-11 w-full animate-pulse rounded-[6px] bg-surface-muted" />
           <div className="h-11 w-full animate-pulse rounded-[6px] bg-surface-muted" />
         </div>
-      ) : !data?.available || deployments.length === 0 ? (
+      ) : isError && deployments.length === 0 ? (
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-text-muted">
+          <span>Unable to refresh deployment history.</span>
+          <button
+            type="button"
+            onClick={() => refetch()}
+            disabled={isFetching}
+            className="mono inline-flex items-center gap-1 rounded-[6px] border border-border bg-surface-muted px-2.5 py-1 text-xs font-semibold text-text hover:border-accent cursor-pointer"
+          >
+            <RefreshCw className={`h-3 w-3 ${isFetching ? "animate-spin" : ""}`} />
+            <span>Retry</span>
+          </button>
+        </div>
+      ) : !data?.configured ? (
         <p className="mt-3 text-xs sm:text-sm text-text-muted">
-          Deployment history is currently unavailable.
+          Deployment information is not available.
+        </p>
+      ) : deployments.length === 0 ? (
+        <p className="mt-3 text-xs sm:text-sm text-text-muted">
+          No deployment records available yet.
         </p>
       ) : (
         <ul className="divide-y divide-border/70 mt-1">
@@ -95,7 +117,8 @@ export function RecentDeployments() {
                   </button>
                 </div>
                 <div className="mono mt-1 text-[11px] text-text-muted">
-                  {dep.branch} · {dep.environment} · {formatRelative(dep.occurredAt)}
+                  {dep.branch} · {dep.environment} · {dep.provider} ·{" "}
+                  {formatRelative(dep.occurredAt)}
                   {dep.durationSeconds !== null ? ` · ${dep.durationSeconds}s` : ""}
                 </div>
               </div>
